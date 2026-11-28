@@ -59,9 +59,20 @@ Stock commands that moved off a mode key: file picker Cmd+Alt+P, new chat Cmd+Sh
 3. Add one `PaletteTheme` to `PALETTE_THEMES` in `apps/web/src/z3/palettes.ts`. Each of `light` and `dark` needs a background, a text color, one neutral and exactly 4 `hues`. Stay inside the source's palette; do not invent extra colors.
    Pick the dark `look` that suits the source; keep the dark ground near-black.
 4. Raise `THEME_VERSION` in `apps/web/src/z3/theme.ts`, so installed copies update.
-5. Check contrast: each hue against the background, and the text color against the background.
+5. Run the color check below.
 
 No other file changes. `theme.ts` builds the theme, `paletteCss` writes the CSS that colors the panes, and Settings draws the color strip.
+
+## Checking colors (for agents)
+
+Run this after any change to a theme, a palette, a color in `z3.css` or a text color in a component. One theme in one mode proves nothing: every past contrast bug passed in the theme that was checked.
+
+1. Start `vp run dev`. Split a tab into 4 panes. In one, run `window.t3dev.replay("showcase")` and approve its edit; the pane then holds markdown, a code block, a table and status text. Fill the other panes with older threads.
+2. With `preview_evaluate`, start `(await import('/src/z3/contrastAudit.ts')).auditContrast()` and poll for its result: a run takes about 15 seconds, and one evaluate call stops at 15. It switches through every theme in light and dark, and lists each visible text under 4.5:1 (3:1 for large text) in the panes, the sidebar and the tab bar. The fade over unfocused panes counts. It then restores the theme.
+3. Fix each failure at its source, then run it again until the list is empty.
+4. Look at screenshots of a light and a dark theme, and at Settings → Appearance: each light icon must look light.
+
+The audit sees only text on screen. It ignores background gradients and images, and skips hover-only and `aria-hidden` text. Check text it cannot reach, such as error rows and diffs, by hand.
 
 ## Fork layout
 
@@ -87,4 +98,6 @@ No other file changes. `theme.ts` builds the theme, `paletteCss` writes the CSS 
   - `scripts/lib/brand-assets.ts`, `apps/desktop/scripts/electron-launcher.mjs`, `components/T3AppIcon.tsx`, `apps/web/public/*`: the z3 icon. Its sources are `assets/z3/app-icon.svg` and `app-icon-small.svg` (32 px and below); `scripts/z3/render-icons.sh` renders every size.
   - `components/sidebar/SidebarChrome.tsx`: the Z3 wordmark (`z3/Z3Wordmark.tsx`) in place of T3's.
   - `components/Sidebar.tsx`: the tab groups (`z3/SidebarTabs.tsx`) lead the thread list and take their threads out of the stock rows; a drag onto a tab counts as a drag out of the list; the thread menu gets the tab entries; a click on a thread outside tabs opens the tab menu; the grouped sidebar lists threads flat (`FLAT_THREAD_LIST`). A drag of a tab's thread never reorders the stock list.
+  - `components/settings/ThemePreviewCircles.tsx`: a palette theme's icon is a band of its colors on the mode's ground.
+  - `knip.jsonc`: `z3/contrastAudit.ts` is an entry, since only agents import it.
 - Update: `git fetch upstream --tags && git rebase --onto <new tag> v0.1.11 main`, then run `vp run typecheck` in `apps/web` and `vp test run src/z3` (unit and browser). Keep the base tag equal to the server version you pair with.

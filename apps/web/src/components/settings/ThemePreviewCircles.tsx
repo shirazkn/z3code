@@ -105,9 +105,11 @@ function getThemePreviewStyle(
   mode: ThemeAppearance,
 ): CSSProperties {
   if (colors.palette) {
+    // A band of the palette across the mode's ground: light hues are the deep ones.
     const step = 100 / colors.palette.length;
     const stripes = colors.palette.map((c, i) => `${c} ${i * step}% ${(i + 1) * step}%`);
-    return { backgroundImage: `linear-gradient(100deg, ${stripes.join(", ")})` };
+    const ground = `linear-gradient(${colors.canvas} 32%, transparent 32% 68%, ${colors.canvas} 68%)`;
+    return { backgroundImage: `${ground}, linear-gradient(100deg, ${stripes.join(", ")})` };
   }
   const spec = THEME_PREVIEW_RENDER_SPECS[mode];
   const modeBase = `color-mix(in oklab, ${colors.canvas} ${spec.baseWeight * 100}%, ${spec.baseTarget})`;

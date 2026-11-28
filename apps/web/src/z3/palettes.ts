@@ -351,7 +351,7 @@ const PANE_RULES = `
   --ring: var(--z3-hue);
   --terminal-cursor: var(--z3-hue);
   --z3-hue-line: inset 0 1px 0 var(--z3-hue);
-  --z3-pane: color-mix(in oklab, var(--z3-hue) var(--z3-tint, 15%), var(--app-theme-canvas));
+  --z3-pane: color-mix(in oklab, var(--z3-hue) var(--z3-tint, 6%), var(--app-theme-canvas));
   --background: var(--z3-pane);
   --app-chrome-background: var(--z3-pane);
   --toolbar-background: var(--z3-pane);
@@ -370,7 +370,7 @@ const DARK_LOOKS: Record<DarkLook, (cell: string) => string> = {
     `${cell} { --z3-tint: 2%; --app-chrome-background: transparent; --toolbar-background: transparent; background-image: linear-gradient(to bottom, color-mix(in oklab, var(--z3-hue) 16%, transparent), transparent 50%); }`,
   // The title bar carries the color; the body stays near-black.
   band: (cell) =>
-    `${cell} { --z3-tint: 3%; --app-chrome-background: color-mix(in oklab, var(--z3-hue) 24%, var(--app-theme-canvas)); --toolbar-background: var(--app-chrome-background); }`,
+    `${cell} { --z3-tint: 3%; --app-chrome-background: color-mix(in oklab, var(--z3-hue) 16%, var(--app-theme-canvas)); --toolbar-background: var(--app-chrome-background); }`,
   neon: (cell) =>
     `${cell} { --z3-tint: 0%; --primary: var(--z3-vivid); --ring: var(--z3-vivid); --message-action: var(--z3-vivid); --terminal-cursor: var(--z3-vivid); --z3-on-hue: oklch(from var(--z3-vivid) clamp(0, (0.6 - l) * 999, 1) 0 0); --z3-hue-line: inset 0 1px 0 var(--z3-vivid); }`,
 };

@@ -5,6 +5,7 @@ import {
   createVividThemeColors,
   getCustomThemes,
   installCustomTheme,
+  readableThemeColorOn,
   removeCustomThemes,
   updateCustomTheme,
 } from "../themePalette";
@@ -12,7 +13,7 @@ import { PALETTE_THEMES, paletteCss, type PaletteTheme } from "./palettes";
 
 export const Z3_THEME_ID = "z3";
 /** Raise with every palette change, so stored copies update. */
-const THEME_VERSION = 19;
+const THEME_VERSION = 22;
 const ADOPTED_KEY = "z3code:theme-adopted";
 const SELECTED_KEY = "z3code:theme-selected";
 /** Raise to select the z3 theme again on every install. */
@@ -34,10 +35,20 @@ interface Palette {
   readonly selection: string;
 }
 
+/** Muted and status text's contrast on the ground; a pane's tint and veil (z3.css) take it to 4.5. */
+const MUTED_CONTRAST = 7.5;
+
 // The app icon's colors (assets/z3/app-icon.svg): teal ground, cream ink, one amber accent.
 function fromIcon(appearance: "light" | "dark", palette: Palette): ThemeColors {
+  const vivid = createVividThemeColors(appearance, palette.bg, palette.tint);
+  const readable = (color: string) => readableThemeColorOn(color, palette.bg, MUTED_CONTRAST);
   return {
-    ...createVividThemeColors(appearance, palette.bg, palette.tint),
+    ...vivid,
+    mutedForeground: readable(vivid.mutedForeground),
+    placeholder: readable(vivid.placeholder),
+    secondaryLabel: readable(vivid.secondaryLabel),
+    warningForeground: readable(vivid.warningForeground),
+    errorForeground: readable(vivid.errorForeground),
     text: palette.fg,
     accent: palette.second,
     accentForeground: palette.onSecond,
@@ -69,12 +80,12 @@ const LIGHT = fromIcon("light", {
   bg: "#fbf4e2",
   fg: "#16302a",
   tint: "#2fa58a",
-  accent: "#d85a14",
+  accent: "#b84a0c",
   onAccent: "#fffaf0",
-  accentHover: "#bf4c0c",
+  accentHover: "#a3410a",
   second: "#128a73",
   onSecond: "#fffaf0",
-  cursor: "#d85a14",
+  cursor: "#b84a0c",
   selection: "#f6d9bd",
 });
 

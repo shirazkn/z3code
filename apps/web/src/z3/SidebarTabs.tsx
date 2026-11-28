@@ -146,7 +146,9 @@ export function SidebarTabGroup({ tab, children }: { tab: SidebarTab; children: 
           <span
             className={cn(
               "flex size-3.5 shrink-0 items-center justify-center rounded-sm text-3xs tabular-nums",
-              tab.active ? "bg-primary text-primary-foreground" : "bg-foreground/10",
+              tab.active
+                ? "bg-primary text-primary-foreground"
+                : "bg-foreground/10 text-sidebar-foreground",
             )}
           >
             {tab.index + 1}

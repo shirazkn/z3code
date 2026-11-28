@@ -195,7 +195,8 @@ html[data-theme-id="ember"].dark [data-z3-host] {
   );
 }
 
-/* In a split the other panes fade back; a mode fades them further. */
+/* In a split the other panes fade back; a mode fades them further. Past these strengths, muted
+   text in a faded pane drops under 4.5:1 (MUTED_CONTRAST in theme.ts). */
 [data-z3-cell]::after {
   content: "";
   position: absolute;
@@ -205,7 +206,7 @@ html[data-theme-id="ember"].dark [data-z3-host] {
 }
 
 [data-z3-split] [data-z3-cell]:not([data-focused])::after {
-  background-color: color-mix(in srgb, var(--color-foreground) 8%, transparent);
+  background-color: color-mix(in srgb, var(--color-foreground) 5%, transparent);
 }
 
 [data-z3-mode] [data-z3-split] [data-z3-cell]:not([data-focused])::after {
@@ -213,7 +214,7 @@ html[data-theme-id="ember"].dark [data-z3-host] {
 }
 
 .dark [data-z3-split] [data-z3-cell]:not([data-focused])::after {
-  background-color: color-mix(in srgb, var(--color-background) 30%, transparent);
+  background-color: color-mix(in srgb, var(--color-background) 15%, transparent);
 }
 
 .dark [data-z3-mode] [data-z3-split] [data-z3-cell]:not([data-focused])::after {
@@ -445,12 +446,11 @@ body [data-slot="scroll-area-scrollbar"][data-orientation="horizontal"] {
   color: var(--primary);
 }
 
-/* The composer hint stays on one line and far back; a wrapped one runs under the footer. */
+/* The composer hint stays on one line; a wrapped one runs under the footer. */
 [data-z3-cell] [data-chat-composer-body] .text-placeholder.pointer-events-none {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  opacity: 0.3;
 }
 
 /* The pane title keeps clear of the buttons that show, not of the stock row of hidden ones. */
@@ -486,4 +486,45 @@ body [data-slot="scroll-area-scrollbar"][data-orientation="horizontal"] {
   &::after {
     transition-duration: 50ms;
   }
+}
+
+/* Light themes set the warning fill to a pale amber, and many components draw text with it. */
+:root:not(.dark),
+html[data-theme-id]:not([data-theme-id=""]):not(.dark) {
+  --warning: var(--warning-foreground);
+}
+
+/* On a light ground the project monogram's -600 ink needs darkening to read. */
+html:not(.dark) [data-slot="project-monogram"] text {
+  fill: color-mix(in oklab, currentcolor 60%, black);
+}
+
+/* The dark code theme's punctuation and comment colors fail 4.5:1. Shiki writes each token's
+   color inline, so these match the theme's exact values. */
+.dark .chat-markdown pre span[style*="color:#636363"] {
+  color: #8c8c8c !important;
+}
+
+.dark .chat-markdown pre span[style*="color:#737373"] {
+  color: #959595 !important;
+}
+
+/* Sidebar muted text must hold 4.5:1 on hovered and selected rows too, so it takes a quarter of
+   the sidebar's text color; html keeps the theme's own values. */
+html {
+  --z3-sidebar-muted: var(--contrast-sidebar-muted-foreground);
+  --z3-secondary-label: var(--contrast-secondary-label);
+}
+
+[data-sidebar="sidebar"] {
+  --contrast-sidebar-muted-foreground: color-mix(
+    in oklab,
+    var(--z3-sidebar-muted),
+    var(--contrast-sidebar-foreground) 25%
+  );
+  --contrast-secondary-label: color-mix(
+    in oklab,
+    var(--z3-secondary-label),
+    var(--contrast-sidebar-foreground) 25%
+  );
 }
