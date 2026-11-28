@@ -355,9 +355,9 @@ const DARK_LOOKS: Record<DarkLook, (cell: string) => string> = {
   tint: (cell) => `${cell} { --z3-tint: 8%; }`,
   // The ground is the canvas; color lives in the lines and the message bubbles.
   ink: (cell) => `${cell} { --z3-tint: 0%; }`,
-  // Only the focused pane shows its color; the others turn grey.
+  // Only the focused pane shows its full color; the others keep half.
   spot: (cell) =>
-    `${cell} { --z3-tint: 0%; } ${cell}:not([data-focused]) { --z3-pop: oklch(from var(--z3-raw) l 0 h); }`,
+    `${cell} { --z3-tint: 0%; } ${cell}:not([data-focused]) { --z3-pop: oklch(from var(--z3-raw) l calc(c * 0.5) h); }`,
   haze: (cell) =>
     `${cell} { --z3-tint: 2%; --app-chrome-background: transparent; --toolbar-background: transparent; background-image: linear-gradient(to bottom, color-mix(in oklab, var(--z3-pop) 18%, transparent), transparent 50%); }`,
   // The title bar carries the color; the body stays near-black.
@@ -383,9 +383,8 @@ export function paletteCss(theme: PaletteTheme): string {
     `${root} [data-z3-cell][data-z3-hue] {${PANE_RULES} }`,
     // On black the accent and the vivid edge go light; unfocused lines keep the true color.
     `${cell} { --z3-accent: oklch(from var(--z3-pop) max(l, 0.74) min(c * 1.2, 0.25) h); --z3-vivid: oklch(from var(--z3-pop) clamp(0.74, l * 1.15, 0.88) min(c * 2, 0.3) h); --z3-hue-line: inset 0 1px 0 var(--z3-pop); }`,
-    // In a split, inactive panes keep a quarter of their color, and in dark mode no ground tint.
-    `${root} [data-z3-split] [data-z3-cell][data-z3-hue]:not([data-focused]) { --z3-pop: oklch(from var(--z3-raw) l calc(c * 0.25) h); }`,
-    `${root}.dark [data-z3-split] [data-z3-cell][data-z3-hue]:not([data-focused]) { --z3-tint: 0%; }`,
+    // In a split, inactive panes keep three quarters of their color.
+    `${root} [data-z3-split] [data-z3-cell][data-z3-hue]:not([data-focused]) { --z3-pop: oklch(from var(--z3-raw) l calc(c * 0.75) h); }`,
     DARK_LOOKS[theme.look](cell),
     // The focused pane's edge: a hairline of the vivid color; a frame in a split. After the looks,
     // which set the other lines at the same specificity.

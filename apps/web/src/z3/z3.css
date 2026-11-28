@@ -200,30 +200,15 @@ html[data-theme-id="ember"].dark [data-z3-host] {
   );
 }
 
-/* In a split the other panes fade back; a mode fades them further. Past these strengths, muted
-   text in a faded pane drops under 3:1 (MUTED_CONTRAST in theme.ts). */
-[data-z3-cell]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
+/* In a split the other panes fade back: their content fades and their ground keeps its color; a
+   mode fades them further. Below these opacities, muted text in a faded pane drops under 3:1
+   (MUTED_CONTRAST in theme.ts). */
+[data-z3-split] [data-z3-cell]:not([data-focused]) > [data-slot="sidebar-inset"] {
+  opacity: 0.8;
 }
 
-[data-z3-split] [data-z3-cell]:not([data-focused])::after {
-  background-color: color-mix(in srgb, var(--color-foreground) 10%, transparent);
-}
-
-[data-z3-mode] [data-z3-split] [data-z3-cell]:not([data-focused])::after {
-  background-color: color-mix(in srgb, var(--color-foreground) 16%, transparent);
-}
-
-.dark [data-z3-split] [data-z3-cell]:not([data-focused])::after {
-  background-color: color-mix(in srgb, var(--color-background) 30%, transparent);
-}
-
-.dark [data-z3-mode] [data-z3-split] [data-z3-cell]:not([data-focused])::after {
-  background-color: color-mix(in srgb, var(--color-background) 50%, transparent);
+[data-z3-mode] [data-z3-split] [data-z3-cell]:not([data-focused]) > [data-slot="sidebar-inset"] {
+  opacity: 0.5;
 }
 
 [data-sidebar="sidebar"] {

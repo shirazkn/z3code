@@ -54,9 +54,8 @@ function contrast(a: Rgba, b: Rgba): number {
 const hex = (c: Rgba) =>
   `#${[0, 1, 2].map((i) => Math.round(c[i]!).toString(16).padStart(2, "0")).join("")}`;
 
-/** The visible text of one region against what lies under it; a pane's fade veil included. */
+/** The visible text of one region against what lies under it, at its rendered opacity. */
 function measureRegion(region: Element, label: string): Omit<ContrastFailure, "theme" | "mode">[] {
-  const veil = rgba(getComputedStyle(region, "::after").backgroundColor);
   const bounds = region.getBoundingClientRect();
   const failures: Omit<ContrastFailure, "theme" | "mode">[] = [];
   const seen = new Set<Element>();
@@ -95,21 +94,19 @@ function measureRegion(region: Element, label: string): Omit<ContrastFailure, "t
       if (fill[3] > 0) under = over(fill, under);
     }
     const ink = rgba(element instanceof SVGElement ? style.fill : style.color);
-    let fg = over([ink[0], ink[1], ink[2], ink[3] * opacity], under);
-    let bg = under;
-    if (veil[3] > 0) [fg, bg] = [over(veil, fg), over(veil, bg)];
+    const fg = over([ink[0], ink[1], ink[2], ink[3] * opacity], under);
     const size = Number.parseFloat(style.fontSize);
     const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
-    const ratio = contrast(fg, bg);
+    const ratio = contrast(fg, under);
     // A faded pane in a split may drop to 3:1 by design; the focused pane may not.
-    const faded = veil[3] > 0;
+    const faded = region.matches("[data-z3-split] [data-z3-cell]:not([data-focused])");
     if (ratio < (large || faded ? 3 : 4.5)) {
       failures.push({
         region: label,
         text: text.slice(0, 40),
         ratio: +ratio.toFixed(2),
         fg: hex(fg),
-        bg: hex(bg),
+        bg: hex(under),
       });
     }
   }
