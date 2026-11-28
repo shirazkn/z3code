@@ -25,7 +25,7 @@ It builds `z3code.app` from this checkout, copies it to `/Applications`, signs i
 - The four tabs shown last stay loaded, so a switch back does not load the threads again.
 - The tab bar is the top row. Tabs are named Tab 1, Tab 2… until you rename them (double-click, or Cmd+T r); hover shows a close button; + opens a tab. While a mode is on, the bar's right end names it and lists its main keys, the key letters in the accent color; Locked shows while the lock is on.
 - Each pane has a one-line title bar with its thread. Panel buttons and the project card show on the focused pane only. In a new thread, the project name in the title is the project picker: a search list of the known projects, and Add project.
-- The focused pane draws its text 40% of the way to black or white and, in a split, gets a hairline frame. The other panes fade back: their content fades a little while their ground keeps its color, and palette themes keep three quarters of their color; a mode fades them further and dims the sidebar.
+- The focused pane draws its text 40% of the way to black or white and, in a split, gets a hairline frame; in the Mac app the frame rounds with the window at a bottom window corner. The other panes fade back: their content fades a little while their ground keeps its color, and palette themes keep three quarters of their color; a mode fades them further and dims the sidebar.
 - UI text runs one step under the chat text. Every color comes from the active theme.
 - A palette theme (`kida`, `figure8`, `vanisher`, `brat`, `mdvln`, `phoenix`, `vegas`, `moonlight`, `boards`, `gelato`, `louie`; after `z3` in Settings; `palettes.ts`) gives each pane one of its 4 colors, the same set in light and dark. The color, with more chroma, fills the pane's top line, ground tint, send button, focus ring and message bubbles; text stays near-black or near-white, and links and icons take the hue at a readable lightness. The sidebar and tab bar keep the palette's neutral. The theme is flat: shadows have no blur, and only the tab bar fades, to black at its top. A new pane takes a random one of the colors its tab uses least and keeps it for life; a new tab leads with a color the other tabs lead with least (`paintLeaves` in `layout.ts`). The focused pane gets a vivid hairline of its color. In dark mode each theme picks a `look` for its panes (`DARK_LOOKS`): most stay near-black. Settings shows a palette theme as a band of its colors on the mode's ground (`components/settings/ThemePreviewCircles.tsx`).
 - The first launch selects the z3 theme, the wide chat width and the grouped sidebar; Settings can change them.
@@ -74,6 +74,18 @@ Run this after any change to a theme, a palette, a color in `z3.css` or a text c
 
 The audit sees only text on screen. It ignores background gradients and images, and skips hover-only and `aria-hidden` text. Check text it cannot reach, such as error rows and diffs, by hand.
 
+## Checking corners (for agents)
+
+Nested corners share a center: a box inside a rounded box takes the outer radius less the gap between them, and keeps the same gap on both sides of the corner. A plain macOS 26 window, which the Mac app is, rounds its corners at 16 px with a squircle; a box near a window corner takes 16 px less three quarters of the gap.
+
+Run this after a change to a radius, a padding round a rounded box, or a box near the window's edge.
+
+1. In the dev app (set up as in Checking colors), mark the root as the Mac app: `document.querySelector('[data-slot="sidebar-wrapper"]').setAttribute('data-native-window-controls', '')`.
+2. Run `(await import('/src/z3/cornerAudit.ts')).auditCorners(16)` in the split, with a menu open, and in Settings. It lists each drawn corner inside a container's curve whose radius or gaps break the rule.
+3. Fix each one, or keep it on purpose. Kept: the composer's 16 px corner at a window corner, 12 px in on both sides (a 7 px corner would change the box's look).
+
+The audit sees only elements. Check pseudo-element frames, such as a pane's focus frame at a window corner, in a screenshot.
+
 ## Fork layout
 
 - `main` = `v0.1.11` + `z3: app identity` + the z3 commit(s). Remotes: `upstream` (pingdotgg/t3code, never push, never push tags) and `origin`.
@@ -99,6 +111,9 @@ The audit sees only text on screen. It ignores background gradients and images, 
   - `components/sidebar/SidebarChrome.tsx`: the Z3 wordmark (`z3/Z3Wordmark.tsx`) in place of T3's.
   - `components/Sidebar.tsx`: the tab groups (`z3/SidebarTabs.tsx`) lead the thread list and take their threads out of the stock rows; a drag onto a tab counts as a drag out of the list; the thread menu gets the tab entries; a click on a thread outside tabs opens the tab menu; the grouped sidebar lists threads flat (`FLAT_THREAD_LIST`). A drag of a tab's thread never reorders the stock list.
   - `components/settings/ThemePreviewCircles.tsx`: a palette theme's icon is a band of its colors on the mode's ground.
-  - `knip.jsonc`: `z3/contrastAudit.ts` is an entry, since only agents import it.
+  - `knip.jsonc`: `z3/contrastAudit.ts` and `z3/cornerAudit.ts` are entries, since only agents import them.
+  - `components/chat/ChatHeader.tsx`, `components/chat/DraftHeroHeadline.tsx`: a new thread's pane title is the project picker.
+  - `components/T3Wordmark.tsx`, `branding.ts`: the Z3 mark and the app name.
+  - `components/settings/ThemeSettings.tsx`: the color scheme previews' corners.
   - `rightPanelStore.ts`: thread details start collapsed; the store keeps only threads the user opened.
 - Update: `git fetch upstream --tags && git rebase --onto <new tag> v0.1.11 main`, then run `vp run typecheck` in `apps/web` and `vp test run src/z3` (unit and browser). Keep the base tag equal to the server version you pair with.

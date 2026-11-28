@@ -158,6 +158,8 @@ function PaneCell({
       data-multi={multi || undefined}
       data-z3-inner-left={(!hidden && rect.left > 0) || undefined}
       data-z3-inner-top={(!hidden && rect.top > 0) || undefined}
+      data-z3-outer-right={(!hidden && rect.left + rect.width > 0.999) || undefined}
+      data-z3-outer-bottom={(!hidden && rect.top + rect.height > 0.999) || undefined}
       hidden={hidden}
       className="absolute flex min-h-0 min-w-0 flex-col overflow-hidden"
       style={{

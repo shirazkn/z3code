@@ -29,7 +29,7 @@ function TabRenameInput({ tab, placeholder }: { tab: Tab; placeholder: string })
       autoFocus
       defaultValue={tab.name ?? ""}
       placeholder={placeholder}
-      className="w-28 min-w-0 rounded-sm bg-background px-1 outline-none ring-1 ring-ring ring-inset"
+      className="w-28 min-w-0 rounded-full bg-background px-2 outline-none ring-1 ring-ring ring-inset"
       onKeyDown={(event) => {
         if (event.key === "Enter") renameActiveTab(event.currentTarget.value);
         if (event.key !== "Enter" && event.key !== "Escape") return;
@@ -54,7 +54,7 @@ function TabItem({ tab, index, active }: { tab: Tab; index: number; active: bool
       data-active-tab={active}
       {...tabDropProps(tab.id)}
       className={cn(
-        "group/tab relative flex h-5 min-w-14 max-w-40 shrink items-center rounded-md px-4",
+        "group/tab relative flex h-5 min-w-14 max-w-40 shrink items-center rounded-full px-4",
         isElectron && "[-webkit-app-region:no-drag]",
         active
           ? "bg-foreground/10 text-foreground"
@@ -64,7 +64,7 @@ function TabItem({ tab, index, active }: { tab: Tab; index: number; active: bool
       <button
         type="button"
         aria-label={`Close ${label}`}
-        className="absolute start-0.5 hidden size-4 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:bg-foreground/10 hover:text-foreground focus-visible:flex group-hover/tab:flex"
+        className="absolute start-0.5 hidden size-4 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-foreground/10 hover:text-foreground focus-visible:flex group-hover/tab:flex"
         onClick={() => closeTabById(tab.id)}
       >
         <XIcon className="size-3" />
@@ -139,7 +139,7 @@ export function TabStrip({ layout }: { layout: Layout }) {
         aria-label="New tab"
         {...tabDropProps("new")}
         className={cn(
-          "flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
+          "flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
           isElectron && "[-webkit-app-region:no-drag]",
         )}
         onClick={() => runAction({ do: "newTab" })}

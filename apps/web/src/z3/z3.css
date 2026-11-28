@@ -135,12 +135,17 @@ html[data-theme-id="ember"].dark [data-z3-host] {
 [data-z3-cell] {
   contain: layout;
   --workspace-topbar-height: 1.75rem;
-  --workspace-titlebar-content-left: 1.25rem;
+  --workspace-titlebar-content-left: 1rem;
   --workspace-titlebar-control-size: 1.5rem;
 }
 
 [data-z3-cell] > [data-slot="sidebar-inset"] {
   height: 100%;
+}
+
+/* The title starts on the message text's edge, with the sidebar open or closed. */
+[data-z3-cell] [data-chat-header] {
+  padding-inline-start: 1rem;
 }
 
 /* Panel buttons and the project card show on the focused pane only. */
@@ -158,17 +163,31 @@ html[data-theme-id="ember"].dark [data-z3-host] {
   right: 6rem;
 }
 
-/* Hairline dividers on the inner edges of a split. */
+/* Hairline dividers on the inner edges of a split. The top line starts after the left one, so
+   the two see-through lines do not darken where they meet. */
 [data-z3-cell]::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 61;
   pointer-events: none;
-  box-shadow:
-    var(--z3-hue-line, 0 0 transparent),
-    inset calc(var(--z3-inner-left, 0) * 1px) 0 0 var(--z3-line),
-    inset 0 calc(var(--z3-inner-top, 0) * 1px) 0 var(--z3-line);
+  --z3-left: calc(var(--z3-inner-left, 0) * 1px);
+  background:
+    linear-gradient(var(--z3-line), var(--z3-line)) 0 0 / var(--z3-left) 100% no-repeat,
+    linear-gradient(var(--z3-line), var(--z3-line)) var(--z3-left) 0 / 100%
+      calc(var(--z3-inner-top, 0) * 1px) no-repeat;
+  box-shadow: var(--z3-hue-line, 0 0 transparent);
+}
+
+/* A plain macOS 26 window rounds its corners at 16px; a pane's frame at a window corner follows.
+   Only the frame rounds: the window clips the ground, whatever its radius. */
+[data-native-window-controls] [data-z3-cell][data-z3-outer-bottom][data-z3-outer-right]::before {
+  border-end-end-radius: 16px;
+}
+
+[data-native-window-controls][data-sidebar-state="collapsed"]
+  [data-z3-cell][data-z3-outer-bottom]:not([data-z3-inner-left])::before {
+  border-end-start-radius: 16px;
 }
 
 /* The focused pane in a split: a hairline of the focus color. Palette themes draw their own. */
@@ -255,18 +274,42 @@ html[data-theme-id="ember"].dark [data-z3-host] {
   align-items: center;
 }
 
+/* The box sits as far above the pane's bottom as in from its sides, so it sits evenly in a
+   window corner. A palette theme's flat drop counts as part of the box. */
 [data-z3-cell] [data-chat-composer-stack] [class*="safe-area-inset-bottom"] {
-  height: calc(env(safe-area-inset-bottom) + 0.5rem);
+  height: calc(env(safe-area-inset-bottom) + 0.75rem + var(--z3-composer-drop, 0px));
 }
 
-/* Nested corners share a center: an inner radius is the outer one less the gap between them.
-   The box is 1rem round and its buttons sit 0.25rem in, so the 20px buttons come out round. */
+/* Nested corners share a center (Z3CODE.md, Checking corners): 20px buttons 0.25rem inside the
+   1rem box come out round. */
 [data-z3-cell] [data-chat-composer-surface] {
   border-radius: calc(1rem - 1px);
 }
 
 [data-z3-cell] [data-chat-composer-footer] button {
-  border-radius: calc(1rem - 0.25rem);
+  border-radius: 9999px;
+}
+
+/* A code block's buttons sit 4px inside its 8px corner (1px border, 3px padding). */
+.chat-markdown-codeblock-header {
+  padding-top: 3px;
+  padding-right: 3px;
+}
+
+.chat-markdown-codeblock-header button {
+  border-radius: 4px;
+}
+
+/* Menu and list items sit 5px inside their popup's 8px corner (1px border, 4px padding). */
+:is(
+  [data-slot="menu-item"],
+  [data-slot="menu-checkbox-item"],
+  [data-slot="menu-radio-item"],
+  [data-slot="menu-sub-trigger"],
+  [data-slot="select-item"],
+  [data-slot="combobox-item"]
+) {
+  border-radius: 3px;
 }
 
 [data-z3-cell] [data-chat-composer-footer] button > svg.lucide {

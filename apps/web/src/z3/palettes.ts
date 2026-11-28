@@ -377,7 +377,7 @@ export function paletteCss(theme: PaletteTheme): string {
     (size, index) => `--shadow-${size}: 0 ${Math.ceil((index + 1) / 2)}px 0 0 var(--z3-shade);`,
   );
   return [
-    `${root} { --z3-shade: ${theme.light.shade}; ${shadows.join(" ")} }`,
+    `${root} { --z3-shade: ${theme.light.shade}; --z3-composer-drop: 2px; ${shadows.join(" ")} }`,
     `${root}.dark { --z3-shade: ${theme.dark.shade}; }`,
     ...theme.hues.map((hue, slot) => `${root} [data-z3-hue="${slot}"] { --z3-raw: ${hue}; }`),
     `${root} [data-z3-cell][data-z3-hue] {${PANE_RULES} }`,
@@ -390,7 +390,7 @@ export function paletteCss(theme: PaletteTheme): string {
     // which set the other lines at the same specificity.
     `${focused} { --z3-hue-line: inset 0 0.5px 0 var(--z3-vivid); }`,
     `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused] { --z3-hue-line: inset 0 0 0 0.5px var(--z3-vivid); }`,
-    `${root} [class*="shadow-composer"] { --tw-shadow: 0 2px 0 0 var(--z3-shade); }`,
+    `${root} [class*="shadow-composer"] { --tw-shadow: 0 var(--z3-composer-drop) 0 0 var(--z3-shade); }`,
     `${root}.dark [data-z3-host] { background-color: oklch(from var(--sidebar) calc(l * 0.8) c h); background-image: linear-gradient(to bottom, black, transparent var(--z3-bar)); background-size: auto; }`,
   ].join(" ");
 }

@@ -136,7 +136,7 @@ export function SidebarTabGroup({ tab, children }: { tab: SidebarTab; children: 
           data-sidebar-row={sidebarTabRowId(tab.id)}
           aria-current={tab.active ? "true" : undefined}
           className={cn(
-            "flex h-full min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-md px-(--sidebar-row-content-inset) text-left text-2xs outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+            "flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-md px-(--sidebar-row-content-inset) text-left text-2xs outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
             tab.active
               ? "text-sidebar-foreground"
               : "text-sidebar-muted-foreground hover:text-sidebar-foreground",
@@ -145,7 +145,7 @@ export function SidebarTabGroup({ tab, children }: { tab: SidebarTab; children: 
         >
           <span
             className={cn(
-              "flex size-3.5 shrink-0 items-center justify-center rounded-sm text-3xs tabular-nums",
+              "flex size-4 shrink-0 items-center justify-center rounded-sm text-3xs tabular-nums",
               tab.active
                 ? "bg-primary text-primary-foreground"
                 : "bg-foreground/10 text-sidebar-foreground",
@@ -198,7 +198,7 @@ export function SidebarTabPaneRow({
         )}
         onClick={() => focusPaneInTab(tab.id, pane.id)}
       >
-        <span className={cn("truncate", shell === null && "italic")}>{title}</span>
+        <span className="truncate">{title}</span>
       </button>
     </li>
   );

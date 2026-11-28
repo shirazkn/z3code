@@ -719,7 +719,8 @@ export function ThemeLibrary({
 
   const renderWireframe = (mode: ThemeMode) => (
     <ThemeWireframe
-      className="h-[8.75rem]"
+      // z3: the tile's 12px corner less its 9px inset, to the nearest token.
+      className="h-[8.75rem] rounded-sm"
       panes={
         mode === "system"
           ? [
