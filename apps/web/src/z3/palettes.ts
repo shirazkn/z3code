@@ -383,6 +383,9 @@ export function paletteCss(theme: PaletteTheme): string {
     `${root} [data-z3-cell][data-z3-hue] {${PANE_RULES} }`,
     // On black the accent and the vivid edge go light; unfocused lines keep the true color.
     `${cell} { --z3-accent: oklch(from var(--z3-pop) max(l, 0.74) min(c * 1.2, 0.25) h); --z3-vivid: oklch(from var(--z3-pop) clamp(0.74, l * 1.15, 0.88) min(c * 2, 0.3) h); --z3-hue-line: inset 0 1px 0 var(--z3-pop); }`,
+    // In a split, inactive panes keep a quarter of their color, and in dark mode no ground tint.
+    `${root} [data-z3-split] [data-z3-cell][data-z3-hue]:not([data-focused]) { --z3-pop: oklch(from var(--z3-raw) l calc(c * 0.25) h); }`,
+    `${root}.dark [data-z3-split] [data-z3-cell][data-z3-hue]:not([data-focused]) { --z3-tint: 0%; }`,
     DARK_LOOKS[theme.look](cell),
     // The focused pane's edge: a hairline of the vivid color; a frame in a split. After the looks,
     // which set the other lines at the same specificity.

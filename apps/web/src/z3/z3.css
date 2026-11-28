@@ -171,6 +171,11 @@ html[data-theme-id="ember"].dark [data-z3-host] {
     inset 0 calc(var(--z3-inner-top, 0) * 1px) 0 var(--z3-line);
 }
 
+/* The focused pane in a split: a hairline of the focus color. Palette themes draw their own. */
+[data-z3-split] [data-z3-cell][data-focused] {
+  --z3-hue-line: inset 0 0 0 0.5px var(--ring);
+}
+
 [data-z3-cell][data-z3-inner-left] {
   --z3-inner-left: 1;
 }
@@ -180,23 +185,23 @@ html[data-theme-id="ember"].dark [data-z3-host] {
 }
 
 /* The focused pane draws the theme's text color at full opacity (ChatMarkdown's opacity formula
-   reaches 100% at a boost of 100%), 20% of the way to black or white. The formula is index.css's. */
+   reaches 100% at a boost of 100%), 40% of the way to black or white. The formula is index.css's. */
 [data-z3-cell][data-focused] {
   --appearance-contrast-boost: 100%;
   --contrast-foreground: color-mix(
     in oklab,
     color-mix(in oklab, var(--foreground) var(--appearance-contrast-base), var(--background)),
-    var(--appearance-contrast-target) 20%
+    var(--appearance-contrast-target) 40%
   );
   --contrast-muted-foreground: color-mix(
     in oklab,
     color-mix(in oklab, var(--muted-foreground) var(--appearance-contrast-base), var(--background)),
-    var(--appearance-contrast-target) 20%
+    var(--appearance-contrast-target) 40%
   );
 }
 
 /* In a split the other panes fade back; a mode fades them further. Past these strengths, muted
-   text in a faded pane drops under 4.5:1 (MUTED_CONTRAST in theme.ts). */
+   text in a faded pane drops under 3:1 (MUTED_CONTRAST in theme.ts). */
 [data-z3-cell]::after {
   content: "";
   position: absolute;
@@ -206,7 +211,7 @@ html[data-theme-id="ember"].dark [data-z3-host] {
 }
 
 [data-z3-split] [data-z3-cell]:not([data-focused])::after {
-  background-color: color-mix(in srgb, var(--color-foreground) 5%, transparent);
+  background-color: color-mix(in srgb, var(--color-foreground) 10%, transparent);
 }
 
 [data-z3-mode] [data-z3-split] [data-z3-cell]:not([data-focused])::after {
@@ -214,7 +219,7 @@ html[data-theme-id="ember"].dark [data-z3-host] {
 }
 
 .dark [data-z3-split] [data-z3-cell]:not([data-focused])::after {
-  background-color: color-mix(in srgb, var(--color-background) 15%, transparent);
+  background-color: color-mix(in srgb, var(--color-background) 30%, transparent);
 }
 
 .dark [data-z3-mode] [data-z3-split] [data-z3-cell]:not([data-focused])::after {

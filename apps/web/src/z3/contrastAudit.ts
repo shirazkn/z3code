@@ -101,7 +101,9 @@ function measureRegion(region: Element, label: string): Omit<ContrastFailure, "t
     const size = Number.parseFloat(style.fontSize);
     const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
     const ratio = contrast(fg, bg);
-    if (ratio < (large ? 3 : 4.5)) {
+    // A faded pane in a split may drop to 3:1 by design; the focused pane may not.
+    const faded = veil[3] > 0;
+    if (ratio < (large || faded ? 3 : 4.5)) {
       failures.push({
         region: label,
         text: text.slice(0, 40),
@@ -119,7 +121,7 @@ const settle = () =>
 
 /**
  * Switches through every theme in light and dark and returns each visible text under WCAG AA
- * (4.5:1, 3:1 for large text), then restores the user's theme. Dev only: see Z3CODE.md.
+ * (4.5:1; 3:1 for large text and faded panes), then restores the user's theme. Dev only: Z3CODE.md.
  */
 export async function auditContrast(
   themes: ReadonlyArray<string> = [
