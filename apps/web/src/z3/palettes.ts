@@ -6,8 +6,6 @@ interface PaletteVariant {
   readonly neutralHover: string;
   readonly onNeutral: string;
   readonly selection: string;
-  /** One per pane slot: `HUES` in layout.ts. */
-  readonly hues: readonly [string, string, string, string];
   /** The color of the hard, unblurred shadows. */
   readonly shade: string;
 }
@@ -19,6 +17,8 @@ export interface PaletteTheme {
   readonly id: string;
   readonly label: string;
   readonly look: DarkLook;
+  /** The source's true colors, one per pane slot (`HUES` in layout.ts), in both modes. */
+  readonly hues: readonly [string, string, string, string];
   readonly light: PaletteVariant;
   readonly dark: PaletteVariant;
 }
@@ -28,6 +28,7 @@ const KIDA: PaletteTheme = {
   id: "kida",
   label: "kida",
   look: "ink",
+  hues: ["#7ca6b4", "#5782bb", "#c74b43", "#af7940"],
   dark: {
     bg: "#05070a",
     fg: "#e4ebf1",
@@ -35,7 +36,6 @@ const KIDA: PaletteTheme = {
     neutralHover: "#d3dce5",
     onNeutral: "#0a0f16",
     selection: "#1c2733",
-    hues: ["#7ca6b4", "#5782bb", "#c74b43", "#af7940"],
     shade: "#000000",
   },
   light: {
@@ -45,7 +45,6 @@ const KIDA: PaletteTheme = {
     neutralHover: "#2a3642",
     onNeutral: "#f6f9fb",
     selection: "#d5dee6",
-    hues: ["#306273", "#28528e", "#9a2925", "#7d4f1a"],
     shade: "rgb(17 26 35 / 0.3)",
   },
 };
@@ -55,6 +54,7 @@ const FIGURE8: PaletteTheme = {
   id: "figure8",
   label: "figure8",
   look: "spot",
+  hues: ["#d1483d", "#a8594d", "#bdb3a8", "#8f8a86"],
   dark: {
     bg: "#0a0707",
     fg: "#efe9e4",
@@ -62,7 +62,6 @@ const FIGURE8: PaletteTheme = {
     neutralHover: "#e2dbd4",
     onNeutral: "#120d0c",
     selection: "#2b201e",
-    hues: ["#d1483d", "#a8594d", "#bdb3a8", "#8f8a86"],
     shade: "#000000",
   },
   light: {
@@ -72,7 +71,6 @@ const FIGURE8: PaletteTheme = {
     neutralHover: "#342e2c",
     onNeutral: "#faf7f3",
     selection: "#e4dbd3",
-    hues: ["#a82a22", "#7d3a31", "#6b6259", "#4f4b48"],
     shade: "rgb(26 20 19 / 0.3)",
   },
 };
@@ -82,6 +80,7 @@ const VANISHER: PaletteTheme = {
   id: "vanisher",
   label: "vanisher",
   look: "haze",
+  hues: ["#4f8fa8", "#6fb0a6", "#8fa3b8", "#c2a878"],
   dark: {
     bg: "#04080a",
     fg: "#e3ecee",
@@ -89,7 +88,6 @@ const VANISHER: PaletteTheme = {
     neutralHover: "#cbd9dd",
     onNeutral: "#081013",
     selection: "#16272d",
-    hues: ["#4f8fa8", "#6fb0a6", "#8fa3b8", "#c2a878"],
     shade: "#000000",
   },
   light: {
@@ -99,7 +97,6 @@ const VANISHER: PaletteTheme = {
     neutralHover: "#28393f",
     onNeutral: "#f5fafb",
     selection: "#d3e1e4",
-    hues: ["#1f5f78", "#2a6e64", "#465c75", "#7a6230"],
     shade: "rgb(15 28 32 / 0.3)",
   },
 };
@@ -109,6 +106,7 @@ const BRAT: PaletteTheme = {
   id: "brat",
   label: "brat",
   look: "neon",
+  hues: ["#8ace00", "#6f9a1c", "#c5dd7a", "#9a9f90"],
   dark: {
     bg: "#060804",
     fg: "#eef3e4",
@@ -116,7 +114,6 @@ const BRAT: PaletteTheme = {
     neutralHover: "#d6dfc6",
     onNeutral: "#0d1207",
     selection: "#222b12",
-    hues: ["#8ace00", "#6f9a1c", "#c5dd7a", "#9a9f90"],
     shade: "#000000",
   },
   light: {
@@ -126,7 +123,6 @@ const BRAT: PaletteTheme = {
     neutralHover: "#303a1d",
     onNeutral: "#f9fcf1",
     selection: "#dce6c4",
-    hues: ["#4f7a00", "#3f5f0f", "#6b7a2a", "#565b4b"],
     shade: "rgb(20 26 8 / 0.3)",
   },
 };
@@ -136,6 +132,7 @@ const MDVLN: PaletteTheme = {
   id: "mdvln",
   label: "mdvln",
   look: "spot",
+  hues: ["#e0762a", "#9c9a96", "#c4bcae", "#7f8791"],
   dark: {
     bg: "#070707",
     fg: "#ebebea",
@@ -143,7 +140,6 @@ const MDVLN: PaletteTheme = {
     neutralHover: "#dad9d6",
     onNeutral: "#0f0f0f",
     selection: "#262524",
-    hues: ["#e0762a", "#9c9a96", "#c4bcae", "#7f8791"],
     shade: "#000000",
   },
   light: {
@@ -153,7 +149,6 @@ const MDVLN: PaletteTheme = {
     neutralHover: "#323130",
     onNeutral: "#f9f8f7",
     selection: "#dedcd8",
-    hues: ["#b0500f", "#5c5a57", "#6e6657", "#4b535d"],
     shade: "rgb(22 22 22 / 0.3)",
   },
 };
@@ -163,6 +158,7 @@ const PHOENIX: PaletteTheme = {
   id: "phoenix",
   label: "phoenix",
   look: "tint",
+  hues: ["#c0564a", "#b87a8a", "#c98a4b", "#8f7f7a"],
   dark: {
     bg: "#090605",
     fg: "#efe6e1",
@@ -170,7 +166,6 @@ const PHOENIX: PaletteTheme = {
     neutralHover: "#dfd1c9",
     onNeutral: "#130c0a",
     selection: "#2c1e1a",
-    hues: ["#c0564a", "#b87a8a", "#c98a4b", "#8f7f7a"],
     shade: "#000000",
   },
   light: {
@@ -180,7 +175,6 @@ const PHOENIX: PaletteTheme = {
     neutralHover: "#3b2e29",
     onNeutral: "#fbf7f4",
     selection: "#e6d9d1",
-    hues: ["#96332a", "#7f4557", "#8a5519", "#5c4f4a"],
     shade: "rgb(28 20 18 / 0.3)",
   },
 };
@@ -190,6 +184,7 @@ const VEGAS: PaletteTheme = {
   id: "vegas",
   label: "vegas",
   look: "neon",
+  hues: ["#e8503a", "#e3955a", "#a07aac", "#6f7cc4"],
   dark: {
     bg: "#07050a",
     fg: "#ede7f2",
@@ -197,7 +192,6 @@ const VEGAS: PaletteTheme = {
     neutralHover: "#dad1e4",
     onNeutral: "#100b16",
     selection: "#261c33",
-    hues: ["#e8503a", "#e3955a", "#a07aac", "#6f7cc4"],
     shade: "#000000",
   },
   light: {
@@ -207,7 +201,6 @@ const VEGAS: PaletteTheme = {
     neutralHover: "#352d40",
     onNeutral: "#faf7fc",
     selection: "#e2d9ec",
-    hues: ["#b02a18", "#8f4a14", "#6a3f78", "#3d4a96"],
     shade: "rgb(23 17 31 / 0.3)",
   },
 };
@@ -217,6 +210,7 @@ const MOONLIGHT: PaletteTheme = {
   id: "moonlight",
   label: "moonlight",
   look: "ink",
+  hues: ["#6a86c4", "#b07aa0", "#7fa08a", "#b8c5be"],
   dark: {
     bg: "#06070b",
     fg: "#e6e8ec",
@@ -224,7 +218,6 @@ const MOONLIGHT: PaletteTheme = {
     neutralHover: "#d2dadb",
     onNeutral: "#0b0e12",
     selection: "#1b2230",
-    hues: ["#6a86c4", "#b07aa0", "#7fa08a", "#b8c5be"],
     shade: "#000000",
   },
   light: {
@@ -234,7 +227,6 @@ const MOONLIGHT: PaletteTheme = {
     neutralHover: "#313a42",
     onNeutral: "#f7f9fa",
     selection: "#d8dee4",
-    hues: ["#2d4a85", "#7a3d66", "#3f6149", "#556660"],
     shade: "rgb(18 22 28 / 0.3)",
   },
 };
@@ -244,6 +236,7 @@ const BOARDS: PaletteTheme = {
   id: "boards",
   label: "boards",
   look: "haze",
+  hues: ["#3fb0a5", "#8fd4d0", "#3f8f80", "#5f9ab0"],
   dark: {
     bg: "#040909",
     fg: "#e2f0ee",
@@ -251,7 +244,6 @@ const BOARDS: PaletteTheme = {
     neutralHover: "#c8dfdc",
     onNeutral: "#071110",
     selection: "#12302d",
-    hues: ["#3fb0a5", "#8fd4d0", "#3f8f80", "#5f9ab0"],
     shade: "#000000",
   },
   light: {
@@ -261,7 +253,6 @@ const BOARDS: PaletteTheme = {
     neutralHover: "#2b3f3d",
     onNeutral: "#f5fbfa",
     selection: "#cfe4e1",
-    hues: ["#18705f", "#2a6f8a", "#1f5a55", "#4a6f70"],
     shade: "rgb(14 28 27 / 0.3)",
   },
 };
@@ -271,6 +262,7 @@ const GELATO: PaletteTheme = {
   id: "gelato",
   label: "gelato",
   look: "band",
+  hues: ["#6cbff0", "#e2b498", "#d9b357", "#d0685c"],
   dark: {
     bg: "#090807",
     fg: "#f2ede8",
@@ -278,7 +270,6 @@ const GELATO: PaletteTheme = {
     neutralHover: "#e6dbd1",
     onNeutral: "#14100d",
     selection: "#2e2620",
-    hues: ["#6cbff0", "#e2b498", "#d9b357", "#d0685c"],
     shade: "#000000",
   },
   light: {
@@ -288,7 +279,6 @@ const GELATO: PaletteTheme = {
     neutralHover: "#3d352f",
     onNeutral: "#fbf8f4",
     selection: "#e8ddd2",
-    hues: ["#1f6a9a", "#8a4f2e", "#7a5d10", "#a03a30"],
     shade: "rgb(28 23 18 / 0.3)",
   },
 };
@@ -298,6 +288,7 @@ const LOUIE: PaletteTheme = {
   id: "louie",
   label: "louie",
   look: "band",
+  hues: ["#8fae55", "#d0b494", "#9aa3c0", "#c08a6c"],
   dark: {
     bg: "#080806",
     fg: "#efeee8",
@@ -305,7 +296,6 @@ const LOUIE: PaletteTheme = {
     neutralHover: "#dcd9ca",
     onNeutral: "#11110c",
     selection: "#262619",
-    hues: ["#8fae55", "#d0b494", "#9aa3c0", "#c08a6c"],
     shade: "#000000",
   },
   light: {
@@ -315,7 +305,6 @@ const LOUIE: PaletteTheme = {
     neutralHover: "#37362a",
     onNeutral: "#faf9f4",
     selection: "#e2dfd0",
-    hues: ["#4a6a18", "#7a5a32", "#46507a", "#8a4e30"],
     shade: "rgb(24 24 15 / 0.3)",
   },
 };
@@ -334,72 +323,71 @@ export const PALETTE_THEMES: ReadonlyArray<PaletteTheme> = [
   LOUIE,
 ];
 
-export function paletteOf(themeId: string, mode: "light" | "dark"): ReadonlyArray<string> | null {
-  return PALETTE_THEMES.find((theme) => theme.id === themeId)?.[mode].hues ?? null;
+export function paletteOf(themeId: string): ReadonlyArray<string> | null {
+  return PALETTE_THEMES.find((theme) => theme.id === themeId)?.hues ?? null;
 }
 
-// A pane's own accent and flat ground. Scoped to the theme: a `var()` of a missing hue would
-// blank these variables in every other theme.
+// A pane's colors. Fills, tints and lines take `--z3-pop`, the true color with more chroma;
+// `--z3-accent` is the same hue at a lightness text can use. Scoped to the theme: a `var()`
+// of a missing hue would blank these variables in every other theme.
+const ON = (color: string) => `oklch(from ${color} clamp(0, (0.58 - l) * 999, 1) 0 0)`;
 const PANE_RULES = `
-  --z3-hue: var(--z3-raw);
-  --primary: var(--z3-hue);
-  --z3-on-hue: oklch(from var(--z3-hue) clamp(0, (0.6 - l) * 999, 1) 0 0);
-  --primary-foreground: var(--z3-on-hue);
-  --message-action: var(--z3-hue);
-  --message-action-foreground: var(--z3-on-hue);
-  --message-action-hover: color-mix(in oklab, var(--z3-hue) 85%, var(--foreground));
-  --ring: var(--z3-hue);
-  --terminal-cursor: var(--z3-hue);
-  --z3-hue-line: inset 0 1px 0 var(--z3-hue);
-  --z3-pane: color-mix(in oklab, var(--z3-hue) var(--z3-tint, 6%), var(--app-theme-canvas));
+  --z3-pop: oklch(from var(--z3-raw) l min(c * 1.3, 0.3) h);
+  --z3-accent: oklch(from var(--z3-pop) min(l, 0.52) min(c * 1.4, 0.22) h);
+  --z3-vivid: oklch(from var(--z3-pop) clamp(0.5, l, 0.66) min(c * 1.8, 0.28) h);
+  --primary: var(--z3-accent);
+  --primary-foreground: ${ON("var(--z3-accent)")};
+  --message-action: var(--z3-pop);
+  --message-action-foreground: ${ON("var(--z3-pop)")};
+  --message-action-hover: color-mix(in oklab, var(--z3-pop) 85%, var(--foreground));
+  --ring: var(--z3-vivid);
+  --terminal-cursor: var(--z3-vivid);
+  --z3-hue-line: inset 0 1px 0 var(--z3-vivid);
+  --z3-pane: color-mix(in oklab, var(--z3-pop) var(--z3-tint, 10%), var(--app-theme-canvas));
   --background: var(--z3-pane);
   --app-chrome-background: var(--z3-pane);
   --toolbar-background: var(--z3-pane);
-  --message-surface: color-mix(in oklab, var(--z3-hue) 16%, var(--z3-pane));
+  --message-surface: color-mix(in oklab, var(--z3-pop) 22%, var(--z3-pane));
   background-color: var(--z3-pane);`;
 
-// Dark panes stay near-black: `--z3-tint` is how much of the hue the ground takes.
+// Dark panes stay near-black: `--z3-tint` is how much of the color the ground takes.
 const DARK_LOOKS: Record<DarkLook, (cell: string) => string> = {
   tint: (cell) => `${cell} { --z3-tint: 8%; }`,
   // The ground is the canvas; color lives in the lines and the message bubbles.
   ink: (cell) => `${cell} { --z3-tint: 0%; }`,
   // Only the focused pane shows its color; the others turn grey.
   spot: (cell) =>
-    `${cell} { --z3-tint: 0%; } ${cell}:not([data-focused]) { --z3-hue: oklch(from var(--z3-raw) l 0 h); }`,
+    `${cell} { --z3-tint: 0%; } ${cell}:not([data-focused]) { --z3-pop: oklch(from var(--z3-raw) l 0 h); }`,
   haze: (cell) =>
-    `${cell} { --z3-tint: 2%; --app-chrome-background: transparent; --toolbar-background: transparent; background-image: linear-gradient(to bottom, color-mix(in oklab, var(--z3-hue) 16%, transparent), transparent 50%); }`,
+    `${cell} { --z3-tint: 2%; --app-chrome-background: transparent; --toolbar-background: transparent; background-image: linear-gradient(to bottom, color-mix(in oklab, var(--z3-pop) 18%, transparent), transparent 50%); }`,
   // The title bar carries the color; the body stays near-black.
   band: (cell) =>
-    `${cell} { --z3-tint: 3%; --app-chrome-background: color-mix(in oklab, var(--z3-hue) 16%, var(--app-theme-canvas)); --toolbar-background: var(--app-chrome-background); }`,
+    `${cell} { --z3-tint: 3%; --app-chrome-background: color-mix(in oklab, var(--z3-pop) 20%, var(--app-theme-canvas)); --toolbar-background: var(--app-chrome-background); }`,
   neon: (cell) =>
-    `${cell} { --z3-tint: 0%; --primary: var(--z3-vivid); --ring: var(--z3-vivid); --message-action: var(--z3-vivid); --terminal-cursor: var(--z3-vivid); --z3-on-hue: oklch(from var(--z3-vivid) clamp(0, (0.6 - l) * 999, 1) 0 0); --z3-hue-line: inset 0 1px 0 var(--z3-vivid); }`,
+    `${cell} { --z3-tint: 0%; --z3-accent: var(--z3-vivid); --message-action: var(--z3-vivid); --message-action-foreground: ${ON("var(--z3-vivid)")}; --z3-hue-line: inset 0 1px 0 var(--z3-vivid); }`,
 };
 
-/** The theme's CSS: its hues, each pane's colors (`data-z3-hue`, PaneHost.tsx) and its flat look. */
+/** The theme's CSS: its colors, each pane's colors (`data-z3-hue`, PaneHost.tsx) and its flat look. */
 export function paletteCss(theme: PaletteTheme): string {
-  const vars = (variant: PaletteVariant) =>
-    [
-      ...variant.hues.map((hue, slot) => `--z3-hue-${slot}: ${hue};`),
-      `--z3-shade: ${variant.shade};`,
-    ].join(" ");
   const root = `html[data-theme-id="${theme.id}"]`;
   const cell = `${root}.dark [data-z3-cell][data-z3-hue]`;
+  const focused = `${root} [data-z3-cell][data-z3-hue][data-focused]`;
   // Flat and crisp: shadows have no blur. Only the tab bar fades: a dark sidebar shade, black at its top.
   const shadows = ["2xs", "xs", "sm", "md", "lg", "xl", "2xl"].map(
     (size, index) => `--shadow-${size}: 0 ${Math.ceil((index + 1) / 2)}px 0 0 var(--z3-shade);`,
   );
   return [
-    `${root} { ${vars(theme.light)} ${shadows.join(" ")} }`,
-    `${root}.dark { ${vars(theme.dark)} }`,
-    ...theme.dark.hues.map(
-      (_, slot) => `${root} [data-z3-hue="${slot}"] { --z3-raw: var(--z3-hue-${slot}); }`,
-    ),
+    `${root} { --z3-shade: ${theme.light.shade}; ${shadows.join(" ")} }`,
+    `${root}.dark { --z3-shade: ${theme.dark.shade}; }`,
+    ...theme.hues.map((hue, slot) => `${root} [data-z3-hue="${slot}"] { --z3-raw: ${hue}; }`),
     `${root} [data-z3-cell][data-z3-hue] {${PANE_RULES} }`,
-    // The focused pane's edge: a hairline of a brighter, more saturated hue; a frame in a split.
-    `${cell} { --z3-vivid: oklch(from var(--z3-hue) clamp(0.74, l * 1.2, 0.88) min(c * 2.2, 0.3) h); }`,
-    `${cell}[data-focused] { --z3-hue-line: inset 0 0.5px 0 var(--z3-vivid); }`,
-    `${root}.dark [data-z3-split] [data-z3-cell][data-z3-hue][data-focused] { --z3-hue-line: inset 0 0 0 0.5px var(--z3-vivid); }`,
+    // On black the accent and the vivid edge go light; unfocused lines keep the true color.
+    `${cell} { --z3-accent: oklch(from var(--z3-pop) max(l, 0.74) min(c * 1.2, 0.25) h); --z3-vivid: oklch(from var(--z3-pop) clamp(0.74, l * 1.15, 0.88) min(c * 2, 0.3) h); --z3-hue-line: inset 0 1px 0 var(--z3-pop); }`,
     DARK_LOOKS[theme.look](cell),
+    // The focused pane's edge: a hairline of the vivid color; a frame in a split. After the looks,
+    // which set the other lines at the same specificity.
+    `${focused} { --z3-hue-line: inset 0 0.5px 0 var(--z3-vivid); }`,
+    `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused] { --z3-hue-line: inset 0 0 0 0.5px var(--z3-vivid); }`,
     `${root} [class*="shadow-composer"] { --tw-shadow: 0 2px 0 0 var(--z3-shade); }`,
     `${root}.dark [data-z3-host] { background-color: oklch(from var(--sidebar) calc(l * 0.8) c h); background-image: linear-gradient(to bottom, black, transparent var(--z3-bar)); background-size: auto; }`,
   ].join(" ");

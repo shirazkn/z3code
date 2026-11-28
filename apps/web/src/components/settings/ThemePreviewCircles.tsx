@@ -82,7 +82,7 @@ export function getThemeCardDefinition(theme: ThemeDefinition): ThemeCardDefinit
     label: theme.label,
     previews: getThemeModes(theme).map((mode) => {
       const colors = getThemeColorsForMode(theme, mode) ?? theme.colors;
-      const palette = paletteOf(theme.id, mode);
+      const palette = paletteOf(theme.id);
       return {
         mode,
         colors: {
@@ -105,7 +105,6 @@ function getThemePreviewStyle(
   mode: ThemeAppearance,
 ): CSSProperties {
   if (colors.palette) {
-    // A band of the palette across the mode's ground: light hues are the deep ones.
     const step = 100 / colors.palette.length;
     const stripes = colors.palette.map((c, i) => `${c} ${i * step}% ${(i + 1) * step}%`);
     const ground = `linear-gradient(${colors.canvas} 32%, transparent 32% 68%, ${colors.canvas} 68%)`;
