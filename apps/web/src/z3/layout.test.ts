@@ -1,5 +1,5 @@
 import { DraftId } from "../composerDraftStore";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
   activateTab,
@@ -343,6 +343,24 @@ describe("paintLeaves", () => {
     const added = paintLeaves(addTab(first, createTab(createLeaf(null))));
     expect(hues(added)[0]).toEqual(hues(first)[0]);
     expect(hues(added).flat().toSorted()).toEqual([0, 1, 2, 3]);
+  });
+
+  it("leads a new tab with a color no other tab leads with", () => {
+    using _random = vi.spyOn(Math, "random").mockReturnValue(0);
+    let tab = createTab(createLeaf(draft("a"), 0));
+    for (const [id, hue] of [
+      ["b", 1],
+      ["c", 2],
+      ["d", 3],
+    ] as const) {
+      const leafId = leaves(tab.root).at(-1)!.id;
+      tab = splitPane(tab, leafId, "right", createLeaf(draft(id), hue));
+    }
+    const layout = addTab(
+      { tabs: [tab], activeTabId: tab.id, lastTabId: null },
+      createTab(createLeaf(null)),
+    );
+    expect(hues(paintLeaves(layout))[1]).toEqual([1]);
   });
 
   it("keeps a thread's hue when the thread moves to another tab", () => {

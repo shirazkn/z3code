@@ -140,7 +140,7 @@ function mapNode(node: PaneNode, fn: (node: PaneNode) => PaneNode): PaneNode {
 /** A palette theme has this many colors (palettes.ts). */
 const HUES = 4;
 
-/** Gives each pane with no hue a random one of those its tab, then the layout, uses least. */
+/** Gives each pane with no hue a random one of those its tab, then tab leads, then all panes use least. */
 export function paintLeaves(layout: Layout): Layout {
   // A stored hue past the palette's size counts as none.
   const painted = (leaf: Leaf) => leaf.hue !== undefined && leaf.hue < HUES;
@@ -152,16 +152,21 @@ export function paintLeaves(layout: Layout): Layout {
   const all = layout.tabs.flatMap((tab) => leaves(tab.root));
   if (all.every(painted)) return layout;
   const total = count(all);
+  // A tab's first pane sets its overall look, so each tab leads with a color the others lead with least.
+  const leads = count(layout.tabs.map((tab) => leaves(tab.root)[0]!));
+  const scale = all.length + 1;
   const tabs = layout.tabs.map((tab) => {
     const local = count(leaves(tab.root));
+    const lead = leaves(tab.root)[0]!.id;
     const root = mapNode(tab.root, (node) => {
       if (isSplit(node) || painted(node)) return node;
-      const rank = local.map((used, hue) => used * all.length + total[hue]!);
+      const rank = local.map((used, hue) => (used * scale + leads[hue]!) * scale + total[hue]!);
       const least = Math.min(...rank);
       const free = rank.flatMap((value, hue) => (value === least ? [hue] : []));
       const hue = free[Math.floor(Math.random() * free.length)]!;
       local[hue]! += 1;
       total[hue]! += 1;
+      if (node.id === lead) leads[hue]! += 1;
       return { ...node, hue };
     });
     return { ...tab, root };

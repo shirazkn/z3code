@@ -12,9 +12,13 @@ interface PaletteVariant {
   readonly shade: string;
 }
 
+/** How a dark pane carries its color (`DARK_LOOKS`); light panes always tint. */
+type DarkLook = "tint" | "ink" | "spot" | "haze" | "band" | "neon";
+
 export interface PaletteTheme {
   readonly id: string;
   readonly label: string;
+  readonly look: DarkLook;
   readonly light: PaletteVariant;
   readonly dark: PaletteVariant;
 }
@@ -23,6 +27,7 @@ export interface PaletteTheme {
 const KIDA: PaletteTheme = {
   id: "kida",
   label: "kida",
+  look: "ink",
   dark: {
     bg: "#05070a",
     fg: "#e4ebf1",
@@ -49,6 +54,7 @@ const KIDA: PaletteTheme = {
 const FIGURE8: PaletteTheme = {
   id: "figure8",
   label: "figure8",
+  look: "spot",
   dark: {
     bg: "#0a0707",
     fg: "#efe9e4",
@@ -75,6 +81,7 @@ const FIGURE8: PaletteTheme = {
 const VANISHER: PaletteTheme = {
   id: "vanisher",
   label: "vanisher",
+  look: "haze",
   dark: {
     bg: "#04080a",
     fg: "#e3ecee",
@@ -101,6 +108,7 @@ const VANISHER: PaletteTheme = {
 const BRAT: PaletteTheme = {
   id: "brat",
   label: "brat",
+  look: "neon",
   dark: {
     bg: "#060804",
     fg: "#eef3e4",
@@ -127,6 +135,7 @@ const BRAT: PaletteTheme = {
 const MDVLN: PaletteTheme = {
   id: "mdvln",
   label: "mdvln",
+  look: "spot",
   dark: {
     bg: "#070707",
     fg: "#ebebea",
@@ -153,6 +162,7 @@ const MDVLN: PaletteTheme = {
 const PHOENIX: PaletteTheme = {
   id: "phoenix",
   label: "phoenix",
+  look: "tint",
   dark: {
     bg: "#090605",
     fg: "#efe6e1",
@@ -179,6 +189,7 @@ const PHOENIX: PaletteTheme = {
 const VEGAS: PaletteTheme = {
   id: "vegas",
   label: "vegas",
+  look: "neon",
   dark: {
     bg: "#07050a",
     fg: "#ede7f2",
@@ -205,6 +216,7 @@ const VEGAS: PaletteTheme = {
 const MOONLIGHT: PaletteTheme = {
   id: "moonlight",
   label: "moonlight",
+  look: "ink",
   dark: {
     bg: "#06070b",
     fg: "#e6e8ec",
@@ -231,6 +243,7 @@ const MOONLIGHT: PaletteTheme = {
 const BOARDS: PaletteTheme = {
   id: "boards",
   label: "boards",
+  look: "haze",
   dark: {
     bg: "#040909",
     fg: "#e2f0ee",
@@ -257,6 +270,7 @@ const BOARDS: PaletteTheme = {
 const GELATO: PaletteTheme = {
   id: "gelato",
   label: "gelato",
+  look: "band",
   dark: {
     bg: "#090807",
     fg: "#f2ede8",
@@ -283,6 +297,7 @@ const GELATO: PaletteTheme = {
 const LOUIE: PaletteTheme = {
   id: "louie",
   label: "louie",
+  look: "band",
   dark: {
     bg: "#080806",
     fg: "#efeee8",
@@ -326,6 +341,7 @@ export function paletteOf(themeId: string, mode: "light" | "dark"): ReadonlyArra
 // A pane's own accent and flat ground. Scoped to the theme: a `var()` of a missing hue would
 // blank these variables in every other theme.
 const PANE_RULES = `
+  --z3-hue: var(--z3-raw);
   --primary: var(--z3-hue);
   --z3-on-hue: oklch(from var(--z3-hue) clamp(0, (0.6 - l) * 999, 1) 0 0);
   --primary-foreground: var(--z3-on-hue);
@@ -335,12 +351,29 @@ const PANE_RULES = `
   --ring: var(--z3-hue);
   --terminal-cursor: var(--z3-hue);
   --z3-hue-line: inset 0 1px 0 var(--z3-hue);
-  --z3-pane: color-mix(in oklab, var(--z3-hue) 15%, var(--app-theme-canvas));
+  --z3-pane: color-mix(in oklab, var(--z3-hue) var(--z3-tint, 15%), var(--app-theme-canvas));
   --background: var(--z3-pane);
   --app-chrome-background: var(--z3-pane);
   --toolbar-background: var(--z3-pane);
   --message-surface: color-mix(in oklab, var(--z3-hue) 16%, var(--z3-pane));
   background-color: var(--z3-pane);`;
+
+// Dark panes stay near-black: `--z3-tint` is how much of the hue the ground takes.
+const DARK_LOOKS: Record<DarkLook, (cell: string) => string> = {
+  tint: (cell) => `${cell} { --z3-tint: 8%; }`,
+  // The ground is the canvas; color lives in the lines and the message bubbles.
+  ink: (cell) => `${cell} { --z3-tint: 0%; }`,
+  // Only the focused pane shows its color; the others turn grey.
+  spot: (cell) =>
+    `${cell} { --z3-tint: 0%; } ${cell}:not([data-focused]) { --z3-hue: oklch(from var(--z3-raw) l 0 h); }`,
+  haze: (cell) =>
+    `${cell} { --z3-tint: 2%; --app-chrome-background: transparent; --toolbar-background: transparent; background-image: linear-gradient(to bottom, color-mix(in oklab, var(--z3-hue) 16%, transparent), transparent 50%); }`,
+  // The title bar carries the color; the body stays near-black.
+  band: (cell) =>
+    `${cell} { --z3-tint: 3%; --app-chrome-background: color-mix(in oklab, var(--z3-hue) 24%, var(--app-theme-canvas)); --toolbar-background: var(--app-chrome-background); }`,
+  neon: (cell) =>
+    `${cell} { --z3-tint: 0%; --primary: var(--z3-vivid); --ring: var(--z3-vivid); --message-action: var(--z3-vivid); --terminal-cursor: var(--z3-vivid); --z3-on-hue: oklch(from var(--z3-vivid) clamp(0, (0.6 - l) * 999, 1) 0 0); --z3-hue-line: inset 0 1px 0 var(--z3-vivid); }`,
+};
 
 /** The theme's CSS: its hues, each pane's colors (`data-z3-hue`, PaneHost.tsx) and its flat look. */
 export function paletteCss(theme: PaletteTheme): string {
@@ -350,6 +383,7 @@ export function paletteCss(theme: PaletteTheme): string {
       `--z3-shade: ${variant.shade};`,
     ].join(" ");
   const root = `html[data-theme-id="${theme.id}"]`;
+  const cell = `${root}.dark [data-z3-cell][data-z3-hue]`;
   // Flat and crisp: shadows have no blur. Only the tab bar fades: a dark sidebar shade, black at its top.
   const shadows = ["2xs", "xs", "sm", "md", "lg", "xl", "2xl"].map(
     (size, index) => `--shadow-${size}: 0 ${Math.ceil((index + 1) / 2)}px 0 0 var(--z3-shade);`,
@@ -358,9 +392,14 @@ export function paletteCss(theme: PaletteTheme): string {
     `${root} { ${vars(theme.light)} ${shadows.join(" ")} }`,
     `${root}.dark { ${vars(theme.dark)} }`,
     ...theme.dark.hues.map(
-      (_, slot) => `${root} [data-z3-hue="${slot}"] { --z3-hue: var(--z3-hue-${slot}); }`,
+      (_, slot) => `${root} [data-z3-hue="${slot}"] { --z3-raw: var(--z3-hue-${slot}); }`,
     ),
     `${root} [data-z3-cell][data-z3-hue] {${PANE_RULES} }`,
+    // The focused pane's edge: a hairline of a brighter, more saturated hue; a frame in a split.
+    `${cell} { --z3-vivid: oklch(from var(--z3-hue) clamp(0.74, l * 1.2, 0.88) min(c * 2.2, 0.3) h); }`,
+    `${cell}[data-focused] { --z3-hue-line: inset 0 0.5px 0 var(--z3-vivid); }`,
+    `${root}.dark [data-z3-split] [data-z3-cell][data-z3-hue][data-focused] { --z3-hue-line: inset 0 0 0 0.5px var(--z3-vivid); }`,
+    DARK_LOOKS[theme.look](cell),
     `${root} [class*="shadow-composer"] { --tw-shadow: 0 2px 0 0 var(--z3-shade); }`,
     `${root}.dark [data-z3-host] { background-color: oklch(from var(--sidebar) calc(l * 0.8) c h); background-image: linear-gradient(to bottom, black, transparent var(--z3-bar)); background-size: auto; }`,
   ].join(" ");
