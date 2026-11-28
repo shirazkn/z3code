@@ -1,17 +1,18 @@
 import type { ThemeColors, ThemeDefinition } from "@t3tools/shared/themePalettes";
 
-import { refreshTheme, setAppearanceMode, setTheme } from "../hooks/useTheme";
+import { readThemePreference, refreshTheme, setAppearanceMode, setTheme } from "../hooks/useTheme";
 import {
   createVividThemeColors,
   getCustomThemes,
   installCustomTheme,
+  removeCustomThemes,
   updateCustomTheme,
 } from "../themePalette";
 import { PALETTE_THEMES, paletteCss, type PaletteTheme } from "./palettes";
 
 export const Z3_THEME_ID = "z3";
 /** Raise with every palette change, so stored copies update. */
-const THEME_VERSION = 16;
+const THEME_VERSION = 18;
 const ADOPTED_KEY = "z3code:theme-adopted";
 const SELECTED_KEY = "z3code:theme-selected";
 /** Raise to select the z3 theme again on every install. */
@@ -137,8 +138,23 @@ function installThemes(): void {
     if (installed.has(theme.id)) updateCustomTheme(theme);
     else installCustomTheme(theme);
   }
+  removeRetiredThemes();
   refreshTheme();
   window.localStorage.setItem(ADOPTED_KEY, String(THEME_VERSION));
+}
+
+/** Uninstalls palette themes the fork no longer ships; a user's own themes stay. */
+function removeRetiredThemes(): void {
+  const shipped = new Set(THEMES.map((theme) => theme.id));
+  // `paletteCss` writes this selector, so it marks a theme the fork installed.
+  const retired = getCustomThemes()
+    .filter((theme) => !shipped.has(theme.id) && theme.css?.includes("[data-z3-cell]"))
+    .map((theme) => theme.id);
+  if (retired.length === 0) return;
+  const selected = readThemePreference();
+  removeCustomThemes(retired);
+  console.info("[z3] removed retired palette themes", retired);
+  if (retired.includes(selected)) setTheme(Z3_THEME_ID);
 }
 
 function selectZ3Theme(): void {

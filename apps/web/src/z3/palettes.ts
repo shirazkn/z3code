@@ -175,7 +175,7 @@ const PHOENIX: PaletteTheme = {
   },
 };
 
-// Night lights: magenta through violet to blue, with one red.
+// Red flame and apricot against plum and indigo.
 const VEGAS: PaletteTheme = {
   id: "vegas",
   label: "vegas",
@@ -186,7 +186,7 @@ const VEGAS: PaletteTheme = {
     neutralHover: "#dad1e4",
     onNeutral: "#100b16",
     selection: "#261c33",
-    hues: ["#d0508f", "#9a6fd0", "#5b82d8", "#cf5068"],
+    hues: ["#e8503a", "#e3955a", "#a07aac", "#6f7cc4"],
     shade: "#000000",
   },
   light: {
@@ -196,60 +196,112 @@ const VEGAS: PaletteTheme = {
     neutralHover: "#352d40",
     onNeutral: "#faf7fc",
     selection: "#e2d9ec",
-    hues: ["#a02465", "#6a3fa8", "#2f55ad", "#a52a40"],
+    hues: ["#b02a18", "#8f4a14", "#6a3f78", "#3d4a96"],
     shade: "rgb(23 17 31 / 0.3)",
   },
 };
 
-// A warm run of red, orange and yellow; the blue is the one cool note.
-const RAINBOWS: PaletteTheme = {
-  id: "rainbows",
-  label: "rainbows",
+// Night navy with plum and moss; the mist is the one pale note.
+const MOONLIGHT: PaletteTheme = {
+  id: "moonlight",
+  label: "moonlight",
   dark: {
-    bg: "#070605",
-    fg: "#f0ece6",
-    neutral: "#c2bbb2",
-    neutralHover: "#ddd7cf",
-    onNeutral: "#100e0c",
-    selection: "#28231e",
-    hues: ["#d9503a", "#e08a2e", "#d6b83a", "#4f9fc0"],
+    bg: "#06070b",
+    fg: "#e6e8ec",
+    neutral: "#b4bfc0",
+    neutralHover: "#d2dadb",
+    onNeutral: "#0b0e12",
+    selection: "#1b2230",
+    hues: ["#6a86c4", "#b07aa0", "#7fa08a", "#b8c5be"],
     shade: "#000000",
   },
   light: {
-    bg: "#f6f3ee",
-    fg: "#181513",
-    neutral: "#4a4540",
-    neutralHover: "#34302c",
-    onNeutral: "#fbf9f6",
-    selection: "#e5dfd6",
-    hues: ["#a8301f", "#93520c", "#75600a", "#1f6485"],
-    shade: "rgb(24 21 19 / 0.3)",
+    bg: "#f1f3f4",
+    fg: "#12161c",
+    neutral: "#45505a",
+    neutralHover: "#313a42",
+    onNeutral: "#f7f9fa",
+    selection: "#d8dee4",
+    hues: ["#2d4a85", "#7a3d66", "#3f6149", "#556660"],
+    shade: "rgb(18 22 28 / 0.3)",
   },
 };
 
-// Chrome and sky: two blues and a silver, with pink as the one warm note.
-const IMAGINAL: PaletteTheme = {
-  id: "imaginal",
-  label: "imaginal",
+// One faded teal at four strengths.
+const BOARDS: PaletteTheme = {
+  id: "boards",
+  label: "boards",
   dark: {
-    bg: "#05070b",
-    fg: "#e8eef5",
-    neutral: "#b6c2d0",
-    neutralHover: "#d4dde7",
-    onNeutral: "#0a0f17",
-    selection: "#1b2636",
-    hues: ["#6fb2e0", "#5f86d6", "#b4bcc6", "#e08ab4"],
+    bg: "#040909",
+    fg: "#e2f0ee",
+    neutral: "#a8c8c4",
+    neutralHover: "#c8dfdc",
+    onNeutral: "#071110",
+    selection: "#12302d",
+    hues: ["#3fb0a5", "#8fd4d0", "#3f8f80", "#5f9ab0"],
     shade: "#000000",
   },
   light: {
-    bg: "#f1f5fa",
-    fg: "#111924",
-    neutral: "#3f4c5d",
-    neutralHover: "#2c3643",
-    onNeutral: "#f7fafd",
-    selection: "#d6dfea",
-    hues: ["#1f6396", "#2f4fa3", "#56606c", "#a63770"],
-    shade: "rgb(17 25 36 / 0.3)",
+    bg: "#eef6f5",
+    fg: "#0e1c1b",
+    neutral: "#3d5553",
+    neutralHover: "#2b3f3d",
+    onNeutral: "#f5fbfa",
+    selection: "#cfe4e1",
+    hues: ["#18705f", "#2a6f8a", "#1f5a55", "#4a6f70"],
+    shade: "rgb(14 28 27 / 0.3)",
+  },
+};
+
+// Crayon pastels: sky, peach, mustard and coral.
+const GELATO: PaletteTheme = {
+  id: "gelato",
+  label: "gelato",
+  dark: {
+    bg: "#090807",
+    fg: "#f2ede8",
+    neutral: "#d2c3b6",
+    neutralHover: "#e6dbd1",
+    onNeutral: "#14100d",
+    selection: "#2e2620",
+    hues: ["#6cbff0", "#e2b498", "#d9b357", "#d0685c"],
+    shade: "#000000",
+  },
+  light: {
+    bg: "#f7f3ee",
+    fg: "#1c1712",
+    neutral: "#544a42",
+    neutralHover: "#3d352f",
+    onNeutral: "#fbf8f4",
+    selection: "#e8ddd2",
+    hues: ["#1f6a9a", "#8a4f2e", "#7a5d10", "#a03a30"],
+    shade: "rgb(28 23 18 / 0.3)",
+  },
+};
+
+// A painted park: leaf, sand and clay, with slate as the one cool note.
+const LOUIE: PaletteTheme = {
+  id: "louie",
+  label: "louie",
+  dark: {
+    bg: "#080806",
+    fg: "#efeee8",
+    neutral: "#c4c0ae",
+    neutralHover: "#dcd9ca",
+    onNeutral: "#11110c",
+    selection: "#262619",
+    hues: ["#8fae55", "#d0b494", "#9aa3c0", "#c08a6c"],
+    shade: "#000000",
+  },
+  light: {
+    bg: "#f5f4ee",
+    fg: "#18180f",
+    neutral: "#4d4b3c",
+    neutralHover: "#37362a",
+    onNeutral: "#faf9f4",
+    selection: "#e2dfd0",
+    hues: ["#4a6a18", "#7a5a32", "#46507a", "#8a4e30"],
+    shade: "rgb(24 24 15 / 0.3)",
   },
 };
 
@@ -261,8 +313,10 @@ export const PALETTE_THEMES: ReadonlyArray<PaletteTheme> = [
   MDVLN,
   PHOENIX,
   VEGAS,
-  RAINBOWS,
-  IMAGINAL,
+  MOONLIGHT,
+  BOARDS,
+  GELATO,
+  LOUIE,
 ];
 
 export function paletteOf(themeId: string, mode: "light" | "dark"): ReadonlyArray<string> | null {
