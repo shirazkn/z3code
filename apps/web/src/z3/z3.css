@@ -249,24 +249,28 @@ html[data-theme-id="ember"].dark [data-z3-host] {
   );
 }
 
-/* In a split the other panes fade back: their content fades and their ground keeps its color; a
-   mode fades them further. Dark mode fades them to low contrast. In light mode muted text in a
-   faded pane holds 3:1 down to these opacities (MUTED_CONTRAST in theme.ts). */
+/* In a split the other panes fade back: their content fades and loses some color while their
+   ground keeps its color; a mode fades them further. In light mode muted text in a faded pane
+   holds 3:1 down to these opacities (MUTED_CONTRAST in theme.ts); dark mode drops lower. */
 :root {
   --z3-faded: 0.8;
 }
 
-.dark,
 [data-z3-mode] {
   --z3-faded: 0.5;
 }
 
+.dark {
+  --z3-faded: 0.62;
+}
+
 .dark[data-z3-mode] {
-  --z3-faded: 0.3;
+  --z3-faded: 0.4;
 }
 
 [data-z3-split] [data-z3-cell]:not([data-focused]) > [data-slot="sidebar-inset"] {
   opacity: var(--z3-faded);
+  filter: saturate(0.6);
 }
 
 [data-sidebar="sidebar"] {

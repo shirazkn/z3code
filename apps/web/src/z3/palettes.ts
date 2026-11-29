@@ -339,9 +339,10 @@ const PANE_RULES = `
   --z3-paper: oklch(from var(--z3-raw) 0.985 min(c * 0.12, 0.012) h);
   --primary: var(--z3-accent);
   --primary-foreground: ${ON("var(--z3-accent)")};
-  --message-action: var(--z3-pop);
-  --message-action-foreground: ${ON("var(--z3-pop)")};
-  --message-action-hover: color-mix(in oklab, var(--z3-pop) 85%, var(--foreground));
+  --z3-spark: oklch(from var(--z3-pop) 0.56 min(c * 1.15, 0.16) h);
+  --message-action: var(--z3-spark);
+  --message-action-foreground: ${ON("var(--z3-spark)")};
+  --message-action-hover: color-mix(in oklab, var(--z3-spark) 85%, var(--foreground));
   --ring: var(--z3-vivid);
   --terminal-cursor: var(--z3-vivid);
   --z3-pane: color-mix(in oklab, var(--z3-pop) var(--z3-tint, 20%), var(--app-theme-canvas));
@@ -385,8 +386,8 @@ const LOOKS: Record<Look, (scope: Scope) => string> = {
       `${light}, ${dark} {${PANE_MUTED} }`,
       // A thin fade under the title bar; it also sets the gap above the first message.
       `${light}, ${dark} { --workspace-titlebar-scroll-fade-height: 0.5rem; }`,
-      `${light} { --z3-pane: oklch(from var(--z3-pop) 0.89 min(c * 0.5, 0.06) h); --foreground: var(--z3-ink); --message-surface: var(--z3-ink); --contrast-message-foreground: var(--z3-paper); --message-action: var(--z3-ink); --message-action-foreground: var(--z3-paper); --message-action-hover: color-mix(in oklab, var(--z3-ink) 85%, var(--z3-pane)); --z3-accent: oklch(from var(--z3-pop) 0.45 min(c * 1.3, 0.2) h); --z3-shade: var(--z3-ink); --z3-edge: var(--z3-ink); --border: color-mix(in oklab, var(--z3-ink) 22%, transparent); }`,
-      `${dark} { --z3-pane: oklch(from var(--z3-pop) 0.3 min(c * 0.4, 0.045) h); --z3-paper: oklch(from var(--z3-pop) 0.4 min(c * 0.4, 0.045) h); --code-background: oklch(from var(--z3-pane) calc(l - 0.07) calc(c * 0.7) h); --message-surface: var(--z3-band); --contrast-message-foreground: var(--z3-ink); --message-action: var(--z3-band); --message-action-foreground: var(--z3-ink); --message-action-hover: color-mix(in oklab, var(--z3-band) 85%, var(--foreground)); --z3-edge: black; --border: color-mix(in oklab, black 45%, transparent); }`,
+      `${light} { --z3-pane: oklch(from var(--z3-pop) 0.89 min(c * 0.5, 0.06) h); --foreground: var(--z3-ink); --message-surface: var(--z3-ink); --contrast-message-foreground: var(--z3-paper); --z3-accent: oklch(from var(--z3-pop) 0.45 min(c * 1.3, 0.2) h); --z3-shade: var(--z3-ink); --z3-edge: var(--z3-ink); --border: color-mix(in oklab, var(--z3-ink) 22%, transparent); }`,
+      `${dark} { --z3-pane: oklch(from var(--z3-pop) 0.3 min(c * 0.4, 0.045) h); --z3-paper: oklch(from var(--z3-pop) 0.4 min(c * 0.4, 0.045) h); --code-background: oklch(from var(--z3-pane) calc(l - 0.07) calc(c * 0.7) h); --message-surface: var(--z3-band); --contrast-message-foreground: var(--z3-ink); --z3-edge: black; --border: color-mix(in oklab, black 45%, transparent); }`,
       `${root} { --z3-composer-drop: 3px; }`,
       // ComposerSurface.tsx sets the outline on its own element.
       `${light} [class*="shadow-composer"], ${dark} [class*="shadow-composer"] { --chat-composer-outline: var(--z3-edge); }`,
@@ -418,9 +419,9 @@ export function paletteCss(theme: PaletteTheme): string {
     `${light} { --code-background: color-mix(in oklab, var(--z3-pane), var(--z3-paper) 45%); }`,
     `${root} [data-z3-cell] [data-chat-composer-surface] { background-color: var(--z3-paper); }`,
     // On black the accent and the vivid edge go light.
-    `${dark} { --z3-accent: oklch(from var(--z3-pop) max(l, 0.74) min(c * 1.2, 0.25) h); --z3-vivid: oklch(from var(--z3-pop) clamp(0.74, l * 1.15, 0.88) min(c * 2, 0.3) h); --z3-paper: oklch(from var(--z3-pop) 0.24 min(c * 0.25, 0.03) h); }`,
-    // In a split, inactive panes keep three quarters of their color.
-    `${root} [data-z3-split] [data-z3-cell][data-z3-hue]:not([data-focused]) { --z3-pop: oklch(from var(--z3-raw) l calc(c * 0.75) h); }`,
+    `${dark} { --z3-accent: oklch(from var(--z3-pop) max(l, 0.74) min(c * 1.2, 0.25) h); --z3-vivid: oklch(from var(--z3-pop) clamp(0.74, l * 1.15, 0.88) min(c * 2, 0.3) h); --z3-paper: oklch(from var(--z3-pop) 0.24 min(c * 0.25, 0.03) h); --z3-spark: oklch(from var(--z3-pop) 0.72 min(c * 1.15, 0.16) h); }`,
+    // In a split, inactive panes keep about half their color.
+    `${root} [data-z3-split] [data-z3-cell][data-z3-hue]:not([data-focused]) { --z3-pop: oklch(from var(--z3-raw) l calc(c * 0.55) h); }`,
     LOOKS[theme.look]({ root, light, dark }),
     // The focused pane's edge: a hairline of the vivid color; a frame in a split.
     `${focused} { --z3-hue-line: inset 0 0.5px 0 var(--z3-vivid); }`,
