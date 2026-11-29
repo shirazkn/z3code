@@ -11,12 +11,14 @@ interface PaletteVariant {
 }
 
 /** How a pane carries its color (`LOOKS`): flat panes in both modes, the others in dark mode only. */
-type Look = "tint" | "ink" | "spot" | "haze" | "flat";
+type Look = "tint" | "ink" | "spot" | "haze" | "dream" | "flat";
 
 export interface PaletteTheme {
   readonly id: string;
   readonly label: string;
   readonly look: Look;
+  /** Tiny marks at each pane's corners. */
+  readonly cornerDots?: true;
   /** The source's true colors, one per pane slot (`HUES` in layout.ts), in both modes. */
   readonly hues: readonly [string, string, string, string];
   readonly light: PaletteVariant;
@@ -80,6 +82,7 @@ const VANISHER: PaletteTheme = {
   id: "vanisher",
   label: "vanisher",
   look: "haze",
+  cornerDots: true,
   hues: ["#4f8fa8", "#6fb0a6", "#8fa3b8", "#c2a878"],
   dark: {
     bg: "#04080a",
@@ -183,7 +186,7 @@ const PHOENIX: PaletteTheme = {
 const VEGAS: PaletteTheme = {
   id: "vegas",
   label: "vegas",
-  look: "flat",
+  look: "dream",
   hues: ["#e8503a", "#e3955a", "#a07aac", "#6f7cc4"],
   dark: {
     bg: "#07050a",
@@ -201,7 +204,7 @@ const VEGAS: PaletteTheme = {
     neutralHover: "#352d40",
     onNeutral: "#faf7fc",
     selection: "#e2d9ec",
-    shade: "#17111f",
+    shade: "rgb(23 17 31 / 0.3)",
   },
 };
 
@@ -369,6 +372,9 @@ interface Scope {
   readonly dark: string;
 }
 
+// The app's grain (index.css --surface-grain) at about three times the strength, on a finer tile.
+const DREAM_GRAIN = `url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.1'/%3E%3C/svg%3E")`;
+
 // Shadows have no blur and fall straight down; a flat theme's fall down and right.
 const shadowTokens = (diagonal: boolean) =>
   ["2xs", "xs", "sm", "md", "lg", "xl", "2xl"]
@@ -386,8 +392,21 @@ const LOOKS: Record<Look, (scope: Scope) => string> = {
   // Only the focused pane shows its full color; the others keep half.
   spot: ({ dark }) =>
     `${dark} { --z3-tint: 0%; } ${dark}:not([data-focused]) { --z3-pop: oklch(from var(--z3-raw) l calc(c * 0.5) h); }`,
-  haze: ({ dark }) =>
-    `${dark} { --z3-tint: 3%; --app-chrome-background: transparent; --toolbar-background: transparent; background-image: linear-gradient(to bottom, color-mix(in oklab, var(--z3-pop) 24%, transparent), transparent 6rem); }`,
+  // Quiet: no drop under the glass prompt box.
+  haze: ({ root, dark }) =>
+    `${root} { --z3-composer-drop: 0px; } ${dark} { --z3-tint: 3%; --app-chrome-background: transparent; --toolbar-background: transparent; background-image: linear-gradient(to bottom, color-mix(in oklab, var(--z3-pop) 24%, transparent), transparent 6rem); }`,
+  // Out-of-focus light under film grain: two soft glows, the pane's color and a neighboring hue,
+  // glow through a transparent title bar, frosted message bubbles and the glass prompt box. The
+  // glows vary hue more than lightness, so text keeps its contrast.
+  dream: ({ root, light, dark }) =>
+    [
+      `${root} { --z3-composer-drop: 0px; }`,
+      `${light} { --z3-tint: 14%; --z3-glow: oklch(from var(--z3-pop) 0.86 min(c, 0.09) h); }`,
+      `${dark} { --z3-tint: 10%; --z3-glow: oklch(from var(--z3-pop) 0.32 min(c, 0.08) h); }`,
+      `${light}, ${dark} { --app-chrome-background: transparent; --toolbar-background: transparent; --message-surface: color-mix(in oklab, var(--z3-pop) 22%, color-mix(in oklab, var(--z3-pane) 70%, transparent)); background-image: ${DREAM_GRAIN}, radial-gradient(70% 55% at 18% 12%, color-mix(in oklab, var(--z3-glow) 60%, transparent), transparent 72%), radial-gradient(65% 60% at 88% 80%, color-mix(in oklab, oklch(from var(--z3-glow) l c calc(h + 45)) 50%, transparent), transparent 70%); background-size: 160px 160px, auto, auto; }`,
+      `${light} > [data-slot="sidebar-inset"], ${light} > [data-slot="sidebar-inset"] > .bg-background, ${light} [data-workspace-area], ${light} [data-chat-header], ${dark} [data-chat-header] { background-color: transparent; background-image: none; }`,
+      `${light} [data-user-message-bubble], ${dark} [data-user-message-bubble] { backdrop-filter: blur(14px) saturate(1.2); }`,
+    ].join(" "),
   // Full-color grounds and sharp, opaque surfaces: the prompt box sits on paper (light) or a step
   // off the ground (dark) with an ink edge, popups are opaque, shadows are ink and fall down and
   // right. The focused title bar, user messages and the active tab are inverted.
@@ -442,6 +461,10 @@ export function paletteCss(theme: PaletteTheme): string {
     `${focused} { --z3-hue-line: inset 0 0.5px 0 var(--z3-vivid); }`,
     `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused] { --z3-hue-line: inset 0 0 0 0.5px var(--z3-vivid); }`,
     `${root} [class*="shadow-composer"] { --tw-shadow: var(--z3-composer-drop-x, 0px) var(--z3-composer-drop) 0 0 var(--z3-shade); }`,
+    // Tiny marks 3px in from each pane corner, clear of the title bar's buttons.
+    theme.cornerDots
+      ? `${root} [data-z3-cell]::after { content: ""; position: absolute; inset: 3px; z-index: 61; pointer-events: none; --z3-dot: radial-gradient(circle, var(--z3-dot-color) 0 0.75px, transparent 1.25px); background: var(--z3-dot) 0 0 / 3px 3px no-repeat, var(--z3-dot) 100% 0 / 3px 3px no-repeat, var(--z3-dot) 0 100% / 3px 3px no-repeat, var(--z3-dot) 100% 100% / 3px 3px no-repeat; } ${root} { --z3-dot-color: color-mix(in oklab, var(--foreground) 45%, transparent); } ${root}.dark { --z3-dot-color: rgb(255 255 255 / 0.85); }`
+      : "",
     // Only the tab bar fades: a dark sidebar shade, black at its top (a flat theme has no fade).
     `${root}.dark [data-z3-host] { background-color: oklch(from var(--sidebar) calc(l * 0.8) c h); background-image: ${theme.look === "flat" ? "none" : "linear-gradient(to bottom, black, transparent var(--z3-bar))"}; background-size: auto; }`,
   ].join(" ");
