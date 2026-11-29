@@ -60,17 +60,17 @@ html[data-theme-id] [data-app-sidebar] > [data-slot="sidebar-inner"] {
   background-size: auto, auto, var(--surface-grain-size);
 }
 
-/* Each stock dark theme has its own ground: Ocean and Ember sink to true black, Iris and Ember
-   carry a faint glow at the top. */
+/* Each stock dark theme has its own ground: Ocean and Ember sink to true black over their last
+   8rem, Iris and Ember carry a faint glow at the top. Fades stay quick, never gradual. */
 html[data-theme-id="ocean"].dark [data-z3-host] {
-  background-image: linear-gradient(to bottom, transparent 25%, black), var(--surface-grain);
+  background-image: linear-gradient(to top, black, transparent 8rem), var(--surface-grain);
   background-size: auto, var(--surface-grain-size);
 }
 
 html[data-theme-id="iris"].dark [data-z3-host] {
   background-image:
     radial-gradient(
-      120% 45% at 50% 0%,
+      120% 10rem at 50% 0%,
       color-mix(in oklab, var(--primary) 8%, transparent),
       transparent 70%
     ),
@@ -80,11 +80,11 @@ html[data-theme-id="iris"].dark [data-z3-host] {
 html[data-theme-id="ember"].dark [data-z3-host] {
   background-image:
     radial-gradient(
-      80% 40% at 0% 0%,
+      80% 10rem at 0% 0%,
       color-mix(in oklab, var(--primary) 7%, transparent),
       transparent 70%
     ),
-    linear-gradient(to bottom, transparent 40%, black), var(--surface-grain);
+    linear-gradient(to top, black, transparent 8rem), var(--surface-grain);
 }
 
 .dark [data-z3-cell] > [data-slot="sidebar-inset"],
@@ -583,6 +583,11 @@ html:not(.dark) [data-slot="project-monogram"] text {
 
 .dark .chat-markdown pre span[style*="color:#737373"] {
   color: #959595 !important;
+}
+
+/* The selected sidebar row is tinted; its amber status label ("Approval") darkens to hold 4.5:1. */
+html[data-theme-id]:not(.dark) [data-sidebar="sidebar"] [data-sidebar-row][aria-current="page"] {
+  --warning-foreground: color-mix(in oklab, var(--app-theme-warning-foreground) 80%, black);
 }
 
 /* Sidebar muted text must hold 4.5:1 on hovered and selected rows too, so it takes a quarter of

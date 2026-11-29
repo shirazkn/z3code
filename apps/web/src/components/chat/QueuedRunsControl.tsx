@@ -48,6 +48,7 @@ import { GuestMessageName } from "./guestMessageStyle";
 import { TimelineRowTimestamp } from "./TimelineRowParts";
 import { FoldedMessageHeader, useScheduledTaskTitle } from "./TimelineUserMessageRow";
 import { buildExpandedImagePreview, type ExpandedImagePreview } from "./ExpandedImagePreview";
+import { Z3QueueWait } from "../../z3/QueueWait";
 
 export interface EditQueuedRunRequest {
   readonly runId: RunId;
@@ -423,6 +424,13 @@ export function QueuedRunsControl({
           );
         })}
       </ol>
+      {activeRun !== null && projection && !workflow?.isHeld ? (
+        <Z3QueueWait
+          environmentId={props.environmentId}
+          projection={projection}
+          activeRun={activeRun}
+        />
+      ) : null}
       {collapsible ? (
         <div className="self-end pe-1 text-xs pointer-coarse:[&_[data-slot=inline-button]]:relative pointer-coarse:[&_[data-slot=inline-button]]:after:absolute pointer-coarse:[&_[data-slot=inline-button]]:after:-inset-x-1.5 pointer-coarse:[&_[data-slot=inline-button]]:after:-inset-y-3.5">
           <InlineButton

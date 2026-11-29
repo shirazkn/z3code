@@ -201,7 +201,7 @@ it("previews assistant quotes as readable text and preserves the citation when e
     label: "header.png",
   });
   state.workflow = {
-    activeRun: { id: "run:active" },
+    activeRun: { id: "run:active", requestedAt: DateTime.makeUnsafe("2026-10-27T12:00:00.000Z") },
     canPromoteToSteer: true,
     queuedRuns: [
       {
@@ -249,7 +249,7 @@ it("shows who sent a queued message and folds automation and agent prompts", asy
     ...fields,
   });
   state.workflow = {
-    activeRun: { id: "run:active" },
+    activeRun: { id: "run:active", requestedAt: DateTime.makeUnsafe("2026-10-27T12:00:00.000Z") },
     canPromoteToSteer: true,
     queuedRuns: [
       [
@@ -324,7 +324,7 @@ it("shows who sent a queued message and folds automation and agent prompts", asy
 it("stays inside the timeline scroller instead of growing the chat column", async () => {
   setup();
   state.workflow = {
-    activeRun: { id: "run:active" },
+    activeRun: { id: "run:active", requestedAt: DateTime.makeUnsafe("2026-10-27T12:00:00.000Z") },
     canPromoteToSteer: true,
     queuedRuns: [
       {
@@ -353,7 +353,7 @@ it("stays inside the timeline scroller instead of growing the chat column", asyn
 it("does not re-render while assistant text streams into the thread", async () => {
   setup();
   state.workflow = {
-    activeRun: { id: "run:active" },
+    activeRun: { id: "run:active", requestedAt: DateTime.makeUnsafe("2026-10-27T12:00:00.000Z") },
     canPromoteToSteer: true,
     canReorder: true,
     queuedRuns: [
@@ -414,7 +414,7 @@ it("tells the user why Send now was rejected", async () => {
   setup();
   const reason = "Target run run:active is stopping and cannot be steered.";
   state.workflow = {
-    activeRun: { id: "run:active" },
+    activeRun: { id: "run:active", requestedAt: DateTime.makeUnsafe("2026-10-27T12:00:00.000Z") },
     canPromoteToSteer: true,
     queuedRuns: [
       {

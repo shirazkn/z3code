@@ -378,7 +378,7 @@ const LOOKS: Record<Look, (scope: Scope) => string> = {
   spot: ({ dark }) =>
     `${dark} { --z3-tint: 0%; } ${dark}:not([data-focused]) { --z3-pop: oklch(from var(--z3-raw) l calc(c * 0.5) h); }`,
   haze: ({ dark }) =>
-    `${dark} { --z3-tint: 3%; --app-chrome-background: transparent; --toolbar-background: transparent; background-image: linear-gradient(to bottom, color-mix(in oklab, var(--z3-pop) 24%, transparent), transparent 50%); }`,
+    `${dark} { --z3-tint: 3%; --app-chrome-background: transparent; --toolbar-background: transparent; background-image: linear-gradient(to bottom, color-mix(in oklab, var(--z3-pop) 24%, transparent), transparent 6rem); }`,
   // Full-color grounds; the prompt box and popups are opaque, with ink edges and ink shadows. User
   // messages and the active tab are inverted.
   flat: ({ root, light, dark }) =>
@@ -388,8 +388,10 @@ const LOOKS: Record<Look, (scope: Scope) => string> = {
       // only for a theme whose own message colors are inverted; markdown file chips skip it.
       `${light}, ${dark} { --context-chip-message: var(--contrast-message-foreground); }`,
       `${light} [data-user-message-bubble], ${dark} [data-user-message-bubble] { --context-chip-message-ink: var(--contrast-message-foreground); --info-foreground: var(--contrast-message-foreground); }`,
-      // A thin fade under the title bar; it also sets the gap above the first message.
-      `${light}, ${dark} { --workspace-titlebar-scroll-fade-height: 0.5rem; }`,
+      // No fades: content meets the title bar at a hard edge (the variable also sets the gap above
+      // the first message), and the dark changed-files header is a flat fill.
+      `${light}, ${dark} { --workspace-titlebar-scroll-fade-height: 0px; }`,
+      `${dark} [data-changed-files-header] { background-image: none; }`,
       `${light} { --z3-pane: oklch(from var(--z3-pop) 0.89 min(c * 0.5, 0.06) h); --foreground: var(--z3-ink); --message-surface: var(--z3-ink); --contrast-message-foreground: var(--z3-paper); --z3-accent: oklch(from var(--z3-pop) 0.45 min(c * 1.3, 0.2) h); --z3-shade: var(--z3-ink); --z3-edge: var(--z3-ink); --border: color-mix(in oklab, var(--z3-ink) 22%, transparent); }`,
       `${dark} { --z3-pane: oklch(from var(--z3-pop) 0.3 min(c * 0.4, 0.045) h); --z3-paper: oklch(from var(--z3-pop) 0.4 min(c * 0.4, 0.045) h); --code-background: oklch(from var(--z3-pane) calc(l - 0.07) calc(c * 0.7) h); --message-surface: var(--z3-band); --contrast-message-foreground: var(--z3-ink); --z3-edge: black; --border: color-mix(in oklab, black 45%, transparent); }`,
       `${root} { --z3-composer-drop: 3px; }`,
@@ -437,6 +439,6 @@ export function paletteCss(theme: PaletteTheme): string {
     `${root} [class*="shadow-composer"] { --tw-shadow: var(--z3-composer-drop) var(--z3-composer-drop) 0 0 var(--z3-shade); }`,
     // Menus, selects and popovers write their own blurred shadow (components/ui).
     `${root} [class*="shadow-[0_16px_40px"] { --tw-shadow: 3px 3px 0 0 var(--z3-shade); }`,
-    `${root}.dark [data-z3-host] { background-color: oklch(from var(--sidebar) calc(l * 0.8) c h); background-image: linear-gradient(to bottom, black, transparent var(--z3-bar)); background-size: auto; }`,
+    `${root}.dark [data-z3-host] { background-color: oklch(from var(--sidebar) calc(l * 0.8) c h); background-image: ${theme.look === "flat" ? "none" : "linear-gradient(to bottom, black, transparent var(--z3-bar))"}; background-size: auto; }`,
   ].join(" ");
 }
