@@ -395,15 +395,15 @@ const LOOKS: Record<Look, (scope: Scope) => string> = {
   // Quiet: no drop under the glass prompt box.
   haze: ({ root, dark }) =>
     `${root} { --z3-composer-drop: 0px; } ${dark} { --z3-tint: 3%; --app-chrome-background: transparent; --toolbar-background: transparent; background-image: linear-gradient(to bottom, color-mix(in oklab, var(--z3-pop) 24%, transparent), transparent 6rem); }`,
-  // Out-of-focus light under film grain: two soft glows, the pane's color and a neighboring hue,
-  // glow through a transparent title bar, frosted message bubbles and the glass prompt box. The
-  // glows vary hue more than lightness, so text keeps its contrast.
+  // Haze under film grain: one wide, faint glow of the pane's own color from the top, seen through
+  // a transparent title bar, frosted message bubbles and the glass prompt box. The glow is a
+  // small step in lightness, so text keeps its contrast.
   dream: ({ root, light, dark }) =>
     [
       `${root} { --z3-composer-drop: 0px; }`,
-      `${light} { --z3-tint: 14%; --z3-glow: oklch(from var(--z3-pop) 0.86 min(c, 0.09) h); }`,
-      `${dark} { --z3-tint: 10%; --z3-glow: oklch(from var(--z3-pop) 0.32 min(c, 0.08) h); }`,
-      `${light}, ${dark} { --app-chrome-background: transparent; --toolbar-background: transparent; --message-surface: color-mix(in oklab, var(--z3-pop) 22%, color-mix(in oklab, var(--z3-pane) 70%, transparent)); background-image: ${DREAM_GRAIN}, radial-gradient(70% 55% at 18% 12%, color-mix(in oklab, var(--z3-glow) 60%, transparent), transparent 72%), radial-gradient(65% 60% at 88% 80%, color-mix(in oklab, oklch(from var(--z3-glow) l c calc(h + 45)) 50%, transparent), transparent 70%); background-size: 160px 160px, auto, auto; }`,
+      `${light} { --z3-tint: 14%; --z3-glow: oklch(from var(--z3-pop) 0.9 min(c, 0.06) h); }`,
+      `${dark} { --z3-tint: 10%; --z3-glow: oklch(from var(--z3-pop) 0.26 min(c, 0.05) h); }`,
+      `${light}, ${dark} { --app-chrome-background: transparent; --toolbar-background: transparent; --message-surface: color-mix(in oklab, var(--z3-pop) 22%, color-mix(in oklab, var(--z3-pane) 70%, transparent)); background-image: ${DREAM_GRAIN}, radial-gradient(140% 60% at 50% 0%, color-mix(in oklab, var(--z3-glow) 35%, transparent), transparent 80%); background-size: 160px 160px, auto; }`,
       `${light} > [data-slot="sidebar-inset"], ${light} > [data-slot="sidebar-inset"] > .bg-background, ${light} [data-workspace-area], ${light} [data-chat-header], ${dark} [data-chat-header] { background-color: transparent; background-image: none; }`,
       `${light} [data-user-message-bubble], ${dark} [data-user-message-bubble] { backdrop-filter: blur(14px) saturate(1.2); }`,
     ].join(" "),
