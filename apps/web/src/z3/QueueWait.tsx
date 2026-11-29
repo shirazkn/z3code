@@ -13,18 +13,28 @@ const elapsed = (environmentId: EnvironmentId, start: DateTime.Utc) =>
   tickTextContent(() => formatWorkingTimerNow(DateTime.formatIso(start), environmentId), true);
 
 /**
- * Says what queued messages wait for: the running turn, and what holds that turn: an approval or
- * question for the user, or a command, which holds back a message sent into the turn as well.
+ * Says what queued messages wait for: a paused queue, or the running turn and what holds it: an
+ * approval or question for the user, or a command, which holds back a message sent into it too.
  */
 export function Z3QueueWait({
   environmentId,
   projection,
   activeRun,
+  held,
 }: {
   environmentId: EnvironmentId;
   projection: ThreadStructure;
-  activeRun: OrchestrationV2Run;
+  activeRun: OrchestrationV2Run | null;
+  held: boolean;
 }) {
+  if (held) {
+    return (
+      <p data-z3-queue-wait className="self-end pe-1 text-xs text-muted-foreground">
+        Paused: the queue won't start on its own; Send now resumes it
+      </p>
+    );
+  }
+  if (activeRun === null) return null;
   const command = projection.turnItems.findLast(
     (item) =>
       item.runId === activeRun.id &&

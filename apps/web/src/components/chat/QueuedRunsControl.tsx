@@ -424,11 +424,12 @@ export function QueuedRunsControl({
           );
         })}
       </ol>
-      {activeRun !== null && projection && !workflow?.isHeld ? (
+      {projection && workflow ? (
         <Z3QueueWait
           environmentId={props.environmentId}
           projection={projection}
           activeRun={activeRun}
+          held={workflow.isHeld}
         />
       ) : null}
       {collapsible ? (

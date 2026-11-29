@@ -190,24 +190,15 @@ html[data-theme-id="ember"].dark [data-z3-host] {
   border-end-start-radius: 16px;
 }
 
-/* The focused pane in a split: a hairline of the focus color, and an inverted title bar: ink in
-   light mode, a light tone of the focus color in dark mode. */
-[data-z3-cell] {
-  --z3-band: oklch(from var(--ring) 0.27 min(c * 0.15, 0.015) h);
-  --z3-on-band: oklch(from var(--ring) 0.985 min(c * 0.12, 0.012) h);
-}
-
-.dark [data-z3-cell] {
-  --z3-band: oklch(from var(--ring) 0.8 min(c * 0.4, 0.08) h);
-  --z3-on-band: oklch(from var(--ring) 0.27 min(c * 0.15, 0.015) h);
-}
-
+/* The focused pane in a split: a hairline of the focus color. A flat theme also fills its title
+   bar (palettes.ts sets --z3-band and --z3-on-band); elsewhere the rules below fall back to the
+   pane's own colors: an unset variable leaves each property at its inherited value. */
 [data-z3-split] [data-z3-cell][data-focused] {
   --z3-hue-line: inset 0 0 0 0.5px var(--ring);
 }
 
 [data-z3-split] [data-z3-cell][data-focused] [data-chat-header] {
-  background-color: var(--z3-band);
+  background-color: var(--z3-band, var(--background));
 }
 
 [data-z3-split]
@@ -284,7 +275,7 @@ html[data-theme-id="ember"].dark [data-z3-host] {
 /* Narrow side gutters. The turn minimap would sit on the text; scroll mode's [ ] still uses it. */
 [data-z3-cell] .chat-composer-lane {
   padding-inline: calc(0.75rem + var(--chat-lane-inset-start, 0px))
-    calc(0.75rem + var(--chat-lane-inset-end, 0px) + var(--z3-composer-drop, 0px));
+    calc(0.75rem + var(--chat-lane-inset-end, 0px) + var(--z3-composer-drop-x, 0px));
 }
 
 [data-z3-cell] [data-chat-canvas] .messages-timeline-scroll {
@@ -318,7 +309,8 @@ html[data-theme-id="ember"].dark [data-z3-host] {
 }
 
 /* The box sits as far above the pane's bottom as in from its sides, so it sits evenly in a
-   window corner. A palette theme's flat drop, down and right, counts as part of the box. */
+   window corner. A palette theme's flat drop (down, and right in a flat theme) counts as part
+   of the box. */
 [data-z3-cell] [data-chat-composer-stack] [class*="safe-area-inset-bottom"] {
   height: calc(env(safe-area-inset-bottom) + 0.75rem + var(--z3-composer-drop, 0px));
 }
@@ -464,27 +456,49 @@ html[data-theme-id="ember"].dark [data-z3-host] {
   background-color: color-mix(in srgb, var(--color-primary) 16%, transparent);
 }
 
-/* Hairline scrollbars: faint at rest, stronger while the pointer is in their scroller. */
+/* Thin pill scrollbars: a 4px rounded thumb floating 2px in from its edge, clear of a pane's
+   divider. Quiet at rest, stronger while the pointer is in its scroller, strongest on the thumb. */
 :root {
-  --app-scrollbar-width: 2px;
-  --app-scrollbar-thumb: color-mix(in srgb, var(--color-foreground) 6%, transparent);
-  --app-scrollbar-thumb-hover: color-mix(in srgb, var(--color-foreground) 40%, transparent);
+  --app-scrollbar-width: 8px;
+  --app-scrollbar-thumb: color-mix(in srgb, var(--color-foreground) 14%, transparent);
+  --z3-scrollbar-thumb-near: color-mix(in srgb, var(--color-foreground) 26%, transparent);
+  --app-scrollbar-thumb-hover: color-mix(in srgb, var(--color-foreground) 42%, transparent);
 }
 
 :where(:not(iframe))::-webkit-scrollbar {
   height: var(--app-scrollbar-width);
 }
 
+:where(:not(iframe))::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  background-clip: padding-box;
+  min-height: 2rem;
+  min-width: 2rem;
+}
+
 :where(:not(iframe)):hover::-webkit-scrollbar-thumb {
-  background: var(--app-scrollbar-thumb-hover);
+  background-color: var(--z3-scrollbar-thumb-near);
+}
+
+/* index.css sets the hover color with the background shorthand, which resets the clip. */
+:where(:not(iframe))::-webkit-scrollbar-thumb:hover {
+  background-color: var(--app-scrollbar-thumb-hover);
+  background-clip: padding-box;
+}
+
+body [data-slot="scroll-area-scrollbar"] {
+  padding: 2px;
 }
 
 body [data-slot="scroll-area-scrollbar"][data-orientation="vertical"] {
   width: var(--app-scrollbar-width);
+  margin-right: 0;
 }
 
 body [data-slot="scroll-area-scrollbar"][data-orientation="horizontal"] {
   height: var(--app-scrollbar-width);
+  margin-bottom: 0;
 }
 
 /* A pane and the mode label fade in when they appear. Opacity and translate only, so the
