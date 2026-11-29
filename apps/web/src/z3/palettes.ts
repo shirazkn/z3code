@@ -380,10 +380,14 @@ const LOOKS: Record<Look, (scope: Scope) => string> = {
   haze: ({ dark }) =>
     `${dark} { --z3-tint: 3%; --app-chrome-background: transparent; --toolbar-background: transparent; background-image: linear-gradient(to bottom, color-mix(in oklab, var(--z3-pop) 24%, transparent), transparent 50%); }`,
   // Full-color grounds; the prompt box and popups are opaque, with ink edges and ink shadows. User
-  // messages, the active tab and the active sidebar row are inverted.
+  // messages and the active tab are inverted.
   flat: ({ root, light, dark }) =>
     [
       `${light}, ${dark} {${PANE_MUTED} }`,
+      // Chips and links in a user message take its text color. themePalette.ts sets the chip color
+      // only for a theme whose own message colors are inverted; markdown file chips skip it.
+      `${light}, ${dark} { --context-chip-message: var(--contrast-message-foreground); }`,
+      `${light} [data-user-message-bubble], ${dark} [data-user-message-bubble] { --context-chip-message-ink: var(--contrast-message-foreground); --info-foreground: var(--contrast-message-foreground); }`,
       // A thin fade under the title bar; it also sets the gap above the first message.
       `${light}, ${dark} { --workspace-titlebar-scroll-fade-height: 0.5rem; }`,
       `${light} { --z3-pane: oklch(from var(--z3-pop) 0.89 min(c * 0.5, 0.06) h); --foreground: var(--z3-ink); --message-surface: var(--z3-ink); --contrast-message-foreground: var(--z3-paper); --z3-accent: oklch(from var(--z3-pop) 0.45 min(c * 1.3, 0.2) h); --z3-shade: var(--z3-ink); --z3-edge: var(--z3-ink); --border: color-mix(in oklab, var(--z3-ink) 22%, transparent); }`,
@@ -393,7 +397,6 @@ const LOOKS: Record<Look, (scope: Scope) => string> = {
       `${light} [class*="shadow-composer"], ${dark} [class*="shadow-composer"] { --chat-composer-outline: var(--z3-edge); }`,
       `${root} [class*="shadow-[0_16px_40px"] { border-color: var(--z3-shade); --glass-opacity: 100%; }`,
       `${root} [data-z3-tabs] [data-active-tab="true"] { background-color: var(--foreground); --contrast-foreground: var(--background); --contrast-muted-foreground: color-mix(in oklab, var(--background) 80%, var(--foreground)); }`,
-      `${root} [data-sidebar="sidebar"] [data-sidebar-row][aria-current="page"] { background-color: var(--sidebar-foreground); --contrast-foreground: var(--sidebar); --contrast-sidebar-foreground: var(--sidebar); --contrast-muted-foreground: color-mix(in oklab, var(--sidebar) 80%, var(--sidebar-foreground)); --contrast-sidebar-muted-foreground: var(--contrast-muted-foreground); --contrast-secondary-label: var(--contrast-muted-foreground); }`,
     ].join(" "),
 };
 
@@ -414,9 +417,14 @@ export function paletteCss(theme: PaletteTheme): string {
     `${root}.dark { --z3-shade: ${theme.dark.shade}; }`,
     ...theme.hues.map((hue, slot) => `${root} [data-z3-hue="${slot}"] { --z3-raw: ${hue}; }`),
     `${root} [data-z3-cell][data-z3-hue] {${PANE_RULES} }`,
-    // Code sits a shade off the ground: lighter in light mode, so syntax colors hold 4.5:1. Light mode
-    // puts the prompt box on paper; dark mode lifts it a step.
-    `${light} { --code-background: color-mix(in oklab, var(--z3-pane), var(--z3-paper) 45%); }`,
+    // Code and cards sit a shade off the pane's own ground, so they take its color: lighter in light
+    // mode (syntax colors hold 4.5:1), a step up in dark mode. Light mode puts the prompt box on
+    // paper; dark mode lifts it a step.
+    `${light} { --z3-well: color-mix(in oklab, var(--z3-pane), var(--z3-paper) 45%); --code-background: var(--z3-well); }`,
+    `${dark} { --z3-well: color-mix(in oklab, var(--z3-pane), var(--foreground) 7%); --contrast-input: color-mix(in oklab, var(--z3-pane), var(--foreground) 35%); }`,
+    `${root} [data-z3-cell][data-z3-hue] { --secondary: var(--z3-well); --card: var(--z3-well); --muted: var(--z3-well); --accent: color-mix(in oklab, var(--z3-pane), var(--foreground) 8%); }`,
+    // The diff surface resets its code color to the pane's ground; it takes the pane's code shade.
+    `${root} [data-z3-cell] .diff-render-surface { --code-background: inherit; }`,
     `${root} [data-z3-cell] [data-chat-composer-surface] { background-color: var(--z3-paper); }`,
     // On black the accent and the vivid edge go light.
     `${dark} { --z3-accent: oklch(from var(--z3-pop) max(l, 0.74) min(c * 1.2, 0.25) h); --z3-vivid: oklch(from var(--z3-pop) clamp(0.74, l * 1.15, 0.88) min(c * 2, 0.3) h); --z3-paper: oklch(from var(--z3-pop) 0.24 min(c * 0.25, 0.03) h); --z3-spark: oklch(from var(--z3-pop) 0.72 min(c * 1.15, 0.16) h); }`,

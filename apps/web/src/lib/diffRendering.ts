@@ -358,6 +358,29 @@ export const DIFF_SURFACE_THEME_UNSAFE_CSS = `
   color: var(--code-foreground) !important;
 }
 
+/* z3: counts, changed-line numbers, the separator and the dark code theme's gray tokens hold 4.5:1
+   on every code surface and line tint (z3.css makes the same token fix for chat code). */
+[data-diff],
+[data-diffs-header] {
+  --diffs-fg-number-addition-override: color-mix(in oklab, var(--diff-addition-foreground), var(--code-foreground) 25%);
+  --diffs-fg-number-deletion-override: color-mix(in oklab, var(--diff-deletion-foreground), var(--code-foreground) 25%);
+}
+[data-additions-count] {
+  color: var(--diffs-fg-number-addition-override) !important;
+}
+[data-deletions-count] {
+  color: var(--diffs-fg-number-deletion-override) !important;
+}
+[data-unmodified-lines] {
+  color: var(--contrast-muted-foreground) !important;
+}
+span[style*="color:#636363"] {
+  color: light-dark(#636363, #9a9a9a) !important;
+}
+span[style*="color:#737373"] {
+  color: light-dark(#737373, #959595) !important;
+}
+
 /* The library's change-icon colors are tuned for dark canvases; light mode takes the app's darker tokens. */
 [data-change-icon="new"] {
   color: var(

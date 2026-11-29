@@ -578,7 +578,7 @@ html:not(.dark) [data-slot="project-monogram"] text {
 /* The dark code theme's punctuation and comment colors fail 4.5:1. Shiki writes each token's
    color inline, so these match the theme's exact values. */
 .dark .chat-markdown pre span[style*="color:#636363"] {
-  color: #8c8c8c !important;
+  color: #9a9a9a !important;
 }
 
 .dark .chat-markdown pre span[style*="color:#737373"] {

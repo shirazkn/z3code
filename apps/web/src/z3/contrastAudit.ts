@@ -55,6 +55,18 @@ function contrast(a: Rgba, b: Rgba): number {
 const hex = (c: Rgba) =>
   `#${[0, 1, 2].map((i) => Math.round(c[i]!).toString(16).padStart(2, "0")).join("")}`;
 
+/** Text nodes under `root`, open shadow roots included (diffs render in one). */
+function* textNodes(root: Node): Generator<Text> {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    if (node instanceof Text) yield node;
+    else if (node instanceof Element && node.shadowRoot) yield* textNodes(node.shadowRoot);
+  }
+}
+
+const parentOf = (at: Element): Element | null =>
+  at.parentElement ?? (at.getRootNode() as Partial<ShadowRoot>).host ?? null;
+
 /** The visible text of one region against what lies under it, at its rendered opacity. */
 function measureRegion(region: Element, label: string): Omit<ContrastFailure, "theme" | "mode">[] {
   const bounds = region.getBoundingClientRect();
@@ -63,8 +75,7 @@ function measureRegion(region: Element, label: string): Omit<ContrastFailure, "t
   const artwork = [...document.querySelectorAll(".sidebar-stage-backdrop")].map((art) =>
     art.getBoundingClientRect(),
   );
-  const walker = document.createTreeWalker(region, NodeFilter.SHOW_TEXT);
-  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+  for (const node of textNodes(region)) {
     const text = node.textContent?.trim() ?? "";
     const element = node.parentElement;
     if (text === "" || element === null || seen.has(element)) continue;
@@ -80,12 +91,16 @@ function measureRegion(region: Element, label: string): Omit<ContrastFailure, "t
     const onArt = artwork.some(
       (art) => rect.top < art.bottom && rect.bottom > art.top && rect.left < art.right,
     );
-    if (hidden || decorative || onArt || style.visibility !== "visible") continue;
+    // Shimmer text paints with a moving gradient; its color is transparent.
+    const gradientText = /\btext\b/.test(style.backgroundClip);
+    if (hidden || decorative || onArt || gradientText || style.visibility !== "visible") continue;
     let opacity = 1;
+    let inRegion = true;
     const chain: Element[] = [];
-    for (let at: Element | null = element; at !== null; at = at.parentElement) {
+    for (let at: Element | null = element; at !== null; at = parentOf(at)) {
       chain.push(at);
-      if (region.contains(at)) opacity *= Number(getComputedStyle(at).opacity);
+      if (inRegion) opacity *= Number(getComputedStyle(at).opacity);
+      if (at === region) inRegion = false;
     }
     // Text that shows only on hover.
     if (opacity < 0.05) continue;
@@ -114,8 +129,12 @@ function measureRegion(region: Element, label: string): Omit<ContrastFailure, "t
   return failures;
 }
 
+// A background tab may paint no frames; the timeout keeps the audit moving.
 const settle = () =>
-  new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  new Promise((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(resolve));
+    setTimeout(resolve, 250);
+  });
 
 /**
  * Switches through every theme in light and dark and returns each visible text under WCAG AA
@@ -134,6 +153,8 @@ export async function auditContrast(
   try {
     for (const appearance of ["light", "dark"] as const) {
       setAppearanceMode(appearance);
+      // Diff views re-render their colors after a mode switch.
+      await new Promise((resolve) => setTimeout(resolve, 600));
       for (const id of themes) {
         setTheme(id);
         await settle();
