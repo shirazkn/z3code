@@ -181,12 +181,15 @@ html[data-theme-id="ember"].dark [data-z3-host] {
 
 /* A plain macOS 26 window rounds its corners at 16px; a pane's frame at a window corner follows.
    Only the frame rounds: the window clips the ground, whatever its radius. */
-[data-native-window-controls] [data-z3-cell][data-z3-outer-bottom][data-z3-outer-right]::before {
+[data-native-window-controls] [data-z3-cell][data-z3-outer-bottom][data-z3-outer-right]::before,
+[data-native-window-controls] [data-z3-cell][data-z3-outer-bottom][data-z3-outer-right]::after {
   border-end-end-radius: 16px;
 }
 
 [data-native-window-controls][data-sidebar-state="collapsed"]
-  [data-z3-cell][data-z3-outer-bottom]:not([data-z3-inner-left])::before {
+  [data-z3-cell][data-z3-outer-bottom]:not([data-z3-inner-left])::before,
+[data-native-window-controls][data-sidebar-state="collapsed"]
+  [data-z3-cell][data-z3-outer-bottom]:not([data-z3-inner-left])::after {
   border-end-start-radius: 16px;
 }
 
