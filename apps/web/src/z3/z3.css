@@ -216,6 +216,55 @@ html[data-theme-id="ember"].dark [data-z3-host] {
   color: inherit;
 }
 
+/* Move hints (PaneHost.tsx): a 4x32px sliver of the neighbor's color, on the focused pane's side of
+   the shared edge, flat against it and rounded toward the focused pane. */
+[data-z3-move-hint] {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  background-color: var(--z3-hint, var(--ring));
+}
+
+[data-z3-move-hint][data-z3-hue] {
+  --z3-hint: oklch(from var(--z3-raw) clamp(0.5, l, 0.66) min(c * 1.5, 0.2) h);
+}
+
+.dark [data-z3-move-hint][data-z3-hue] {
+  --z3-hint: oklch(from var(--z3-raw) clamp(0.7, l * 1.15, 0.84) min(c * 1.5, 0.2) h);
+}
+
+[data-z3-move-hint="left"],
+[data-z3-move-hint="right"] {
+  width: 4px;
+  height: 32px;
+}
+
+[data-z3-move-hint="up"],
+[data-z3-move-hint="down"] {
+  width: 32px;
+  height: 4px;
+}
+
+[data-z3-move-hint="left"] {
+  translate: 0 -50%;
+  border-radius: 0 3px 3px 0;
+}
+
+[data-z3-move-hint="right"] {
+  translate: -100% -50%;
+  border-radius: 3px 0 0 3px;
+}
+
+[data-z3-move-hint="up"] {
+  translate: -50% 0;
+  border-radius: 0 0 3px 3px;
+}
+
+[data-z3-move-hint="down"] {
+  translate: -50% -100%;
+  border-radius: 3px 3px 0 0;
+}
+
 [data-z3-cell][data-z3-inner-left] {
   --z3-inner-left: 1;
 }

@@ -10,11 +10,13 @@ import { dropPaneTarget, focusPaneById, locationOf, registerHost } from "./actio
 import "./keys";
 import {
   activeTab,
+  type Direction,
   focusedLeaf,
   followRoute,
   keepRecent,
   leaves,
   type Leaf,
+  neighbor,
   type Rect,
   rects,
   type Tab,
@@ -118,8 +120,54 @@ function TabGrid({ tab, active, background }: { tab: Tab; active: boolean; backg
           />
         );
       })}
+      {active && multi && !tab.fullscreen ? <MoveHints tab={tab} cells={cells} all={all} /> : null}
     </div>
   );
+}
+
+const DIRECTIONS: ReadonlyArray<Direction> = ["left", "right", "up", "down"];
+
+/**
+ * On each side of the focused pane with a neighbor, a sliver of that neighbor's color overhangs
+ * the shared edge, at its middle: where a focus move that way (`neighbor`, the keys' pick) lands.
+ */
+function MoveHints({
+  tab,
+  cells,
+  all,
+}: {
+  tab: Tab;
+  cells: ReadonlyArray<Leaf>;
+  all: Map<string, Rect>;
+}) {
+  const from = all.get(tab.focusedPaneId);
+  if (from === undefined) return null;
+  return DIRECTIONS.map((direction) => {
+    const id = neighbor(tab, tab.focusedPaneId, direction);
+    const to = id === null ? undefined : all.get(id);
+    if (to === undefined) return null;
+    const across = direction === "left" || direction === "right";
+    const mid = across
+      ? (Math.max(from.top, to.top) + Math.min(from.top + from.height, to.top + to.height)) / 2
+      : (Math.max(from.left, to.left) + Math.min(from.left + from.width, to.left + to.width)) / 2;
+    const edge =
+      direction === "left"
+        ? from.left
+        : direction === "right"
+          ? from.left + from.width
+          : direction === "up"
+            ? from.top
+            : from.top + from.height;
+    return (
+      <div
+        key={direction}
+        aria-hidden
+        data-z3-move-hint={direction}
+        data-z3-hue={cells.find((leaf) => leaf.id === id)?.hue}
+        style={across ? { left: pct(edge), top: pct(mid) } : { left: pct(mid), top: pct(edge) }}
+      />
+    );
+  });
 }
 
 function PaneCell({
