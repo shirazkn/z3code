@@ -396,7 +396,7 @@ const LOOKS: Record<Look, (scope: Scope) => string> = {
   haze: ({ root, dark }) =>
     `${root} { --z3-composer-drop: 0px; } ${dark} { --z3-tint: 3%; --app-chrome-background: transparent; --toolbar-background: transparent; background-image: linear-gradient(to bottom, color-mix(in oklab, var(--z3-pop) 24%, transparent), transparent 6rem); }`,
   // Haze under film grain: one wide, faint glow of the pane's own color from the top, seen through
-  // a transparent title bar, frosted message bubbles and the glass prompt box. The glow is a
+  // a transparent title bar, see-through message bubbles and the glass prompt box. The glow is a
   // small step in lightness, so text keeps its contrast.
   dream: ({ root, light, dark }) =>
     [
@@ -405,7 +405,6 @@ const LOOKS: Record<Look, (scope: Scope) => string> = {
       `${dark} { --z3-tint: 10%; --z3-glow: oklch(from var(--z3-pop) 0.26 min(c, 0.05) h); }`,
       `${light}, ${dark} { --app-chrome-background: transparent; --toolbar-background: transparent; --message-surface: color-mix(in oklab, var(--z3-pop) 22%, color-mix(in oklab, var(--z3-pane) 70%, transparent)); background-image: ${DREAM_GRAIN}, radial-gradient(140% 60% at 50% 0%, color-mix(in oklab, var(--z3-glow) 35%, transparent), transparent 80%); background-size: 160px 160px, auto; }`,
       `${light} > [data-slot="sidebar-inset"], ${light} > [data-slot="sidebar-inset"] > .bg-background, ${light} [data-workspace-area], ${light} [data-chat-header], ${dark} [data-chat-header] { background-color: transparent; background-image: none; }`,
-      `${light} [data-user-message-bubble], ${dark} [data-user-message-bubble] { backdrop-filter: blur(14px) saturate(1.2); }`,
       // Glass rims in place of the hairline dividers: a faint highlight on each pane's top and left
       // inner edges and a soft shade on its bottom and right, so a seam between panes reads as a ridge.
       `${root} [data-z3-cell]::before { background: none; }`,
@@ -415,6 +414,13 @@ const LOOKS: Record<Look, (scope: Scope) => string> = {
       // edges, and a faint inner glow. A lone pane needs no frame.
       `${light} { --z3-focus-top: 0 0 transparent; --z3-focus-ring: inset 1px 1px 0 rgb(255 255 255 / 0.6), inset -1px -1px 0 color-mix(in oklab, var(--z3-vivid) 50%, transparent), inset 0 0 14px color-mix(in oklab, var(--z3-vivid) 20%, transparent); }`,
       `${dark} { --z3-focus-top: 0 0 transparent; --z3-focus-ring: inset 1px 1px 0 rgb(255 255 255 / 0.14), inset -1px -1px 0 color-mix(in oklab, var(--z3-vivid) 45%, transparent), inset 0 0 16px color-mix(in oklab, var(--z3-vivid) 22%, transparent); }`,
+      // The frame floats 3px in with round corners, a glass panel inside the pane.
+      `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused]::before { inset: 3px; border-radius: 12px; }`,
+      // Move hints are soft light strips glowing through the glass, 4px in from the edge.
+      `${root} [data-z3-move-hint] { border-radius: 9999px; box-shadow: 0 0 10px 1px color-mix(in oklab, var(--z3-hint) 65%, transparent); }`,
+      `${root} [data-z3-move-hint="left"], ${root} [data-z3-move-hint="right"] { width: 3px; height: 28px; }`,
+      `${root} [data-z3-move-hint="up"], ${root} [data-z3-move-hint="down"] { width: 28px; height: 3px; }`,
+      `${root} [data-z3-move-hint="left"] { translate: 4px -50%; } ${root} [data-z3-move-hint="right"] { translate: calc(-100% - 4px) -50%; } ${root} [data-z3-move-hint="up"] { translate: -50% 4px; } ${root} [data-z3-move-hint="down"] { translate: -50% calc(-100% - 4px); }`,
     ].join(" "),
   // Full-color grounds and sharp, opaque surfaces: the prompt box sits on paper (light) or a step
   // off the ground (dark) with an ink edge, popups are opaque, shadows are ink and fall down and
