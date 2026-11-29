@@ -160,7 +160,7 @@ function scrollBy(by: "line" | "half" | "page", step: 1 | -1): boolean {
   const el = scroller();
   if (el === null) return false;
   const amount =
-    by === "line" ? LINE_PX : by === "half" ? el.clientHeight / 2 : el.clientHeight * 0.9;
+    by === "line" ? LINE_PX : by === "half" ? el.clientHeight / 2 : el.clientHeight * (2 / 3);
   el.scrollBy({ top: amount * step });
   return true;
 }
