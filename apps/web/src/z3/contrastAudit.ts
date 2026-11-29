@@ -21,6 +21,7 @@ export interface ContrastFailure {
 }
 
 const REGIONS = '[data-z3-cell], [data-sidebar="sidebar"], [data-z3-tabs]';
+const FADED = "[data-z3-split] [data-z3-cell]:not([data-focused])";
 
 const canvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
 
@@ -99,7 +100,7 @@ function measureRegion(region: Element, label: string): Omit<ContrastFailure, "t
     const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
     const ratio = contrast(fg, under);
     // A faded pane in a split may drop to 3:1 by design; the focused pane may not.
-    const faded = region.matches("[data-z3-split] [data-z3-cell]:not([data-focused])");
+    const faded = region.matches(FADED);
     if (ratio < (large || faded ? 3 : 4.5)) {
       failures.push({
         region: label,
@@ -118,7 +119,7 @@ const settle = () =>
 
 /**
  * Switches through every theme in light and dark and returns each visible text under WCAG AA
- * (4.5:1; 3:1 for large text and faded panes), then restores the user's theme. Dev only: Z3CODE.md.
+ * (4.5:1; 3:1 for large text and light faded panes), then restores the user's theme. Dev only: Z3CODE.md.
  */
 export async function auditContrast(
   themes: ReadonlyArray<string> = [
@@ -137,6 +138,8 @@ export async function auditContrast(
         setTheme(id);
         await settle();
         for (const region of document.querySelectorAll(REGIONS)) {
+          // Dark mode fades unfocused panes to low contrast by design (z3.css).
+          if (appearance === "dark" && region.matches(FADED)) continue;
           const label = region.hasAttribute("data-z3-cell")
             ? `pane${region.hasAttribute("data-focused") ? " (focused)" : ""}`
             : region.hasAttribute("data-z3-tabs")

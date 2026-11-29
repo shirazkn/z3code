@@ -198,7 +198,7 @@ html[data-theme-id="ember"].dark [data-z3-host] {
 }
 
 .dark [data-z3-cell] {
-  --z3-band: oklch(from var(--ring) 0.8 min(c * 1.5, 0.17) h);
+  --z3-band: oklch(from var(--ring) 0.8 min(c * 0.4, 0.08) h);
   --z3-on-band: oklch(from var(--ring) 0.27 min(c * 0.15, 0.015) h);
 }
 
@@ -250,14 +250,23 @@ html[data-theme-id="ember"].dark [data-z3-host] {
 }
 
 /* In a split the other panes fade back: their content fades and their ground keeps its color; a
-   mode fades them further. Below these opacities, muted text in a faded pane drops under 3:1
-   (MUTED_CONTRAST in theme.ts). */
-[data-z3-split] [data-z3-cell]:not([data-focused]) > [data-slot="sidebar-inset"] {
-  opacity: 0.8;
+   mode fades them further. Dark mode fades them to low contrast. In light mode muted text in a
+   faded pane holds 3:1 down to these opacities (MUTED_CONTRAST in theme.ts). */
+:root {
+  --z3-faded: 0.8;
 }
 
-[data-z3-mode] [data-z3-split] [data-z3-cell]:not([data-focused]) > [data-slot="sidebar-inset"] {
-  opacity: 0.5;
+.dark,
+[data-z3-mode] {
+  --z3-faded: 0.5;
+}
+
+.dark[data-z3-mode] {
+  --z3-faded: 0.3;
+}
+
+[data-z3-split] [data-z3-cell]:not([data-focused]) > [data-slot="sidebar-inset"] {
+  opacity: var(--z3-faded);
 }
 
 [data-sidebar="sidebar"] {

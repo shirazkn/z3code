@@ -344,11 +344,11 @@ const PANE_RULES = `
   --message-action-hover: color-mix(in oklab, var(--z3-pop) 85%, var(--foreground));
   --ring: var(--z3-vivid);
   --terminal-cursor: var(--z3-vivid);
-  --z3-pane: color-mix(in oklab, var(--z3-pop) var(--z3-tint, 24%), var(--app-theme-canvas));
+  --z3-pane: color-mix(in oklab, var(--z3-pop) var(--z3-tint, 20%), var(--app-theme-canvas));
   --background: var(--z3-pane);
   --app-chrome-background: var(--z3-pane);
   --toolbar-background: var(--z3-pane);
-  --message-surface: color-mix(in oklab, var(--z3-pop) 26%, var(--z3-pane));
+  --message-surface: oklch(from color-mix(in oklab, var(--z3-pop) 22%, var(--z3-pane)) l min(c, 0.05) h);
   background-color: var(--z3-pane);`;
 
 // Muted text a few steps under the pane's own text color, for grounds far from the canvas. The
@@ -378,19 +378,18 @@ const LOOKS: Record<Look, (scope: Scope) => string> = {
     `${dark} { --z3-tint: 0%; } ${dark}:not([data-focused]) { --z3-pop: oklch(from var(--z3-raw) l calc(c * 0.5) h); }`,
   haze: ({ dark }) =>
     `${dark} { --z3-tint: 3%; --app-chrome-background: transparent; --toolbar-background: transparent; background-image: linear-gradient(to bottom, color-mix(in oklab, var(--z3-pop) 24%, transparent), transparent 50%); }`,
-  // Full-color grounds; cards and popups are opaque, with ink edges and ink shadows. User
+  // Full-color grounds; the prompt box and popups are opaque, with ink edges and ink shadows. User
   // messages, the active tab and the active sidebar row are inverted.
   flat: ({ root, light, dark }) =>
     [
       `${light}, ${dark} {${PANE_MUTED} }`,
       // A thin fade under the title bar; it also sets the gap above the first message.
       `${light}, ${dark} { --workspace-titlebar-scroll-fade-height: 0.5rem; }`,
-      `${light} { --z3-pane: oklch(from var(--z3-pop) 0.87 min(c * 1.1, 0.15) h); --foreground: var(--z3-ink); --message-surface: var(--z3-ink); --contrast-message-foreground: var(--z3-paper); --message-action: var(--z3-ink); --message-action-foreground: var(--z3-paper); --message-action-hover: color-mix(in oklab, var(--z3-ink) 85%, var(--z3-pane)); --z3-accent: oklch(from var(--z3-pop) 0.45 min(c * 1.3, 0.2) h); --z3-shade: var(--z3-ink); --z3-edge: var(--z3-ink); --border: color-mix(in oklab, var(--z3-ink) 22%, transparent); }`,
-      `${dark} { --z3-pane: oklch(from var(--z3-pop) 0.31 min(c * 0.6, 0.085) h); --z3-paper: oklch(from var(--z3-pop) 0.41 min(c * 0.6, 0.085) h); --code-background: oklch(from var(--z3-pop) 0.2 min(c * 0.4, 0.04) h); --message-surface: var(--z3-band); --contrast-message-foreground: var(--z3-ink); --message-action: var(--z3-band); --message-action-foreground: var(--z3-ink); --message-action-hover: color-mix(in oklab, var(--z3-band) 85%, var(--foreground)); --z3-edge: black; --border: color-mix(in oklab, black 45%, transparent); }`,
+      `${light} { --z3-pane: oklch(from var(--z3-pop) 0.89 min(c * 0.5, 0.06) h); --foreground: var(--z3-ink); --message-surface: var(--z3-ink); --contrast-message-foreground: var(--z3-paper); --message-action: var(--z3-ink); --message-action-foreground: var(--z3-paper); --message-action-hover: color-mix(in oklab, var(--z3-ink) 85%, var(--z3-pane)); --z3-accent: oklch(from var(--z3-pop) 0.45 min(c * 1.3, 0.2) h); --z3-shade: var(--z3-ink); --z3-edge: var(--z3-ink); --border: color-mix(in oklab, var(--z3-ink) 22%, transparent); }`,
+      `${dark} { --z3-pane: oklch(from var(--z3-pop) 0.3 min(c * 0.4, 0.045) h); --z3-paper: oklch(from var(--z3-pop) 0.4 min(c * 0.4, 0.045) h); --code-background: oklch(from var(--z3-pane) calc(l - 0.07) calc(c * 0.7) h); --message-surface: var(--z3-band); --contrast-message-foreground: var(--z3-ink); --message-action: var(--z3-band); --message-action-foreground: var(--z3-ink); --message-action-hover: color-mix(in oklab, var(--z3-band) 85%, var(--foreground)); --z3-edge: black; --border: color-mix(in oklab, black 45%, transparent); }`,
       `${root} { --z3-composer-drop: 3px; }`,
       // ComposerSurface.tsx sets the outline on its own element.
       `${light} [class*="shadow-composer"], ${dark} [class*="shadow-composer"] { --chat-composer-outline: var(--z3-edge); }`,
-      `${light} .chat-markdown .chat-markdown-codeblock, ${dark} .chat-markdown .chat-markdown-codeblock { border-color: var(--z3-edge); }`,
       `${root} [class*="shadow-[0_16px_40px"] { border-color: var(--z3-shade); --glass-opacity: 100%; }`,
       `${root} [data-z3-tabs] [data-active-tab="true"] { background-color: var(--foreground); --contrast-foreground: var(--background); --contrast-muted-foreground: color-mix(in oklab, var(--background) 80%, var(--foreground)); }`,
       `${root} [data-sidebar="sidebar"] [data-sidebar-row][aria-current="page"] { background-color: var(--sidebar-foreground); --contrast-foreground: var(--sidebar); --contrast-sidebar-foreground: var(--sidebar); --contrast-muted-foreground: color-mix(in oklab, var(--sidebar) 80%, var(--sidebar-foreground)); --contrast-sidebar-muted-foreground: var(--contrast-muted-foreground); --contrast-secondary-label: var(--contrast-muted-foreground); }`,
@@ -414,11 +413,12 @@ export function paletteCss(theme: PaletteTheme): string {
     `${root}.dark { --z3-shade: ${theme.dark.shade}; }`,
     ...theme.hues.map((hue, slot) => `${root} [data-z3-hue="${slot}"] { --z3-raw: ${hue}; }`),
     `${root} [data-z3-cell][data-z3-hue] {${PANE_RULES} }`,
-    // Light mode puts the prompt box and code on paper; dark mode lifts the prompt box a step.
-    `${light} { --code-background: var(--z3-paper); }`,
+    // Code sits a shade off the ground: lighter in light mode, so syntax colors hold 4.5:1. Light mode
+    // puts the prompt box on paper; dark mode lifts it a step.
+    `${light} { --code-background: color-mix(in oklab, var(--z3-pane), var(--z3-paper) 45%); }`,
     `${root} [data-z3-cell] [data-chat-composer-surface] { background-color: var(--z3-paper); }`,
     // On black the accent and the vivid edge go light.
-    `${dark} { --z3-accent: oklch(from var(--z3-pop) max(l, 0.74) min(c * 1.2, 0.25) h); --z3-vivid: oklch(from var(--z3-pop) clamp(0.74, l * 1.15, 0.88) min(c * 2, 0.3) h); --z3-paper: oklch(from var(--z3-pop) 0.24 min(c * 0.35, 0.04) h); }`,
+    `${dark} { --z3-accent: oklch(from var(--z3-pop) max(l, 0.74) min(c * 1.2, 0.25) h); --z3-vivid: oklch(from var(--z3-pop) clamp(0.74, l * 1.15, 0.88) min(c * 2, 0.3) h); --z3-paper: oklch(from var(--z3-pop) 0.24 min(c * 0.25, 0.03) h); }`,
     // In a split, inactive panes keep three quarters of their color.
     `${root} [data-z3-split] [data-z3-cell][data-z3-hue]:not([data-focused]) { --z3-pop: oklch(from var(--z3-raw) l calc(c * 0.75) h); }`,
     LOOKS[theme.look]({ root, light, dark }),

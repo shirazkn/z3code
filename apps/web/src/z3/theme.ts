@@ -13,7 +13,7 @@ import { PALETTE_THEMES, paletteCss, type PaletteTheme } from "./palettes";
 
 export const Z3_THEME_ID = "z3";
 /** Raise with every palette change, so stored copies update. */
-const THEME_VERSION = 29;
+const THEME_VERSION = 33;
 const ADOPTED_KEY = "z3code:theme-adopted";
 const SELECTED_KEY = "z3code:theme-selected";
 /** Raise to select the z3 theme again on every install. */
@@ -35,7 +35,7 @@ interface Palette {
   readonly selection: string;
 }
 
-/** Muted and status text's contrast on the ground; a pane's tint takes it toward 4.5, a faded pane's opacity (z3.css) to 3. */
+/** Muted and status text's contrast on the ground; a pane's tint takes it toward 4.5, a light faded pane's opacity (z3.css) to 3. */
 const MUTED_CONTRAST = 7.5;
 
 // The app icon's colors (assets/z3/app-icon.svg): teal ground, cream ink, one amber accent.
