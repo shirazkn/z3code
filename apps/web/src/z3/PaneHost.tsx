@@ -89,7 +89,7 @@ export function PaneHost({
   );
 }
 
-/** One tab's tiling. A tab that is not the active one stays mounted, out of sight and inert. */
+/** One tab's tiling. A tab that is not the active one stays mounted and out of sight. */
 function TabGrid({ tab, active, background }: { tab: Tab; active: boolean; background: boolean }) {
   const cells = leaves(tab.root);
   const all = rects(tab.root);
@@ -98,22 +98,19 @@ function TabGrid({ tab, active, background }: { tab: Tab; active: boolean; backg
     <div
       data-z3-grid={active ? "" : undefined}
       data-z3-split={multi || undefined}
-      // Content-visibility: a kept tab skips layout and paint, so a sidebar or window resize costs nothing.
-      className={cn(
-        "absolute inset-0",
-        !active && "invisible opacity-0 [content-visibility:hidden]",
-      )}
-      inert={!active}
+      // Content-visibility alone hides a kept tab from paint, focus and find, and keeps its styles:
+      // a switch changes no inherited style (inert, visibility), so no pane restyles in full.
+      className={cn("absolute inset-0", active ? "z-1" : "[content-visibility:hidden]")}
     >
       {cells.map((leaf) => {
-        const focused = active && leaf.id === tab.focusedPaneId;
         const shown = leaf.id === tab.focusedPaneId;
         return (
           <PaneCell
             key={leaf.id}
             leaf={leaf}
             rect={tab.fullscreen && shown ? FULL : all.get(leaf.id)!}
-            focused={focused}
+            shown={shown}
+            focused={active && shown}
             multi={multi}
             hidden={tab.fullscreen && !shown}
             background={background || !active}
@@ -173,6 +170,7 @@ function MoveHints({
 function PaneCell({
   leaf,
   rect,
+  shown,
   focused,
   multi,
   hidden,
@@ -180,6 +178,8 @@ function PaneCell({
 }: {
   leaf: Leaf;
   rect: Rect;
+  /** The tab's focused pane; `data-focused` marks it in a kept tab too, so a switch keeps it. */
+  shown: boolean;
   focused: boolean;
   multi: boolean;
   hidden: boolean;
@@ -202,7 +202,7 @@ function PaneCell({
     <div
       data-z3-cell={leaf.id}
       data-z3-hue={leaf.hue}
-      data-focused={focused || undefined}
+      data-focused={shown || undefined}
       data-multi={multi || undefined}
       data-z3-inner-left={(!hidden && rect.left > 0) || undefined}
       data-z3-inner-top={(!hidden && rect.top > 0) || undefined}
@@ -225,7 +225,7 @@ function PaneCell({
         {leaf.target ? (
           <ThreadRouteView
             target={leaf.target}
-            background={asleep}
+            hidden={asleep}
             passive={!live}
             onUnavailable={() => dropPaneTarget(leaf.id)}
           />

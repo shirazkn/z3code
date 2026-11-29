@@ -53,18 +53,22 @@ function useOpenThreadFamily(threadRef: ScopedThreadRef | null, missing: boolean
  */
 export function ThreadRouteView({
   target,
-  background = false,
+  background: inertBackground = false,
+  hidden = false,
   passive = false,
   onUnavailable,
 }: {
   target: ThreadRouteTarget;
   background?: boolean;
+  /** A z3 pane out of sight: a background thread its tab keeps from input, so not `inert`. */
+  hidden?: boolean;
   /** A z3 pane without focus: a background thread that leaves the route alone. */
   passive?: boolean;
   /** A z3 pane: called in place of going home when the target cannot show. */
   onUnavailable?: () => void;
 }) {
   const navigate = useNavigate();
+  const background = inertBackground || hidden;
   const draftId = target.kind === "draft" ? target.draftId : null;
   const draftSession = useComposerDraftStore((store) =>
     draftId === null ? null : store.getDraftSession(draftId),
@@ -249,7 +253,7 @@ export function ThreadRouteView({
   return (
     <SidebarInset
       className="h-svh min-h-0 overflow-hidden overscroll-y-none md:h-dvh"
-      inert={background}
+      inert={inertBackground}
     >
       <BackgroundThreadContext value={background || passive}>
         <HiddenThreadContext value={background}>{view}</HiddenThreadContext>

@@ -279,6 +279,7 @@ import {
   isTabMenuId,
   paneThreadKey,
   pickTab,
+  readSidebarTabs,
   runTabMenu,
   SidebarTabGroup,
   SidebarTabPaneRow,
@@ -1609,9 +1610,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       return;
     }
     // z3: a thread no pane shows asks for its tab; a thread in a tab goes to its pane.
-    if (!z3Tabs.tabOf.has(threadKey)) {
+    const z3Now = readSidebarTabs();
+    if (!z3Now.tabOf.has(threadKey)) {
       const row = event.currentTarget.getBoundingClientRect();
-      void pickTab(threadRef, { x: event.clientX, y: row.bottom }, z3Tabs.tabs);
+      void pickTab(threadRef, { x: event.clientX, y: row.bottom }, z3Now.tabs);
       return;
     }
     navigateToThread(threadRef);

@@ -137,10 +137,12 @@ it("the sidebar lists each thread under its tab, a drag moves it, and a tab left
   await vi.waitFor(() => expect(groups()).toHaveLength(2));
   await vi.waitFor(() => expect(router.state.location.pathname).toContain("/draft/"));
   expect(cells()).toHaveLength(2);
-  expect(cells()[0]!.closest("[inert]")).not.toBeNull();
-  expect(document.querySelectorAll("[data-z3-cell][data-focused]")).toHaveLength(1);
+  expect(document.querySelectorAll("[data-z3-grid] [data-z3-cell][data-focused]")).toHaveLength(1);
   expect(cells()[1]!.hasAttribute("data-focused")).toBe(true);
   await expect.element(page.getByText("Answer 0 for z3-one.")).not.toBeVisible();
+  const hiddenEditor = cells()[0]!.querySelector<HTMLElement>('[data-testid="composer-editor"]')!;
+  hiddenEditor.focus();
+  expect(cells()[0]!.contains(document.activeElement)).toBe(false);
   expect(groups()[1]!.textContent).toContain("New thread");
 
   // Drag the untabbed thread onto tab 2: it takes the blank draft's pane.
@@ -163,7 +165,7 @@ it("the sidebar lists each thread under its tab, a drag moves it, and a tab left
   await userEvent.keyboard("{Control>}t{/Control}1");
   await vi.waitFor(() => expect(router.state.location.pathname).toContain(first.id));
   expect(cells()[0]).toBe(kept);
-  expect(kept.closest("[inert]")).toBeNull();
+  expect(kept.closest("[data-z3-grid]")).not.toBeNull();
   await expect.element(page.getByText("Answer 0 for z3-one.")).toBeVisible();
 
   // Moving the last thread out of a tab closes the tab; the menu's "Remove from tab" closes the pane.

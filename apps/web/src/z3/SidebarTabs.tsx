@@ -66,13 +66,11 @@ useZ3Store.subscribe((state, previous) => {
   );
 });
 
-/** The tabs as sidebar groups, and the tab of each thread a pane shows. */
-export function useSidebarTabs(): {
+function sidebarTabs(groups: ReadonlyArray<TabGroup>): {
   readonly tabs: ReadonlyArray<SidebarTab>;
   readonly tabOf: ReadonlyMap<string, string>;
 } {
-  const json = useSyncExternalStore(subscribeSidebarJson, readSidebarJson);
-  const tabs = (JSON.parse(json) as TabGroup[]).map((group, index) => ({
+  const tabs = groups.map((group, index) => ({
     ...group,
     index,
     label: tabLabel(group.name, index),
@@ -86,6 +84,15 @@ export function useSidebarTabs(): {
   }
   return { tabs, tabOf };
 }
+
+/** The tabs as sidebar groups, and the tab of each thread a pane shows. */
+export function useSidebarTabs() {
+  return sidebarTabs(JSON.parse(useSyncExternalStore(subscribeSidebarJson, readSidebarJson)));
+}
+
+/** The tabs now, for row handlers: a handler that read the hook's copy would change on each tab
+ * switch, and re-render every row. */
+export const readSidebarTabs = () => sidebarTabs(tabGroups(useZ3Store.getState().layout));
 
 /** Threads outside tabs are one flat list; stock groups the grouped sidebar's into project folders. */
 export const FLAT_THREAD_LIST: boolean = true;

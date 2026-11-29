@@ -150,7 +150,7 @@ function gridSize() {
 
 function scroller(): HTMLElement | null {
   return document.querySelector<HTMLElement>(
-    "[data-z3-cell][data-focused] .messages-timeline-scroll",
+    "[data-z3-grid] [data-z3-cell][data-focused] .messages-timeline-scroll",
   );
 }
 
@@ -192,7 +192,7 @@ function scrollBy(by: "line" | "half" | "page", step: 1 | -1): boolean {
 
 function clickInFocused(selector: string, pick: "first" | "last" = "first"): boolean {
   const all = document.querySelectorAll<HTMLButtonElement>(
-    `[data-z3-cell][data-focused] ${selector}`,
+    `[data-z3-grid] [data-z3-cell][data-focused] ${selector}`,
   );
   const button = pick === "first" ? all[0] : all[all.length - 1];
   if (!button || button.disabled) return false;
@@ -359,7 +359,7 @@ export function runAction(action: Action): boolean {
 /** The stock title of the pane header renames on a double click. */
 function startRenamePane(): boolean {
   const title = document.querySelector(
-    "[data-z3-cell][data-focused] [data-chat-header] button:has(> [data-thread-title-chevron])",
+    "[data-z3-grid] [data-z3-cell][data-focused] [data-chat-header] button:has(> [data-thread-title-chevron])",
   );
   if (title === null) return false;
   title.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
@@ -432,7 +432,7 @@ export function focusPaneInTab(tabId: string, leafId: string): void {
 
 /** With no pane to move to, a pane key still brings DOM focus back into the focused pane. */
 function returnFocusToPane(): boolean {
-  const cell = document.querySelector("[data-z3-cell][data-focused]");
+  const cell = document.querySelector("[data-z3-grid] [data-z3-cell][data-focused]");
   if (cell === null || cell.contains(document.activeElement)) return false;
   useZ3Store.setState({ focusRequest: activeTab(useZ3Store.getState().layout).focusedPaneId });
   return true;

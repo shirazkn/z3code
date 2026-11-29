@@ -93,7 +93,7 @@ The audit sees only elements. Check pseudo-element frames, such as a pane's focu
 - `main` = `v0.1.11` + `z3: app identity` + the z3 commit(s). Remotes: `upstream` (pingdotgg/t3code, never push, never push tags) and `origin`.
 - New code lives in `apps/web/src/z3/`. Upstream files carry small edits only:
   - `routes/_chat.tsx`: `PaneHost` replaces the one `ThreadRouteView`; `Z3Home` wraps home.
-  - `components/ThreadRouteView.tsx`: `passive` (a pane without focus is a background thread and leaves the route alone); `onUnavailable` (a pane drops a thread it cannot show instead of going home).
+  - `components/ThreadRouteView.tsx`: `passive` (a pane without focus is a background thread and leaves the route alone); `onUnavailable` (a pane drops a thread it cannot show instead of going home); `hidden` (a pane out of sight is a background thread without `inert`, since its tab keeps input out and an `inert` toggle restyles the whole thread).
   - `components/chat/{ChatComposer,ComposerControl,ComposerControlsBar,ComposerPrimaryActions,ComposerAttachmentStrip,ComposerSpeechButton,ProviderModelPicker}.tsx`: the compact composer footer (20px controls, 11px text).
   - `components/ChatView.tsx`: four window-level composer-focus and paste listeners also stand down for a background thread.
   - `packages/shared/src/keybindings.ts`, `components/ChatView.tsx`, `components/chat/QueuedRunsControl.tsx`: Esc on `thread.stop`, after the queued-message step.
@@ -111,7 +111,7 @@ The audit sees only elements. Check pseudo-element frames, such as a pane's focu
   - `components/chat/ComposerAttachmentStrip.tsx`: also the fainter attach icon.
   - `scripts/lib/brand-assets.ts`, `apps/desktop/scripts/electron-launcher.mjs`, `components/T3AppIcon.tsx`, `apps/web/public/*`: the z3 icon. Its sources are `assets/z3/app-icon.svg` and `app-icon-small.svg` (32 px and below); `scripts/z3/render-icons.sh` renders every size.
   - `components/sidebar/SidebarChrome.tsx`: the Z3 wordmark (`z3/Z3Wordmark.tsx`) in place of T3's.
-  - `components/Sidebar.tsx`: the tab groups (`z3/SidebarTabs.tsx`) lead the thread list and take their threads out of the stock rows; a drag onto a tab counts as a drag out of the list; the thread menu gets the tab entries; a click on a thread outside tabs opens the tab menu; the grouped sidebar lists threads flat (`FLAT_THREAD_LIST`). A drag of a tab's thread never reorders the stock list.
+  - `components/Sidebar.tsx`: the tab groups (`z3/SidebarTabs.tsx`) lead the thread list and take their threads out of the stock rows; a drag onto a tab counts as a drag out of the list; the thread menu gets the tab entries; a click on a thread outside tabs opens the tab menu, reading the tabs at click time (`readSidebarTabs`) so the row handler stays stable across tab switches; the grouped sidebar lists threads flat (`FLAT_THREAD_LIST`). A drag of a tab's thread never reorders the stock list.
   - `components/settings/ThemePreviewCircles.tsx`: a palette theme's icon is a band of its colors on the mode's ground.
   - `knip.jsonc`: `z3/contrastAudit.ts` and `z3/cornerAudit.ts` are entries, since only agents import them.
   - `components/chat/ChatHeader.tsx`, `components/chat/DraftHeroHeadline.tsx`: a new thread's pane title is the project picker.
