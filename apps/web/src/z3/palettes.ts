@@ -383,6 +383,8 @@ const LOOKS: Record<Look, (scope: Scope) => string> = {
   flat: ({ root, light, dark }) =>
     [
       `${light}, ${dark} {${PANE_MUTED} }`,
+      // A thin fade under the title bar; it also sets the gap above the first message.
+      `${light}, ${dark} { --workspace-titlebar-scroll-fade-height: 0.5rem; }`,
       `${light} { --z3-pane: oklch(from var(--z3-pop) 0.87 min(c * 1.1, 0.15) h); --foreground: var(--z3-ink); --message-surface: var(--z3-ink); --contrast-message-foreground: var(--z3-paper); --message-action: var(--z3-ink); --message-action-foreground: var(--z3-paper); --message-action-hover: color-mix(in oklab, var(--z3-ink) 85%, var(--z3-pane)); --z3-accent: oklch(from var(--z3-pop) 0.45 min(c * 1.3, 0.2) h); --z3-shade: var(--z3-ink); --z3-edge: var(--z3-ink); --border: color-mix(in oklab, var(--z3-ink) 22%, transparent); }`,
       `${dark} { --z3-pane: oklch(from var(--z3-pop) 0.31 min(c * 0.6, 0.085) h); --z3-paper: oklch(from var(--z3-pop) 0.41 min(c * 0.6, 0.085) h); --code-background: oklch(from var(--z3-pop) 0.2 min(c * 0.4, 0.04) h); --message-surface: var(--z3-band); --contrast-message-foreground: var(--z3-ink); --message-action: var(--z3-band); --message-action-foreground: var(--z3-ink); --message-action-hover: color-mix(in oklab, var(--z3-band) 85%, var(--foreground)); --z3-edge: black; --border: color-mix(in oklab, black 45%, transparent); }`,
       `${root} { --z3-composer-drop: 3px; }`,
