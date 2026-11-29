@@ -411,6 +411,10 @@ const LOOKS: Record<Look, (scope: Scope) => string> = {
       `${root} [data-z3-cell]::before { background: none; }`,
       `${root} [data-z3-cell]::after { content: ""; position: absolute; inset: 0; z-index: 60; pointer-events: none; box-shadow: inset 1px 1px 0 var(--z3-rim-light), inset -1px -1px 0 var(--z3-rim-shade); }`,
       `${root} { --z3-rim-light: rgb(255 255 255 / 0.35); --z3-rim-shade: rgb(23 17 31 / 0.1); } ${root}.dark { --z3-rim-light: rgb(255 255 255 / 0.06); --z3-rim-shade: rgb(0 0 0 / 0.4); }`,
+      // The focused pane's frame is a lit glass edge: a brighter highlight, its color on the far
+      // edges, and a faint inner glow. A lone pane needs no frame.
+      `${light} { --z3-focus-top: 0 0 transparent; --z3-focus-ring: inset 1px 1px 0 rgb(255 255 255 / 0.6), inset -1px -1px 0 color-mix(in oklab, var(--z3-vivid) 50%, transparent), inset 0 0 14px color-mix(in oklab, var(--z3-vivid) 20%, transparent); }`,
+      `${dark} { --z3-focus-top: 0 0 transparent; --z3-focus-ring: inset 1px 1px 0 rgb(255 255 255 / 0.14), inset -1px -1px 0 color-mix(in oklab, var(--z3-vivid) 45%, transparent), inset 0 0 16px color-mix(in oklab, var(--z3-vivid) 22%, transparent); }`,
     ].join(" "),
   // Full-color grounds and sharp, opaque surfaces: the prompt box sits on paper (light) or a step
   // off the ground (dark) with an ink edge, popups are opaque, shadows are ink and fall down and
@@ -463,8 +467,8 @@ export function paletteCss(theme: PaletteTheme): string {
     `${root} [data-z3-split] [data-z3-cell][data-z3-hue]:not([data-focused]) { --z3-pop: oklch(from var(--z3-raw) l calc(c * 0.55) h); }`,
     LOOKS[theme.look]({ root, light, dark }),
     // The focused pane's edge: a hairline of the vivid color; a frame in a split.
-    `${focused} { --z3-hue-line: inset 0 0.5px 0 var(--z3-vivid); }`,
-    `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused] { --z3-hue-line: inset 0 0 0 0.5px var(--z3-vivid); }`,
+    `${focused} { --z3-hue-line: var(--z3-focus-top, inset 0 0.5px 0 var(--z3-vivid)); }`,
+    `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused] { --z3-hue-line: var(--z3-focus-ring, inset 0 0 0 0.5px var(--z3-vivid)); }`,
     `${root} [class*="shadow-composer"] { --tw-shadow: var(--z3-composer-drop-x, 0px) var(--z3-composer-drop) 0 0 var(--z3-shade); }`,
     // Tiny marks 3px in from each pane corner, clear of the title bar's buttons.
     theme.cornerDots
