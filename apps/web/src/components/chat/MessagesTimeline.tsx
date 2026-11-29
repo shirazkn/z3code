@@ -46,6 +46,7 @@ import {
   useState,
   type ReactNode,
   type SyntheticEvent,
+  type CSSProperties,
 } from "react";
 import {
   LegendList,
@@ -1444,6 +1445,8 @@ const ConversationTimeline = memo(function ConversationTimeline({
             ref={attachTimelineViewportElement}
             className="relative h-full min-h-0"
             data-assistant-citation-viewport="true"
+            // z3: the scrollbar's track ends above the composer that overlays the list (z3.css).
+            style={{ "--z3-composer-inset": `${contentInsetEndAdjustment}px` } as CSSProperties}
           >
             {onCiteAssistantText && citationThreadRef ? (
               <AssistantSelectionToolbar

@@ -505,13 +505,14 @@ html[data-theme-id="ember"].dark [data-z3-host] {
   background-color: color-mix(in srgb, var(--color-primary) 16%, transparent);
 }
 
-/* Thin pill scrollbars: a 4px rounded thumb floating 2px in from its edge, clear of a pane's
-   divider. Quiet at rest, stronger while the pointer is in its scroller, strongest on the thumb. */
+/* Quiet scrollbars: a 2px rounded thumb 2px in from its edge, faint at rest and a little stronger
+   while the pointer is in its scroller. The chat's track stops short of the title bar and of the
+   composer that overlays the list (--z3-composer-inset, MessagesTimeline.tsx). */
 :root {
-  --app-scrollbar-width: 8px;
-  --app-scrollbar-thumb: color-mix(in srgb, var(--color-foreground) 14%, transparent);
-  --z3-scrollbar-thumb-near: color-mix(in srgb, var(--color-foreground) 26%, transparent);
-  --app-scrollbar-thumb-hover: color-mix(in srgb, var(--color-foreground) 42%, transparent);
+  --app-scrollbar-width: 6px;
+  --app-scrollbar-thumb: color-mix(in srgb, var(--color-foreground) 12%, transparent);
+  --z3-scrollbar-thumb-near: color-mix(in srgb, var(--color-foreground) 20%, transparent);
+  --app-scrollbar-thumb-hover: color-mix(in srgb, var(--color-foreground) 30%, transparent);
 }
 
 :where(:not(iframe))::-webkit-scrollbar {
@@ -522,8 +523,8 @@ html[data-theme-id="ember"].dark [data-z3-host] {
   border: 2px solid transparent;
   border-radius: 9999px;
   background-clip: padding-box;
-  min-height: 2rem;
-  min-width: 2rem;
+  min-height: 1.5rem;
+  min-width: 1.5rem;
 }
 
 :where(:not(iframe)):hover::-webkit-scrollbar-thumb {
@@ -534,6 +535,11 @@ html[data-theme-id="ember"].dark [data-z3-host] {
 :where(:not(iframe))::-webkit-scrollbar-thumb:hover {
   background-color: var(--app-scrollbar-thumb-hover);
   background-clip: padding-box;
+}
+
+.messages-timeline-scroll::-webkit-scrollbar-track {
+  margin-top: 6px;
+  margin-bottom: calc(var(--z3-composer-inset, 0px) + 6px);
 }
 
 body [data-slot="scroll-area-scrollbar"] {

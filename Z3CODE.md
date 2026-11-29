@@ -121,4 +121,5 @@ The audit sees only elements. Check pseudo-element frames, such as a pane's focu
   - `lib/diffRendering.ts`: diff counts, the unmodified-lines separator and the dark code theme's gray tokens take readable colors.
   - `components/chat/QueuedRunsControl.tsx`: the queue's wait line (`z3/QueueWait.tsx`).
   - `components/chat/useComposerSend.ts`: `/rename <title>` renames the thread (`z3/renameCommand.ts`).
+  - `components/chat/MessagesTimeline.tsx`: `--z3-composer-inset`, so the scrollbar track ends above the composer.
 - Update: `git fetch upstream --tags && git rebase --onto <new tag> v0.1.11 main`, then run `vp run typecheck` in `apps/web` and `vp test run src/z3` (unit and browser). Keep the base tag equal to the server version you pair with.
