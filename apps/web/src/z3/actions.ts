@@ -155,13 +155,30 @@ function scroller(): HTMLElement | null {
 }
 
 const LINE_PX = 48;
+// Below macOS's default 90 ms key repeat, so a held key glides without pauses.
+const SCROLL_MS = 60;
+
+let glide: { el: HTMLElement; from: number; to: number; start: number; frame: number } | null =
+  null;
 
 function scrollBy(by: "line" | "half" | "page", step: 1 | -1): boolean {
   const el = scroller();
   if (el === null) return false;
   const amount =
     by === "line" ? LINE_PX : by === "half" ? el.clientHeight / 2 : el.clientHeight * (2 / 3);
-  el.scrollBy({ top: amount * step });
+  // A press during a glide extends it from its target, so repeats never lose distance.
+  const base = glide?.el === el ? glide.to : el.scrollTop;
+  if (glide) cancelAnimationFrame(glide.frame);
+  const to = Math.min(Math.max(base + amount * step, 0), el.scrollHeight - el.clientHeight);
+  const g = { el, from: el.scrollTop, to, start: performance.now(), frame: 0 };
+  const tick = (now: number) => {
+    const t = Math.min((now - g.start) / SCROLL_MS, 1);
+    el.scrollTop = g.from + (g.to - g.from) * t;
+    if (t < 1) g.frame = requestAnimationFrame(tick);
+    else glide = null;
+  };
+  g.frame = requestAnimationFrame(tick);
+  glide = g;
   return true;
 }
 
@@ -304,6 +321,8 @@ export function runAction(action: Action): boolean {
     case "scroll":
       return scrollBy(action.by, action.step);
     case "scrollToBottom": {
+      if (glide) cancelAnimationFrame(glide.frame);
+      glide = null;
       if (clickInFocused('[data-scroll-to-end="true"]')) return true;
       const el = scroller();
       el?.scrollTo({ top: el.scrollHeight });
