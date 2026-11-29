@@ -13,6 +13,9 @@ import {
 } from "./composerPromptHistory";
 import { environmentContextRecord } from "../../lib/composerContextRecords";
 
+const NONE = { threadContexts: [], environmentContexts: [] };
+const EMPTY = { prompt: "", mentions: NONE };
+
 const entries = buildComposerPromptHistoryEntries([
   { id: "m1", role: "user", text: "first" },
   { id: "a1", role: "assistant", text: "reply" },
@@ -20,13 +23,21 @@ const entries = buildComposerPromptHistoryEntries([
   { id: "m3", role: "user", text: "third" },
 ]);
 
-function backward(position: ComposerPromptHistoryPosition | null, currentPrompt: string) {
-  return stepComposerPromptHistory({ direction: "backward", entries, position, currentPrompt });
+function step(
+  direction: "backward" | "forward",
+  position: ComposerPromptHistoryPosition | null,
+  currentPrompt: string,
+) {
+  return stepComposerPromptHistory({
+    direction,
+    entries,
+    position,
+    currentPrompt,
+    currentMentions: NONE,
+  });
 }
-
-function forward(position: ComposerPromptHistoryPosition | null, currentPrompt: string) {
-  return stepComposerPromptHistory({ direction: "forward", entries, position, currentPrompt });
-}
+const backward = step.bind(null, "backward");
+const forward = step.bind(null, "forward");
 
 describe("recallableComposerPrompt", () => {
   it.each([
@@ -137,6 +148,7 @@ describe("buildComposerPromptHistoryEntries", () => {
       entries: [entry!],
       position: null,
       currentPrompt: "",
+      currentMentions: NONE,
     });
     expect(recalled?.mentions).toEqual({
       threadContexts: [thread],
@@ -164,14 +176,14 @@ describe("stepComposerPromptHistory", () => {
   it("walks back from the newest entry", () => {
     const first = backward(null, "");
     expect(first).toMatchObject({
-      position: { entryId: "m3", recalled: "third" },
+      position: { entryId: "m3", recalled: "third", draft: EMPTY },
       prompt: "third",
     });
     expect(backward(first!.position, "third")?.prompt).toBe("second");
   });
 
   it("walks forward and empties the composer past the newest entry", () => {
-    const newer = forward({ entryId: "m2", recalled: "second" }, "second");
+    const newer = forward({ entryId: "m2", recalled: "second", draft: EMPTY }, "second");
     expect(newer?.prompt).toBe("third");
     expect(forward(newer!.position, "third")).toEqual({
       position: null,
@@ -180,11 +192,24 @@ describe("stepComposerPromptHistory", () => {
     });
   });
 
+  it("keeps a typed draft through recall and restores it past the newest entry", () => {
+    const recalled = backward(null, "half typed");
+    expect(recalled?.prompt).toBe("third");
+    expect(forward(recalled!.position, "third")).toEqual({
+      position: null,
+      prompt: "half typed",
+      mentions: NONE,
+    });
+  });
+
   it("treats an edited recall as a fresh draft", () => {
-    const position: ComposerPromptHistoryPosition = { entryId: "m3", recalled: "third" };
-    expect(backward(position, "third edited")).toBeNull();
+    const position: ComposerPromptHistoryPosition = {
+      entryId: "m3",
+      recalled: "third",
+      draft: EMPTY,
+    };
     expect(forward(position, "third edited")).toBeNull();
-    expect(backward(position, "")?.position).toEqual({ entryId: "m3", recalled: "third" });
+    expect(backward(position, "third edited")?.position?.draft.prompt).toBe("third edited");
   });
 
   it("follows the entry by id when the list changes under it", () => {
@@ -197,15 +222,17 @@ describe("stepComposerPromptHistory", () => {
     const older = stepComposerPromptHistory({
       direction: "backward",
       entries: grown,
-      position: { entryId: "m1", recalled: "A" },
+      position: { entryId: "m1", recalled: "A", draft: EMPTY },
       currentPrompt: "A",
+      currentMentions: NONE,
     });
     expect(older?.prompt).toBe("zeroth");
     const missing = stepComposerPromptHistory({
       direction: "forward",
       entries: grown,
-      position: { entryId: "gone", recalled: "not sent" },
+      position: { entryId: "gone", recalled: "not sent", draft: EMPTY },
       currentPrompt: "not sent",
+      currentMentions: NONE,
     });
     expect(missing).toBeNull();
   });
@@ -218,8 +245,9 @@ describe("stepComposerPromptHistory", () => {
     const step = stepComposerPromptHistory({
       direction: "backward",
       entries: collapsed,
-      position: { entryId: "m2", recalled: "A" },
+      position: { entryId: "m2", recalled: "A", draft: EMPTY },
       currentPrompt: "A",
+      currentMentions: NONE,
     });
     expect(step?.prompt).toBe("first");
   });

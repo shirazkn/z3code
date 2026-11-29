@@ -61,6 +61,7 @@ export function composerCommandKeyHandler(input: {
   readonly composerTerminalContextsRef: ChatComposerProps["composerTerminalContextsRef"];
   readonly composerPreviewAnnotations: ReadonlyArray<PreviewAnnotationPayload>;
   readonly composerReviewComments: ReadonlyArray<ReviewCommentContext>;
+  readonly composerMentions: ComposerPromptHistoryMentions;
   readonly composerEditorRef: RefObject<ComposerPromptEditorHandle | null>;
   readonly composerMenuOpenRef: RefObject<boolean>;
   readonly composerMenuItemsRef: RefObject<ComposerCommandItem[]>;
@@ -120,6 +121,7 @@ export function composerCommandKeyHandler(input: {
     composerTerminalContextsRef,
     composerPreviewAnnotations,
     composerReviewComments,
+    composerMentions,
     composerEditorRef,
     composerMenuOpenRef,
     composerMenuItemsRef,
@@ -178,9 +180,6 @@ export function composerCommandKeyHandler(input: {
     }
     const recalled = promptHistoryPositionRef.current;
     const position = recalled?.targetKey === promptHistoryTargetKey ? recalled.position : null;
-    if (position === null && promptRef.current.length > 0) {
-      return false;
-    }
     const editor = composerEditorRef.current;
     if (!editor?.isCaretOnVisualEdge(direction === "backward" ? "start" : "end")) {
       return false;
@@ -193,6 +192,7 @@ export function composerCommandKeyHandler(input: {
       ),
       position,
       currentPrompt: promptRef.current,
+      currentMentions: composerMentions,
     });
     if (!step) return false;
     promptHistoryPositionRef.current = step.position

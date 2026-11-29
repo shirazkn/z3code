@@ -2406,6 +2406,10 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       composerTerminalContextsRef,
       composerPreviewAnnotations,
       composerReviewComments,
+      composerMentions: {
+        threadContexts: composerThreadContexts,
+        environmentContexts: composerEnvironmentContexts,
+      },
       composerEditorRef,
       composerMenuOpenRef,
       composerMenuItemsRef,

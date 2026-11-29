@@ -151,16 +151,16 @@ a draft or sent message, then choose **Go to message**.
 
 ## Recall a sent prompt
 
-Press `ArrowUp` in an empty composer to bring back the last prompt you sent in this thread. Press
-`ArrowUp` again to go further back, and `ArrowDown` to come forward. Moving forward past the newest
-prompt clears the composer. Recall walks the prompts loaded in the thread. Attachments, terminal
-context, and other extras from the original message are not restored, only the text you typed. A
-composer that holds an attachment or a picked element does not count as empty.
+Press `ArrowUp` with the caret on the composer's first visual line to bring back the last prompt you
+sent in this thread. Press `ArrowUp` again to go further back, and `ArrowDown` to come forward.
+Moving forward past the newest prompt brings back what the composer held before recall, so a
+half-typed draft is never lost. Recall walks the prompts loaded in the thread. Attachments, terminal
+context, and other extras from the original message are not restored, only the text you typed.
+Recall is off while the composer holds an attachment or a picked element.
 
-When the composer has text, the arrow keys move the caret as usual. Recall takes over only while
-the text is an unedited recalled prompt, with the caret on the first visual line for `ArrowUp` or
-the last visual line for `ArrowDown`, counting wrapped lines. Editing a recalled prompt turns it
-into a normal draft.
+Elsewhere in the text, the arrow keys move the caret as usual. `ArrowDown` steps forward only while
+the text is an unedited recalled prompt, with the caret on the last visual line, counting wrapped
+lines. Editing a recalled prompt turns it into a normal draft.
 
 ## Suggested next prompt
 

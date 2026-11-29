@@ -30,10 +30,13 @@ export interface ComposerPromptHistoryMentions {
   readonly environmentContexts: ReadonlyArray<EnvironmentContextRecord>;
 }
 
-const NO_MENTIONS: ComposerPromptHistoryMentions = { threadContexts: [], environmentContexts: [] };
-
 interface ComposerPromptHistoryEntry {
   readonly id: string;
+  readonly prompt: string;
+  readonly mentions: ComposerPromptHistoryMentions;
+}
+
+interface ComposerPromptHistoryDraft {
   readonly prompt: string;
   readonly mentions: ComposerPromptHistoryMentions;
 }
@@ -41,6 +44,8 @@ interface ComposerPromptHistoryEntry {
 export interface ComposerPromptHistoryPosition {
   readonly entryId: string;
   readonly recalled: string;
+  /** The composer's content before recall began; stepping forward past the newest entry restores it. */
+  readonly draft: ComposerPromptHistoryDraft;
 }
 
 function findActive(
@@ -186,9 +191,12 @@ export function buildComposerPromptHistoryEntries(
   return entries;
 }
 
-function recall(entry: ComposerPromptHistoryEntry): ComposerPromptHistoryStep {
+function recall(
+  entry: ComposerPromptHistoryEntry,
+  draft: ComposerPromptHistoryDraft,
+): ComposerPromptHistoryStep {
   return {
-    position: { entryId: entry.id, recalled: entry.prompt },
+    position: { entryId: entry.id, recalled: entry.prompt, draft },
     prompt: entry.prompt,
     mentions: entry.mentions,
   };
@@ -199,20 +207,24 @@ export function stepComposerPromptHistory(input: {
   readonly entries: ReadonlyArray<ComposerPromptHistoryEntry>;
   readonly position: ComposerPromptHistoryPosition | null;
   readonly currentPrompt: string;
+  readonly currentMentions: ComposerPromptHistoryMentions;
 }): ComposerPromptHistoryStep | null {
   const { entries, position, currentPrompt } = input;
   const activeIndex =
     position && position.recalled === currentPrompt ? findActive(entries, position) : -1;
+  const draft =
+    position && activeIndex >= 0
+      ? position.draft
+      : { prompt: currentPrompt, mentions: input.currentMentions };
 
   if (input.direction === "backward") {
-    if (activeIndex < 0 && currentPrompt.length > 0) return null;
     const entry = entries[activeIndex < 0 ? entries.length - 1 : activeIndex - 1];
     if (!entry) return null;
-    return recall(entry);
+    return recall(entry, draft);
   }
 
   if (activeIndex < 0) return null;
   const entry = entries[activeIndex + 1];
-  if (!entry) return { position: null, prompt: "", mentions: NO_MENTIONS };
-  return recall(entry);
+  if (!entry) return { position: null, ...draft };
+  return recall(entry, draft);
 }
