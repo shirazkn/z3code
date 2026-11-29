@@ -177,6 +177,7 @@ html[data-theme-id="ember"].dark [data-z3-host] {
     linear-gradient(var(--z3-line), var(--z3-line)) var(--z3-left) 0 / 100%
       calc(var(--z3-inner-top, 0) * 1px) no-repeat;
   box-shadow: var(--z3-hue-line, 0 0 transparent);
+  border-radius: var(--z3-frame-radius, 0);
 }
 
 /* A plain macOS 26 window rounds its corners at 16px; a pane's frame at a window corner follows.
@@ -508,12 +509,12 @@ html[data-theme-id="ember"].dark [data-z3-host] {
   background-color: color-mix(in srgb, var(--color-primary) 16%, transparent);
 }
 
-/* Quiet scrollbars: a 2px rounded thumb 2px in from its edge, faint at rest and a little stronger
-   while the pointer is in its scroller. The chat's track stops short of the title bar and of the
-   composer that overlays the list (--z3-composer-inset, MessagesTimeline.tsx). */
+/* Quiet scrollbars: a 2px rounded thumb 2px in from its edge, hidden at rest and shown while the
+   pointer is in its scroller. The chat's track stops short of the title bar and of the composer
+   over the list (--z3-composer-inset, MessagesTimeline.tsx). */
 :root {
   --app-scrollbar-width: 6px;
-  --app-scrollbar-thumb: color-mix(in srgb, var(--color-foreground) 12%, transparent);
+  --app-scrollbar-thumb: transparent;
   --z3-scrollbar-thumb-near: color-mix(in srgb, var(--color-foreground) 20%, transparent);
   --app-scrollbar-thumb-hover: color-mix(in srgb, var(--color-foreground) 30%, transparent);
 }
@@ -547,6 +548,15 @@ html[data-theme-id="ember"].dark [data-z3-host] {
 
 body [data-slot="scroll-area-scrollbar"] {
   padding: 2px;
+}
+
+/* A ScrollArea bar shows only while hovered or scrolling, so its thumb needs no idle color. */
+body [data-slot="scroll-area-thumb"] {
+  background-color: var(--z3-scrollbar-thumb-near);
+}
+
+body [data-slot="scroll-area-thumb"]:hover {
+  background-color: var(--app-scrollbar-thumb-hover);
 }
 
 body [data-slot="scroll-area-scrollbar"][data-orientation="vertical"] {

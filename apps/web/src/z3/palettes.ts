@@ -414,13 +414,14 @@ const LOOKS: Record<Look, (scope: Scope) => string> = {
       // edges, and a faint inner glow. A lone pane needs no frame.
       `${light} { --z3-focus-top: 0 0 transparent; --z3-focus-ring: inset 1px 1px 0 rgb(255 255 255 / 0.6), inset -1px -1px 0 color-mix(in oklab, var(--z3-vivid) 50%, transparent), inset 0 0 14px color-mix(in oklab, var(--z3-vivid) 20%, transparent); }`,
       `${dark} { --z3-focus-top: 0 0 transparent; --z3-focus-ring: inset 1px 1px 0 rgb(255 255 255 / 0.14), inset -1px -1px 0 color-mix(in oklab, var(--z3-vivid) 45%, transparent), inset 0 0 16px color-mix(in oklab, var(--z3-vivid) 22%, transparent); }`,
-      // The frame floats 3px in with round corners, a glass panel inside the pane.
-      `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused]::before { inset: 3px; border-radius: 12px; }`,
-      // Move hints are soft light strips glowing through the glass, 4px in from the edge.
+      // The frame rounds its corners and takes the place of the pane's rim, so a seam carries at
+      // most two lines (z3.css rounds it to 16px at a window corner).
+      `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused] { --z3-frame-radius: 10px; }`,
+      `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused]::after { box-shadow: none; }`,
+      // Move hints are soft light strips on the edge, glowing in the neighbor's color.
       `${root} [data-z3-move-hint] { border-radius: 9999px; box-shadow: 0 0 10px 1px color-mix(in oklab, var(--z3-hint) 65%, transparent); }`,
       `${root} [data-z3-move-hint="left"], ${root} [data-z3-move-hint="right"] { width: 3px; height: 28px; }`,
       `${root} [data-z3-move-hint="up"], ${root} [data-z3-move-hint="down"] { width: 28px; height: 3px; }`,
-      `${root} [data-z3-move-hint="left"] { translate: 4px -50%; } ${root} [data-z3-move-hint="right"] { translate: calc(-100% - 4px) -50%; } ${root} [data-z3-move-hint="up"] { translate: -50% 4px; } ${root} [data-z3-move-hint="down"] { translate: -50% calc(-100% - 4px); }`,
     ].join(" "),
   // Full-color grounds and sharp, opaque surfaces: the prompt box sits on paper (light) or a step
   // off the ground (dark) with an ink edge, popups are opaque, shadows are ink and fall down and
