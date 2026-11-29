@@ -155,11 +155,18 @@ function scroller(): HTMLElement | null {
 }
 
 const LINE_PX = 48;
-// Below macOS's default 90 ms key repeat, so a held key glides without pauses.
-const SCROLL_MS = 60;
+// Three frames at 60 Hz. The first frame already moves (start is set one frame back), and an
+// ease-out spends the large steps early, so the glide reads as instant but lands softly.
+const SCROLL_MS = 50;
+const FRAME_MS = 1000 / 60;
 
-let glide: { el: HTMLElement; from: number; to: number; start: number; frame: number } | null =
-  null;
+let glide: {
+  el: HTMLElement;
+  from: number;
+  to: number;
+  start: number | null;
+  frame: number;
+} | null = null;
 
 function scrollBy(by: "line" | "half" | "page", step: 1 | -1): boolean {
   const el = scroller();
@@ -170,10 +177,11 @@ function scrollBy(by: "line" | "half" | "page", step: 1 | -1): boolean {
   const base = glide?.el === el ? glide.to : el.scrollTop;
   if (glide) cancelAnimationFrame(glide.frame);
   const to = Math.min(Math.max(base + amount * step, 0), el.scrollHeight - el.clientHeight);
-  const g = { el, from: el.scrollTop, to, start: performance.now(), frame: 0 };
+  const g = { el, from: el.scrollTop, to, start: null as number | null, frame: 0 };
   const tick = (now: number) => {
+    g.start ??= now - FRAME_MS;
     const t = Math.min((now - g.start) / SCROLL_MS, 1);
-    el.scrollTop = g.from + (g.to - g.from) * t;
+    el.scrollTop = g.from + (g.to - g.from) * (1 - (1 - t) ** 2);
     if (t < 1) g.frame = requestAnimationFrame(tick);
     else glide = null;
   };
