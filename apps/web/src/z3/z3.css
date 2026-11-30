@@ -350,6 +350,11 @@ html[data-theme-id="ember"].dark [data-z3-host] {
   opacity: 0.5;
 }
 
+/* The thread details popup takes focus as it opens; its box is larger than the card it shows. */
+[data-slot="popover-popup"][data-workspace-keyboard-focus]:focus {
+  outline: none;
+}
+
 /* Text that scrolls out from under the prompt box ends at its lower edge. */
 [data-z3-cell] .messages-timeline-scroll {
   clip-path: inset(0 0 calc(1.25rem + var(--z3-composer-drop, 0px)) 0);

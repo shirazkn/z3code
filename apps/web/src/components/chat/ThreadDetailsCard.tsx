@@ -2,6 +2,7 @@ import { useGT } from "gt-react";
 import { workspaceAreaProps } from "../../lib/workspaceFocus";
 import {
   useLayoutEffect,
+  useRef,
   useState,
   type MouseEventHandler,
   type ReactNode,
@@ -18,7 +19,6 @@ import {
   resolveThreadDetailsCardDensity,
 } from "./threadDetailsCardLayout";
 import { observeResize } from "../../lib/observeResize";
-import { requestWorkspaceFocus } from "../../lib/workspaceFocus";
 
 export function ThreadDetailsCard({
   threadRef,
@@ -43,6 +43,7 @@ export function ThreadDetailsCard({
   const placement = canvas?.detailsCardPlacement ?? null;
   const mode = placement ? "inline" : "popover";
   const topInset = canvas?.detailsCardTopInset ?? 0;
+  const popupRef = useRef<HTMLDivElement>(null);
   const inlineOpen = useRightPanelStore((state) =>
     selectThreadPanelOpen(state.threadPanelVisibilityByThreadKey, threadRef, "inline"),
   );
@@ -176,10 +177,9 @@ export function ThreadDetailsCard({
         {...(mode === "popover" ? detailsArea : {})}
         role="dialog"
         data-workspace-focus-key={`details:${threadRef.environmentId}:${threadRef.threadId}`}
-        initialFocus={() => {
-          requestWorkspaceFocus({ area: "details" });
-          return false;
-        }}
+        // z3: the first control would take a focus ring and show its tooltip.
+        ref={popupRef}
+        initialFocus={popupRef}
         anchor={anchor}
         align="end"
         // Account for the find panel's 8px card padding.

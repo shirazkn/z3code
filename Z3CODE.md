@@ -117,12 +117,13 @@ The audit sees only elements. Check pseudo-element frames, such as a pane's focu
   - `scripts/lib/brand-assets.ts`, `apps/desktop/scripts/electron-launcher.mjs`, `components/T3AppIcon.tsx`, `apps/web/public/*`: the z3 icon. Its sources are `assets/z3/app-icon.svg` and `app-icon-small.svg` (32 px and below); `scripts/z3/render-icons.sh` renders every size.
   - `components/sidebar/SidebarChrome.tsx`: the Z3 wordmark (`z3/Z3Wordmark.tsx`) in place of T3's.
   - `components/Sidebar.tsx`: the tab groups (`z3/SidebarTabs.tsx`) lead the thread list and take their threads out of the stock rows; a drag onto a tab counts as a drag out of the list; the thread menu gets the tab entries; a click on a thread outside tabs opens the tab menu, reading the tabs at click time (`readSidebarTabs`) so the row handler stays stable across tab switches; the grouped sidebar lists threads flat (`FLAT_THREAD_LIST`). A drag of a tab's thread never reorders the stock list.
+  - `components/ui/tooltip.tsx`: a tooltip opens on focus only after a key that moves focus. `components/chat/ThreadDetailsCard.tsx`: the popup takes focus itself, not its first control.
   - `components/settings/ThemePreviewCircles.tsx`: a palette theme's icon is a band of its colors on the mode's ground.
   - `knip.jsonc`: `z3/contrastAudit.ts` and `z3/cornerAudit.ts` are entries, since only agents import them.
   - `components/chat/ChatHeader.tsx`, `components/chat/DraftHeroHeadline.tsx`: a new thread's pane title is the project picker.
   - `components/T3Wordmark.tsx`, `branding.ts`: the Z3 mark and the app name.
   - `components/settings/ThemeSettings.tsx`: the color scheme previews' corners.
-  - `rightPanelStore.ts`: thread details start collapsed; the store keeps only threads the user opened.
+  - `rightPanelStore.ts`: thread details start collapsed; the store keeps only threads the user opened. `components/chat/ThreadDetails{Card,Panel}.browser.test.tsx` open them first.
   - `lib/diffRendering.ts`: diff counts, the unmodified-lines separator and the dark code theme's gray tokens take readable colors.
   - `components/chat/QueuedRunsControl.tsx`: the queue's wait line (`z3/QueueWait.tsx`).
   - `components/chat/useComposerSend.ts`: `/rename <title>` renames the thread (`z3/renameCommand.ts`).

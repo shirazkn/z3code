@@ -41,3 +41,25 @@ it.each([
   if (c.keptOpen) await expect.element(page.getByText("Description")).toBeVisible();
   else await expect.element(page.getByText("Description")).not.toBeInTheDocument();
 });
+
+it("opens when a key moves focus to the trigger, and not when the app moves it there", async () => {
+  await using screen = await render(
+    <>
+      <input aria-label="Prompt" />
+      <Tooltip>
+        <TooltipTrigger>Action</TooltipTrigger>
+        <TooltipPopup>Description</TooltipPopup>
+      </Tooltip>
+    </>,
+  );
+  const prompt = screen.getByRole("textbox");
+  const trigger = screen.getByRole("button", { name: "Action" });
+  await userEvent.type(prompt, "x");
+  trigger.element().focus();
+  await expect.element(trigger).toHaveFocus();
+  await expect.element(page.getByText("Description")).not.toBeInTheDocument();
+
+  await userEvent.click(prompt);
+  await userEvent.keyboard("{Tab}");
+  await expect.element(page.getByText("Description")).toBeVisible();
+});

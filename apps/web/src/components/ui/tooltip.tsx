@@ -17,6 +17,15 @@ const COLLISION_PADDING = 5;
 
 const TooltipProvider = TooltipPrimitive.Provider;
 
+// z3: a popup that opens or closes moves focus too, and Chromium calls it :focus-visible after any
+// key. Only a key that moves focus shows a tooltip.
+const FOCUS_KEYS = /^(Tab|F6|Arrow.*|Home|End|PageUp|PageDown)$/;
+let focusKeyed = false;
+if (typeof window !== "undefined") {
+  window.addEventListener("keydown", (event) => (focusKeyed = FOCUS_KEYS.test(event.key)), true);
+  window.addEventListener("pointerdown", () => (focusKeyed = false), true);
+}
+
 type TooltipActionsRef = RefObject<TooltipPrimitive.Root.Actions | null>;
 
 // The compiler freezes context values; update hovered tooltips through calls instead of shared ref writes.
@@ -69,17 +78,19 @@ function Tooltip<Payload>(props: TooltipPrimitive.Root.Props<Payload>) {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- releases this tooltip from the scroll tracker on unmount
   useEffect(() => () => tracker?.release(actionsRef), [actionsRef, tracker]);
 
-  if (!tracker) return <TooltipPrimitive.Root {...props} />;
+  const onOpenChange: typeof props.onOpenChange = (open, details) => {
+    if (open && details.reason === "trigger-focus" && !focusKeyed) {
+      details.cancel();
+      return;
+    }
+    props.onOpenChange?.(open, details);
+    if (!open && !details.isCanceled) tracker?.release(actionsRef);
+  };
+
+  if (!tracker) return <TooltipPrimitive.Root {...props} onOpenChange={onOpenChange} />;
   return (
     <TooltipHoverContext value={actionsRef}>
-      <TooltipPrimitive.Root
-        {...props}
-        actionsRef={actionsRef}
-        onOpenChange={(open, details) => {
-          props.onOpenChange?.(open, details);
-          if (!open && !details.isCanceled) tracker.release(actionsRef);
-        }}
-      />
+      <TooltipPrimitive.Root {...props} actionsRef={actionsRef} onOpenChange={onOpenChange} />
     </TooltipHoverContext>
   );
 }
