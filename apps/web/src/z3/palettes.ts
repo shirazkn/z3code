@@ -11,7 +11,7 @@ interface PaletteVariant {
 }
 
 /** How a pane carries its color (`LOOKS`): flat panes in both modes, the others in dark mode only. */
-type Look = "tint" | "ink" | "spot" | "haze" | "dream" | "flat";
+type Look = "tint" | "ink" | "haze" | "dream" | "flat";
 
 export interface PaletteTheme {
   readonly id: string;
@@ -55,7 +55,7 @@ const KIDA: PaletteTheme = {
 const FIGURE8: PaletteTheme = {
   id: "figure8",
   label: "figure8",
-  look: "spot",
+  look: "ink",
   hues: ["#d1483d", "#a8594d", "#bdb3a8", "#8f8a86"],
   dark: {
     bg: "#0a0707",
@@ -134,7 +134,7 @@ const BRAT: PaletteTheme = {
 const MDVLN: PaletteTheme = {
   id: "mdvln",
   label: "mdvln",
-  look: "spot",
+  look: "ink",
   hues: ["#e0762a", "#9c9a96", "#c4bcae", "#7f8791"],
   dark: {
     bg: "#070707",
@@ -389,9 +389,6 @@ const LOOKS: Record<Look, (scope: Scope) => string> = {
   tint: ({ dark }) => `${dark} { --z3-tint: 12%; }`,
   // The ground is the canvas; color lives in the message bubbles and the focused title bar.
   ink: ({ dark }) => `${dark} { --z3-tint: 0%; }`,
-  // Only the focused pane shows its full color; the others keep half.
-  spot: ({ dark }) =>
-    `${dark} { --z3-tint: 0%; } ${dark}:not([data-focused]) { --z3-pop: oklch(from var(--z3-raw) l calc(c * 0.5) h); }`,
   // Quiet: no drop under the glass prompt box.
   haze: ({ root, dark }) =>
     `${root} { --z3-composer-drop: 0px; } ${dark} { --z3-tint: 3%; --app-chrome-background: transparent; --toolbar-background: transparent; background-image: linear-gradient(to bottom, color-mix(in oklab, var(--z3-pop) 24%, transparent), transparent 6rem); }`,
@@ -416,7 +413,7 @@ const LOOKS: Record<Look, (scope: Scope) => string> = {
       `${dark} { --z3-focus-top: 0 0 transparent; --z3-focus-ring: inset 1px 1px 0 rgb(255 255 255 / 0.14), inset -1px -1px 0 color-mix(in oklab, var(--z3-vivid) 45%, transparent), inset 0 0 16px color-mix(in oklab, var(--z3-vivid) 22%, transparent); }`,
       // The frame rounds its corners and takes the place of the pane's rim, so a seam carries at
       // most two lines (z3.css rounds it to 16px at a window corner).
-      `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused] { --z3-frame-radius: 10px; }`,
+      `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused]::before { --z3-frame-radius: 10px; }`,
       `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused]::after { box-shadow: none; }`,
       // Move hints are soft light strips on the edge, glowing in the neighbor's color.
       `${root} [data-z3-move-hint] { border-radius: 9999px; box-shadow: 0 0 10px 1px color-mix(in oklab, var(--z3-hint) 65%, transparent); }`,
@@ -443,8 +440,7 @@ const LOOKS: Record<Look, (scope: Scope) => string> = {
       `${light} [data-chat-composer-surface], ${dark} [data-chat-composer-surface] { background-color: var(--z3-paper); }`,
       // Menus, selects and popovers write their own blurred shadow (components/ui).
       `${root} [class*="shadow-[0_16px_40px"] { --tw-shadow: 3px 3px 0 0 var(--z3-shade); }`,
-      // ComposerSurface.tsx sets the outline on its own element.
-      `${light} [class*="shadow-composer"], ${dark} [class*="shadow-composer"] { --chat-composer-outline: var(--z3-edge); }`,
+      `${light} [data-slot="composer-shell"], ${dark} [data-slot="composer-shell"] { --chat-composer-outline: var(--z3-edge); }`,
       `${root} [class*="shadow-[0_16px_40px"] { border-color: var(--z3-shade); --glass-opacity: 100%; }`,
       `${root} [data-z3-tabs] [data-active-tab="true"] { background-color: var(--foreground); --contrast-foreground: var(--background); --contrast-muted-foreground: color-mix(in oklab, var(--background) 80%, var(--foreground)); }`,
     ].join(" "),
@@ -455,7 +451,7 @@ export function paletteCss(theme: PaletteTheme): string {
   const root = `html[data-theme-id="${theme.id}"]`;
   const light = `${root}:not(.dark) [data-z3-cell][data-z3-hue]`;
   const dark = `${root}.dark [data-z3-cell][data-z3-hue]`;
-  const focused = `${root} [data-z3-cell][data-z3-hue][data-focused]`;
+  const frame = `[data-z3-cell][data-z3-hue][data-focused]::before`;
   return [
     `${root} { --z3-shade: ${theme.light.shade}; --z3-composer-drop: 2px; ${shadowTokens(false)} }`,
     `${root}.dark { --z3-shade: ${theme.dark.shade}; }`,
@@ -470,13 +466,12 @@ export function paletteCss(theme: PaletteTheme): string {
     `${root} [data-z3-cell] .diff-render-surface { --code-background: inherit; }`,
     // On black the accent and the vivid edge go light.
     `${dark} { --z3-accent: oklch(from var(--z3-pop) max(l, 0.74) min(c * 1.2, 0.25) h); --z3-vivid: oklch(from var(--z3-pop) clamp(0.74, l * 1.15, 0.88) min(c * 2, 0.3) h); --z3-spark: oklch(from var(--z3-pop) 0.72 min(c * 1.15, 0.16) h); }`,
-    // In a split, inactive panes keep about half their color.
-    `${root} [data-z3-split] [data-z3-cell][data-z3-hue]:not([data-focused]) { --z3-pop: oklch(from var(--z3-raw) l calc(c * 0.55) h); }`,
     LOOKS[theme.look]({ root, light, dark }),
     // The focused pane's edge: a hairline of the vivid color; a frame in a split.
-    `${focused} { --z3-hue-line: var(--z3-focus-top, inset 0 0.5px 0 var(--z3-vivid)); }`,
-    `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused] { --z3-hue-line: var(--z3-focus-ring, inset 0 0 0 0.5px var(--z3-vivid)); }`,
-    `${root} [class*="shadow-composer"] { --tw-shadow: var(--z3-composer-drop-x, 0px) var(--z3-composer-drop) 0 0 var(--z3-shade); }`,
+    `${root} ${frame} { --z3-hue-line: var(--z3-focus-top, inset 0 0.5px 0 var(--z3-vivid)); }`,
+    `${root} [data-z3-split] ${frame} { --z3-hue-line: var(--z3-focus-ring, inset 0 0 0 0.5px var(--z3-vivid)); }`,
+    // The prompt box is the host, or its main surface under a banner; a banner casts no shadow.
+    `${root} [data-slot="composer-host"]:not(:has([data-composer-banner-surface="attached"])), ${root} [data-chat-composer-main-surface] { --tw-shadow: var(--z3-composer-drop-x, 0px) var(--z3-composer-drop) 0 0 var(--z3-shade); }`,
     // Tiny marks 3px in from each pane corner, clear of the title bar's buttons.
     theme.cornerDots
       ? `${root} [data-z3-cell]::after { content: ""; position: absolute; inset: 3px; z-index: 61; pointer-events: none; --z3-dot: radial-gradient(circle, var(--z3-dot-color) 0 0.75px, transparent 1.25px); background: var(--z3-dot) 0 0 / 3px 3px no-repeat, var(--z3-dot) 100% 0 / 3px 3px no-repeat, var(--z3-dot) 0 100% / 3px 3px no-repeat, var(--z3-dot) 100% 100% / 3px 3px no-repeat; } ${root} { --z3-dot-color: color-mix(in oklab, var(--foreground) 45%, transparent); } ${root}.dark { --z3-dot-color: rgb(255 255 255 / 0.85); }`

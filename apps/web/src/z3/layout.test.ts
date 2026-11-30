@@ -21,6 +21,7 @@ import {
   leaves,
   moveTab,
   movePane,
+  nearestTabs,
   neighbor,
   paintLeaves,
   placeNewPane,
@@ -306,12 +307,18 @@ describe("edgePane", () => {
 });
 
 describe("keepRecent", () => {
-  it("keeps the active tab and the last three shown, and drops closed tabs", () => {
-    const tabs = ["a", "b", "c", "d", "e"].map((id) => ({ ...createTab(createLeaf(null)), id }));
-    const recent = ["a", "b", "c", "d"];
+  const tabs = [..."abcdefghi"].map((id) => ({ ...createTab(createLeaf(null)), id }));
+
+  it("keeps the active tab and the last seven shown, and drops closed tabs", () => {
+    const recent = [..."abcdefgh"];
     expect(keepRecent(recent, "a", tabs)).toBe(recent);
-    expect(keepRecent(recent, "e", tabs)).toEqual(["e", "a", "b", "c"]);
-    expect(keepRecent(recent, "c", tabs.slice(2))).toEqual(["c", "d"]);
+    expect(keepRecent(recent, "i", tabs)).toEqual([..."iabcdefg"]);
+    expect(keepRecent(recent, "c", tabs.slice(6))).toEqual(["g", "h"]);
+  });
+
+  it("starts with the tabs nearest the active one", () => {
+    expect(nearestTabs(tabs, "e")).toEqual([..."edfcgbha"]);
+    expect(nearestTabs(tabs, "a")).toEqual([..."abcdefgh"]);
   });
 });
 

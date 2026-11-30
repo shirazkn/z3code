@@ -36,7 +36,8 @@ function spin(element: HTMLElement) {
       frame = (frame + 1) % FRAMES.length;
       for (const spinner of spinners) {
         // A spinner in a kept tab would lay out text nobody sees.
-        if (spinner.checkVisibility()) spinner.textContent = FRAMES[frame]!;
+        if (spinner.checkVisibility({ visibilityProperty: true }))
+          spinner.textContent = FRAMES[frame]!;
       }
     }, FRAME_MS);
   }

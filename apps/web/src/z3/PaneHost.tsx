@@ -16,6 +16,7 @@ import {
   keepRecent,
   leaves,
   type Leaf,
+  nearestTabs,
   neighbor,
   type Rect,
   rects,
@@ -26,10 +27,17 @@ import { PaneArtifact } from "./PaneArtifact";
 import { SettleBridge } from "./SettleBridge";
 import { useZ3Store } from "./store";
 import { TabStrip } from "./TabStrip";
+import { useWarmMount } from "./warmMount";
 import "./z3.css";
 
 const FULL: Rect = { left: 0, top: 0, width: 1, height: 1 };
 const pct = (fraction: number) => `${fraction * 100}%`;
+
+/** Tabs not yet seen keep the launch size, so a window resize or a sidebar drag skips them. */
+function setUnseenSize(host: HTMLDivElement | null) {
+  host?.style.setProperty("--z3-unseen-width", `${host.offsetWidth}px`);
+  host?.style.setProperty("--z3-unseen-height", `${host.offsetHeight}px`);
+}
 
 /** Takes the place of the one stock thread view: one view per pane of the active tab. */
 export function PaneHost({
@@ -60,8 +68,9 @@ export function PaneHost({
 
   const tab = activeTab(layout);
 
-  // Derived in render: the tabs last shown stay mounted, so a switch back paints at once.
-  const [recent, setRecent] = useState<ReadonlyArray<string>>([tab.id]);
+  // Derived in render: the tabs last shown stay mounted, so a switch back paints at once. The
+  // tabs nearest the first one start in the list; their panes mount while the page is idle.
+  const [recent, setRecent] = useState(() => nearestTabs(layout.tabs, tab.id));
   const kept = keepRecent(recent, tab.id, layout.tabs);
   if (kept !== recent) setRecent(kept);
 
@@ -73,7 +82,7 @@ export function PaneHost({
     >
       <SettleBridge />
       <TabStrip layout={layout} />
-      <div className="relative min-h-0 flex-1">
+      <div ref={setUnseenSize} className="relative min-h-0 flex-1">
         {layout.tabs
           .filter((candidate) => kept.includes(candidate.id))
           .map((candidate) => (
@@ -94,13 +103,23 @@ function TabGrid({ tab, active, background }: { tab: Tab; active: boolean; backg
   const cells = leaves(tab.root);
   const all = rects(tab.root);
   const multi = cells.length > 1;
+  const [seen, setSeen] = useState(active);
+  if (active && !seen) setSeen(true);
   return (
     <div
       data-z3-grid={active ? "" : undefined}
       data-z3-split={multi || undefined}
-      // Content-visibility alone hides a kept tab from paint, focus and find, and keeps its styles:
-      // a switch changes no inherited style (inert, visibility), so no pane restyles in full.
-      className={cn("absolute inset-0", active ? "z-1" : "[content-visibility:hidden]")}
+      // Content-visibility alone hides a seen tab from paint, focus and find; an inherited style
+      // (inert, visibility) would restyle its panes on each switch. But it stops resize events, which
+      // a list needs to open at its end, so a tab not yet seen lays out.
+      className={cn(
+        "absolute",
+        active
+          ? "inset-0 z-1"
+          : seen
+            ? "inset-0 [content-visibility:hidden]"
+            : "invisible top-0 left-0 h-(--z3-unseen-height) w-(--z3-unseen-width)",
+      )}
     >
       {cells.map((leaf) => {
         const shown = leaf.id === tab.focusedPaneId;
@@ -186,6 +205,7 @@ function PaneCell({
   background: boolean;
 }) {
   const composer = useComposerHandleContext();
+  const mounted = useWarmMount(!background);
   // The focus cue paints at once; the thread views take their new role in a later render.
   const live = useDeferredValue(focused);
   const asleep = useDeferredValue(background);
@@ -193,10 +213,10 @@ function PaneCell({
   const requested = useZ3Store((state) => state.focusRequest === leaf.id);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- moves DOM focus into the pane a key focused, once its composer answers the handle
   useEffect(() => {
-    if (!requested || !live || !focused || !ready) return;
+    if (!requested || !live || !focused || !ready || !mounted) return;
     useZ3Store.setState({ focusRequest: null });
     composer?.current?.focusAtEnd();
-  }, [composer, focused, live, ready, requested]);
+  }, [composer, focused, live, mounted, ready, requested]);
   const claim = focused || background ? undefined : () => focusPaneById(leaf.id);
   return (
     <div
@@ -222,7 +242,7 @@ function PaneCell({
       {/* Only the focused pane's composer answers the app-wide composer handle. */}
       <ComposerHandleContext value={live ? composer : null}>
         {leaf.target?.kind === "server" ? <PaneArtifact threadRef={leaf.target.threadRef} /> : null}
-        {leaf.target ? (
+        {!mounted ? null : leaf.target ? (
           <ThreadRouteView
             target={leaf.target}
             hidden={asleep}

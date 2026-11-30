@@ -197,7 +197,7 @@ html[data-theme-id="ember"].dark [data-z3-host] {
 /* The focused pane in a split: a hairline of the focus color. A flat theme also fills its title
    bar (palettes.ts sets --z3-band and --z3-on-band); elsewhere the rules below fall back to the
    pane's own colors: an unset variable leaves each property at its inherited value. */
-[data-z3-split] [data-z3-cell][data-focused] {
+[data-z3-split] [data-z3-cell][data-focused]::before {
   --z3-hue-line: inset 0 0 0 0.5px var(--ring);
 }
 
@@ -209,6 +209,7 @@ html[data-theme-id="ember"].dark [data-z3-host] {
   [data-z3-cell][data-focused]
   :is([data-chat-header], [data-workspace-titlebar-controls], [data-z3-artifact]) {
   color: var(--z3-on-band);
+  --z3-band-mark: currentcolor;
   --contrast-foreground: var(--z3-on-band);
   --contrast-toolbar-foreground: var(--z3-on-band);
   --contrast-muted-foreground: color-mix(in oklab, var(--z3-on-band) 80%, var(--z3-band));
@@ -216,8 +217,8 @@ html[data-theme-id="ember"].dark [data-z3-host] {
   --contrast-icon-muted: var(--contrast-muted-foreground);
 }
 
-[data-z3-split] [data-z3-cell][data-focused] [data-chat-header] [data-slot="project-monogram"] svg {
-  color: inherit;
+[data-chat-header] [data-slot="project-monogram"] svg {
+  color: var(--z3-band-mark, revert-layer);
 }
 
 /* Move hints (PaneHost.tsx): a 4x32px sliver of the neighbor's color, on the focused pane's side of
@@ -277,9 +278,10 @@ html[data-theme-id="ember"].dark [data-z3-host] {
   --z3-inner-top: 1;
 }
 
-/* The focused pane draws the theme's text color at full opacity (ChatMarkdown's opacity formula
-   reaches 100% at a boost of 100%), 40% of the way to black or white. The formula is index.css's. */
-[data-z3-cell][data-focused] {
+/* A pane draws the theme's text color at full opacity (ChatMarkdown's opacity formula reaches 100%
+   at a boost of 100%), 40% of the way to black or white. The formula is index.css's. Not only the
+   focused pane: a variable that changes with focus restyles every element of both panes. */
+[data-z3-cell] {
   --appearance-contrast-boost: 100%;
   --contrast-foreground: color-mix(
     in oklab,
@@ -293,27 +295,27 @@ html[data-theme-id="ember"].dark [data-z3-host] {
   );
 }
 
-/* In a split the other panes fade back: their content fades and loses some color while their
-   ground keeps its color; a mode fades them further. In light mode muted text in a faded pane
+/* In a split the other panes lose about half their color, and their content fades; a mode fades
+   it further. In light mode muted text in a faded pane
    holds 3:1 down to these opacities (MUTED_CONTRAST in theme.ts); dark mode drops lower. */
-[data-z3-split] [data-z3-cell]:not([data-focused]) > [data-slot="sidebar-inset"] {
+[data-z3-split] [data-z3-cell]:not([data-focused]) {
+  filter: saturate(0.55);
+}
+
+[data-z3-split] [data-z3-cell]:not([data-focused]) > main {
   opacity: 0.8;
-  filter: saturate(0.6);
 }
 
 /* Not a variable on the root: a root variable change restyles every element. */
-.dark [data-z3-split] [data-z3-cell]:not([data-focused]) > [data-slot="sidebar-inset"] {
+.dark [data-z3-split] [data-z3-cell]:not([data-focused]) > main {
   opacity: 0.62;
 }
 
-[data-z3-mode] [data-z3-split] [data-z3-cell]:not([data-focused]) > [data-slot="sidebar-inset"] {
+[data-z3-mode] [data-z3-split] [data-z3-cell]:not([data-focused]) > main {
   opacity: 0.5;
 }
 
-.dark[data-z3-mode]
-  [data-z3-split]
-  [data-z3-cell]:not([data-focused])
-  > [data-slot="sidebar-inset"] {
+.dark[data-z3-mode] [data-z3-split] [data-z3-cell]:not([data-focused]) > main {
   opacity: 0.4;
 }
 

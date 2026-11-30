@@ -577,7 +577,7 @@ export function tabGroups(layout: Layout): TabGroup[] {
   }));
 }
 
-const KEPT_TABS = 4;
+const KEPT_TABS = 8;
 
 /** The tabs to keep mounted: `active`, then the tabs shown before it, `KEPT_TABS` at most. */
 export function keepRecent(
@@ -591,6 +591,16 @@ export function keepRecent(
   return next.length === recent.length && next.every((id, index) => id === recent[index])
     ? recent
     : next;
+}
+
+/** The tabs to mount at launch: `active`, then the tabs nearest it, `KEPT_TABS` at most. */
+export function nearestTabs(tabs: ReadonlyArray<Tab>, active: string): ReadonlyArray<string> {
+  const at = tabs.findIndex((tab) => tab.id === active);
+  return tabs
+    .map((tab, index) => ({ id: tab.id, distance: Math.abs(index - at) }))
+    .toSorted((a, b) => a.distance - b.distance)
+    .slice(0, KEPT_TABS)
+    .map(({ id }) => id);
 }
 
 const isEmptyLeaf = (leaf: Leaf) => leaf.target === null;
