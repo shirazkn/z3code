@@ -22,10 +22,9 @@ body {
   --z3-line: color-mix(in srgb, var(--color-foreground) 10%, transparent);
 }
 
-/* Stock draws the sidebar's edge from the sidebar text color, a different hue. */
-html[data-theme-id] [data-app-sidebar],
-html[data-theme-id] [data-app-sidebar] > [data-slot="sidebar-inner"] {
-  border-color: var(--z3-line);
+/* The sidebar's ground ends it; a border would stand beside the focus frame. */
+[data-app-sidebar] {
+  border-width: 0;
 }
 
 /* The tab bar is one thin row; under the window controls (collapsed sidebar) it keeps the title
@@ -773,7 +772,12 @@ html {
   flex: 1 1 auto;
 }
 
-/* In a narrow prompt box the effort label gives way before the model's name. */
+/* In a narrow prompt box the effort label gives way, then the model's name; the icon stays. */
+[data-z3-cell] [data-chat-provider-model-picker] {
+  min-width: 0;
+  overflow: hidden;
+}
+
 [data-z3-cell] [data-chat-provider-model-picker-label] {
   flex: 0 1 auto;
 }
