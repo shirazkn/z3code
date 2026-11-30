@@ -1,4 +1,8 @@
-import type { ProviderInstanceId, ServerConfig, ServerProviderUsageLimits } from "@t3tools/contracts";
+import type {
+  ProviderInstanceId,
+  ServerConfig,
+  ServerProviderUsageLimits,
+} from "@t3tools/contracts";
 
 // HTTP sources send no window length; every provider's session and weekly windows have these.
 const WINDOW_MINUTES = { session: 5 * 60, weekly: 7 * 24 * 60 } as const;
