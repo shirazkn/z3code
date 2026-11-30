@@ -70,6 +70,8 @@ const parentOf = (at: Element): Element | null =>
 /** The visible text of one region against what lies under it, at its rendered opacity. */
 function measureRegion(region: Element, label: string): Omit<ContrastFailure, "theme" | "mode">[] {
   const bounds = region.getBoundingClientRect();
+  // z3.css fades a pane with a veil on its frame element.
+  const veil = rgba(getComputedStyle(region, "::before").backgroundColor);
   const failures: Omit<ContrastFailure, "theme" | "mode">[] = [];
   const seen = new Set<Element>();
   const artwork = [...document.querySelectorAll(".sidebar-stage-backdrop")].map((art) =>
@@ -113,7 +115,7 @@ function measureRegion(region: Element, label: string): Omit<ContrastFailure, "t
     const fg = over([ink[0], ink[1], ink[2], ink[3] * opacity], under);
     const size = Number.parseFloat(style.fontSize);
     const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
-    const ratio = contrast(fg, under);
+    const ratio = contrast(over(veil, fg), over(veil, under));
     // A faded pane in a split may drop to 3:1 by design; the focused pane may not.
     const faded = region.matches(FADED);
     if (ratio < (large || faded ? 3 : 4.5)) {

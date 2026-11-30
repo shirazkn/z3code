@@ -29,7 +29,7 @@ function TabRenameInput({ tab, placeholder }: { tab: Tab; placeholder: string })
       autoFocus
       defaultValue={tab.name ?? ""}
       placeholder={placeholder}
-      className="w-28 min-w-0 rounded-full bg-background px-2 outline-none ring-1 ring-ring ring-inset"
+      className="mx-4 w-28 min-w-0 rounded-full bg-background px-2 outline-none ring-1 ring-ring ring-inset"
       onKeyDown={(event) => {
         if (event.key === "Enter") renameActiveTab(event.currentTarget.value);
         if (event.key !== "Enter" && event.key !== "Escape") return;
@@ -46,6 +46,9 @@ function TabRenameInput({ tab, placeholder }: { tab: Tab; placeholder: string })
 // All-caps text sits on its cap height, so it centers optically; it would clip descenders.
 const CAPS_TRIM = "[text-box:trim-both_cap_alphabetic]";
 
+const scrollTabIntoView = (tab: HTMLElement | null) =>
+  tab?.scrollIntoView({ inline: "nearest", block: "nearest" });
+
 function TabItem({ tab, index, active }: { tab: Tab; index: number; active: boolean }) {
   const renaming = useZ3Store((state) => active && state.mode === "renameTab");
   const label = tabLabel(tab.name, index);
@@ -54,7 +57,7 @@ function TabItem({ tab, index, active }: { tab: Tab; index: number; active: bool
       data-active-tab={active}
       {...tabDropProps(tab.id)}
       className={cn(
-        "group/tab relative flex h-5 min-w-14 max-w-40 shrink items-center rounded-full px-4",
+        "group/tab relative flex h-5 min-w-14 max-w-40 shrink items-center rounded-full",
         isElectron && "[-webkit-app-region:no-drag]",
         active
           ? "bg-foreground/10 text-foreground"
@@ -64,7 +67,7 @@ function TabItem({ tab, index, active }: { tab: Tab; index: number; active: bool
       <button
         type="button"
         aria-label={`Close ${label}`}
-        className="absolute start-0.5 hidden size-4 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-foreground/10 hover:text-foreground focus-visible:flex group-hover/tab:flex"
+        className="absolute start-0 hidden size-5 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-foreground/10 hover:text-foreground focus-visible:flex group-hover/tab:flex"
         onClick={() => closeTabById(tab.id)}
       >
         <XIcon className="size-3" />
@@ -74,12 +77,11 @@ function TabItem({ tab, index, active }: { tab: Tab; index: number; active: bool
       ) : (
         <button
           type="button"
-          className="flex min-w-0 flex-1 cursor-pointer justify-center"
+          ref={active ? scrollTabIntoView : undefined}
+          className="flex h-full min-w-0 flex-1 cursor-pointer items-center justify-center rounded-full px-5 outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset"
           onClick={() => activateTabById(tab.id)}
-          onDoubleClick={() => {
-            activateTabById(tab.id);
-            setMode("renameTab");
-          }}
+          // The first click of the two shows the tab; its focus request would end the rename.
+          onDoubleClick={() => useZ3Store.setState({ mode: "renameTab", focusRequest: null })}
         >
           <span className="truncate leading-4">{label}</span>
         </button>
@@ -104,7 +106,7 @@ function ModeLabel() {
       >
         {name}
       </span>
-      <span className="flex min-w-0 gap-2.5 overflow-hidden whitespace-nowrap text-muted-foreground leading-none">
+      <span className="flex h-[1lh] min-w-0 flex-wrap gap-x-2.5 gap-y-4 overflow-hidden whitespace-nowrap text-muted-foreground leading-none">
         {hints.map(([keys, action]) => (
           <span key={keys}>
             <b className="font-semibold text-primary">
@@ -146,7 +148,7 @@ export function TabStrip({ layout }: { layout: Layout }) {
       >
         <PlusIcon className="size-3.5" />
       </button>
-      <div className="ms-auto flex min-w-0 justify-end ps-4">
+      <div className="ms-auto flex min-w-0 shrink-[999] justify-end ps-4">
         <ModeLabel />
       </div>
     </div>

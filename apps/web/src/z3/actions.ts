@@ -377,11 +377,18 @@ export function renameActiveTab(name: string): void {
   });
 }
 
+function paneIsStarting(action: string, id: string): boolean {
+  if (creating) console.info(`[z3] ${action} ignored: a new pane's thread is being created`, id);
+  return creating;
+}
+
 export function activateTabById(tabId: string): void {
+  if (paneIsStarting("tab switch", tabId)) return;
   commit(activateTab(useZ3Store.getState().layout, tabId));
 }
 
 export function closeTabById(tabId: string): void {
+  if (paneIsStarting("tab close", tabId)) return;
   const next = closeTab(useZ3Store.getState().layout, tabId);
   if (next !== null) commit(next);
 }
@@ -396,10 +403,7 @@ function isBlankLeaf(leaf: Leaf): boolean {
 
 /** Shows the threads in tab `dest` (`"new"` opens one tab for them) and goes there. */
 export function openInTab(targets: ReadonlyArray<ThreadRouteTarget>, dest: string): void {
-  if (creating) {
-    console.info("[z3] move ignored: a new pane's thread is being created", dest);
-    return;
-  }
+  if (paneIsStarting("move", dest)) return;
   let next = useZ3Store.getState().layout;
   let tabId = dest;
   for (const target of targets) {
@@ -411,16 +415,14 @@ export function openInTab(targets: ReadonlyArray<ThreadRouteTarget>, dest: strin
 
 /** Closes the panes that show the threads; the threads stay in the sidebar. */
 export function removeFromTabs(targets: ReadonlyArray<ThreadRouteTarget>): void {
-  if (creating) {
-    console.info("[z3] remove ignored: a new pane's thread is being created");
-    return;
-  }
+  if (paneIsStarting("remove", "")) return;
   const { layout } = useZ3Store.getState();
   const next = targets.reduce((result, target) => removeTarget(result, targetKey(target)), layout);
   if (next !== layout) commit(next);
 }
 
 export function focusPaneInTab(tabId: string, leafId: string): void {
+  if (paneIsStarting("focus", leafId)) return;
   const { layout } = useZ3Store.getState();
   commit(
     updateTab(activateTab(layout, tabId), tabId, (tab) => ({
@@ -441,7 +443,10 @@ function returnFocusToPane(): boolean {
 /** A pane whose thread cannot show (deleted, archived, hidden) closes, or empties if it is alone. */
 export function dropPaneTarget(leafId: string): void {
   console.info("[z3] pane target unavailable; dropping it", leafId);
+  const focused = activeTab(useZ3Store.getState().layout).focusedPaneId === leafId;
   removeLeaf(leafId);
+  // Another pane's drop must not pull DOM focus out of a rename field or a search.
+  if (!focused) useZ3Store.setState({ focusRequest: null });
 }
 
 /** Closes a pane in any tab; a tab's only pane empties instead. */
@@ -464,10 +469,7 @@ export function focusPaneById(leafId: string): void {
   const { layout } = useZ3Store.getState();
   const tab = activeTab(layout);
   if (tab.focusedPaneId === leafId) return;
-  if (creating) {
-    console.info("[z3] focus stays: a new pane's thread is being created", leafId);
-    return;
-  }
+  if (paneIsStarting("focus", leafId)) return;
   commit(updateTab(layout, tab.id, (t) => focusPane(t, leafId)));
   useZ3Store.setState({ focusRequest: null });
 }

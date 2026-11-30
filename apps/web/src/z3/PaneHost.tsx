@@ -1,5 +1,12 @@
 import { Navigate, useLocation, useRouter } from "@tanstack/react-router";
-import { useDeferredValue, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
+import {
+  useDeferredValue,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import { ThreadRouteView } from "../components/ThreadRouteView";
 import { SidebarInset } from "../components/ui/sidebar";
@@ -20,6 +27,7 @@ import {
   neighbor,
   type Rect,
   rects,
+  stableOrder,
   type Tab,
   targetKey,
 } from "./layout";
@@ -27,7 +35,8 @@ import { PaneArtifact } from "./PaneArtifact";
 import { SettleBridge } from "./SettleBridge";
 import { useZ3Store } from "./store";
 import { TabStrip } from "./TabStrip";
-import { useWarmMount } from "./warmMount";
+import { TimelineReadyContext } from "./timelineReady";
+import { afterResizeEvents, useWarmMount } from "./warmMount";
 import "./z3.css";
 
 const FULL: Rect = { left: 0, top: 0, width: 1, height: 1 };
@@ -83,13 +92,14 @@ export function PaneHost({
       <SettleBridge />
       <TabStrip layout={layout} />
       <div ref={setUnseenSize} className="relative min-h-0 flex-1">
-        {layout.tabs
+        {useStableOrder(layout.tabs)
           .filter((candidate) => kept.includes(candidate.id))
           .map((candidate) => (
             <TabGrid
               key={candidate.id}
               tab={candidate}
               active={candidate.id === tab.id}
+              rank={kept.indexOf(candidate.id)}
               background={background}
             />
           ))}
@@ -98,9 +108,33 @@ export function PaneHost({
   );
 }
 
+/**
+ * The items in the order they first came. Layout order would move DOM nodes when a tab or a pane
+ * moves, and a moved scroller goes to its top.
+ */
+function useStableOrder<T extends { readonly id: string }>(items: ReadonlyArray<T>): T[] {
+  const [order, setOrder] = useState<ReadonlyArray<string>>([]);
+  const next = stableOrder(
+    order,
+    items.map((item) => item.id),
+  );
+  if (next !== order) setOrder(next);
+  return next.map((id) => items.find((item) => item.id === id)!);
+}
+
 /** One tab's tiling. A tab that is not the active one stays mounted and out of sight. */
-function TabGrid({ tab, active, background }: { tab: Tab; active: boolean; background: boolean }) {
-  const cells = leaves(tab.root);
+function TabGrid({
+  tab,
+  active,
+  rank,
+  background,
+}: {
+  tab: Tab;
+  active: boolean;
+  rank: number;
+  background: boolean;
+}) {
+  const cells = useStableOrder(leaves(tab.root));
   const all = rects(tab.root);
   const multi = cells.length > 1;
   const [seen, setSeen] = useState(active);
@@ -111,7 +145,7 @@ function TabGrid({ tab, active, background }: { tab: Tab; active: boolean; backg
       data-z3-split={multi || undefined}
       // Content-visibility alone hides a seen tab from paint, focus and find; an inherited style
       // (inert, visibility) would restyle its panes on each switch. But it stops resize events, which
-      // a list needs to open at its end, so a tab not yet seen lays out.
+      // a list needs to open at its end, so a tab not yet seen lays out until its lists are ready.
       className={cn(
         "absolute",
         active
@@ -133,10 +167,17 @@ function TabGrid({ tab, active, background }: { tab: Tab; active: boolean; backg
             multi={multi}
             hidden={tab.fullscreen && !shown}
             background={background || !active}
+            seen={seen}
+            rank={rank}
           />
         );
       })}
-      {active && multi && !tab.fullscreen ? <MoveHints tab={tab} cells={cells} all={all} /> : null}
+      {/* Its own box: a sibling that comes and goes restyles the cells' :last-child matches. */}
+      <div className="contents">
+        {active && multi && !tab.fullscreen ? (
+          <MoveHints tab={tab} cells={cells} all={all} />
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -194,6 +235,8 @@ function PaneCell({
   multi,
   hidden,
   background,
+  seen,
+  rank,
 }: {
   leaf: Leaf;
   rect: Rect;
@@ -203,23 +246,36 @@ function PaneCell({
   multi: boolean;
   hidden: boolean;
   background: boolean;
+  seen: boolean;
+  /** Its tab's place in the mount order. */
+  rank: number;
 }) {
   const composer = useComposerHandleContext();
-  const mounted = useWarmMount(!background);
+  const mounted = useWarmMount(!background, rank);
+  const [listReady, setListReady] = useState(false);
+  const onListReady = () => afterResizeEvents(() => setListReady(true));
+  const cell = useRef<HTMLDivElement>(null);
   // The focus cue paints at once; the thread views take their new role in a later render.
   const live = useDeferredValue(focused);
   const asleep = useDeferredValue(background);
   const ready = leaf.target !== null;
   const requested = useZ3Store((state) => state.focusRequest === leaf.id);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- moves DOM focus into the pane a key focused, once its composer answers the handle
-  useEffect(() => {
-    if (!requested || !live || !focused || !ready || !mounted) return;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- moves DOM focus with the pane a key focused, in the frame that shows it, so the next key lands in it
+  useLayoutEffect(() => {
+    if (!requested || !focused || !ready || !mounted) return;
     useZ3Store.setState({ focusRequest: null });
-    composer?.current?.focusAtEnd();
-  }, [composer, focused, live, mounted, ready, requested]);
+    // Not the app-wide composer handle: until the deferred render it is the last pane's.
+    const editor = cell.current?.querySelector<HTMLElement>('[data-testid="composer-editor"]');
+    if (editor == null) return;
+    editor.focus({ preventScroll: true });
+    const selection = getSelection();
+    selection?.selectAllChildren(editor);
+    selection?.collapseToEnd();
+  }, [focused, mounted, ready, requested]);
   const claim = focused || background ? undefined : () => focusPaneById(leaf.id);
   return (
     <div
+      ref={cell}
       data-z3-cell={leaf.id}
       data-z3-hue={leaf.hue}
       data-focused={shown || undefined}
@@ -228,8 +284,11 @@ function PaneCell({
       data-z3-inner-top={(!hidden && rect.top > 0) || undefined}
       data-z3-outer-right={(!hidden && rect.left + rect.width > 0.999) || undefined}
       data-z3-outer-bottom={(!hidden && rect.top + rect.height > 0.999) || undefined}
-      hidden={hidden}
-      className="absolute flex min-h-0 min-w-0 flex-col overflow-hidden"
+      className={cn(
+        "absolute flex min-h-0 min-w-0 flex-col overflow-hidden",
+        hidden && "[clip-path:inset(50%)]",
+        (hidden || (!seen && listReady)) && "[content-visibility:hidden]",
+      )}
       style={{
         left: pct(rect.left),
         top: pct(rect.top),
@@ -241,14 +300,18 @@ function PaneCell({
     >
       {/* Only the focused pane's composer answers the app-wide composer handle. */}
       <ComposerHandleContext value={live ? composer : null}>
-        {leaf.target?.kind === "server" ? <PaneArtifact threadRef={leaf.target.threadRef} /> : null}
+        {mounted && leaf.target?.kind === "server" ? (
+          <PaneArtifact threadRef={leaf.target.threadRef} />
+        ) : null}
         {!mounted ? null : leaf.target ? (
-          <ThreadRouteView
-            target={leaf.target}
-            hidden={asleep}
-            passive={!live}
-            onUnavailable={() => dropPaneTarget(leaf.id)}
-          />
+          <TimelineReadyContext value={onListReady}>
+            <ThreadRouteView
+              target={leaf.target}
+              hidden={asleep}
+              passive={!live}
+              onUnavailable={() => dropPaneTarget(leaf.id)}
+            />
+          </TimelineReadyContext>
         ) : (
           <div className="m-auto text-muted-foreground text-xs">New thread</div>
         )}

@@ -194,27 +194,37 @@ html[data-theme-id="ember"].dark [data-z3-host] {
   border-end-start-radius: 16px;
 }
 
-/* The focused pane in a split: a hairline of the focus color. A flat theme also fills its title
-   bar (palettes.ts sets --z3-band and --z3-on-band); elsewhere the rules below fall back to the
-   pane's own colors: an unset variable leaves each property at its inherited value. */
+/* The focused pane in a split: a hairline frame of the focus color over the dividers and the rule
+   under the tab bar, so a seam is one line. Its 1px of ground covers what it stands on. */
+[data-z3-cell] {
+  overflow: clip;
+  overflow-clip-margin: 2px;
+}
+
+[data-z3-split] [data-z3-cell][data-focused] {
+  z-index: 1;
+}
+
 [data-z3-split] [data-z3-cell][data-focused]::before {
   --z3-hue-line: inset 0 0 0 0.5px var(--ring);
+  background: none;
+  box-shadow:
+    var(--z3-hue-line),
+    inset 0 0 0 1px var(--background),
+    var(--z3-frame-top, 0 0 transparent);
 }
 
-[data-z3-split] [data-z3-cell][data-focused] [data-chat-header] {
-  background-color: var(--z3-band, var(--background));
+[data-z3-split] [data-z3-cell][data-focused]:not([data-z3-outer-right])::before {
+  right: -1px;
 }
 
-[data-z3-split]
-  [data-z3-cell][data-focused]
-  :is([data-chat-header], [data-workspace-titlebar-controls], [data-z3-artifact]) {
-  color: var(--z3-on-band);
-  --z3-band-mark: currentcolor;
-  --contrast-foreground: var(--z3-on-band);
-  --contrast-toolbar-foreground: var(--z3-on-band);
-  --contrast-muted-foreground: color-mix(in oklab, var(--z3-on-band) 80%, var(--z3-band));
-  --contrast-secondary-label: var(--contrast-muted-foreground);
-  --contrast-icon-muted: var(--contrast-muted-foreground);
+[data-z3-split] [data-z3-cell][data-focused]:not([data-z3-outer-bottom])::before {
+  bottom: -1px;
+}
+
+[data-z3-split] [data-z3-cell][data-focused]:not([data-z3-inner-top])::before {
+  --z3-frame-top: inset 0 2px 0 var(--z3-band, var(--background));
+  top: -2px;
 }
 
 [data-chat-header] [data-slot="project-monogram"] svg {
@@ -225,7 +235,7 @@ html[data-theme-id="ember"].dark [data-z3-host] {
    the shared edge, flat against it and rounded toward the focused pane. */
 [data-z3-move-hint] {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   pointer-events: none;
   background-color: var(--z3-hint, var(--ring));
 }
@@ -255,9 +265,10 @@ html[data-theme-id="ember"].dark [data-z3-host] {
   border-radius: 0 3px 3px 0;
 }
 
+/* On the neighbor's side: the focused pane's scrollbar runs along this edge. */
 [data-z3-move-hint="right"] {
-  translate: -100% -50%;
-  border-radius: 3px 0 0 3px;
+  translate: 0 -50%;
+  border-radius: 0 3px 3px 0;
 }
 
 [data-z3-move-hint="up"] {
@@ -270,11 +281,11 @@ html[data-theme-id="ember"].dark [data-z3-host] {
   border-radius: 3px 3px 0 0;
 }
 
-[data-z3-cell][data-z3-inner-left] {
+[data-z3-cell][data-z3-inner-left]::before {
   --z3-inner-left: 1;
 }
 
-[data-z3-cell][data-z3-inner-top] {
+[data-z3-cell][data-z3-inner-top]::before {
   --z3-inner-top: 1;
 }
 
@@ -295,28 +306,28 @@ html[data-theme-id="ember"].dark [data-z3-host] {
   );
 }
 
-/* In a split the other panes lose about half their color, and their content fades; a mode fades
-   it further. In light mode muted text in a faded pane
-   holds 3:1 down to these opacities (MUTED_CONTRAST in theme.ts); dark mode drops lower. */
-[data-z3-split] [data-z3-cell]:not([data-focused]) {
+/* In a split a veil of the pane's ground fades the content of the other panes; a mode fades it
+   further. Not opacity: that would leave glass no ground to blur, as a filter does on a pane with no
+   ground of its own. In light mode muted text holds 3:1 under it (MUTED_CONTRAST in theme.ts). */
+:root:not(.dark) [data-z3-split] [data-z3-cell]:not([data-focused]) {
   filter: saturate(0.55);
 }
 
-[data-z3-split] [data-z3-cell]:not([data-focused]) > main {
-  opacity: 0.8;
+[data-z3-split] [data-z3-cell]:not([data-focused])::before {
+  --z3-veil: 20%;
+  background-color: color-mix(in oklab, var(--background) var(--z3-veil), transparent);
 }
 
-/* Not a variable on the root: a root variable change restyles every element. */
-.dark [data-z3-split] [data-z3-cell]:not([data-focused]) > main {
-  opacity: 0.62;
+.dark [data-z3-split] [data-z3-cell]:not([data-focused])::before {
+  --z3-veil: 38%;
 }
 
-[data-z3-mode] [data-z3-split] [data-z3-cell]:not([data-focused]) > main {
-  opacity: 0.5;
+[data-z3-mode] [data-z3-split] [data-z3-cell]:not([data-focused])::before {
+  --z3-veil: 50%;
 }
 
-.dark[data-z3-mode] [data-z3-split] [data-z3-cell]:not([data-focused]) > main {
-  opacity: 0.4;
+.dark[data-z3-mode] [data-z3-split] [data-z3-cell]:not([data-focused])::before {
+  --z3-veil: 60%;
 }
 
 [data-sidebar="sidebar"] {
@@ -325,6 +336,11 @@ html[data-theme-id="ember"].dark [data-z3-host] {
 
 [data-z3-mode] [data-sidebar="sidebar"] {
   opacity: 0.5;
+}
+
+/* Text that scrolls out from under the prompt box ends at its lower edge. */
+[data-z3-cell] .messages-timeline-scroll {
+  clip-path: inset(0 0 calc(1.25rem + var(--z3-composer-drop, 0px)) 0);
 }
 
 /* Narrow side gutters. The turn minimap would sit on the text; scroll mode's [ ] still uses it. */
@@ -514,7 +530,8 @@ html[data-theme-id="ember"].dark [data-z3-host] {
 /* Quiet scrollbars: a 2px rounded thumb 2px in from its edge, hidden at rest and shown while the
    pointer is in its scroller. The chat's track stops short of the title bar and of the composer
    over the list (--z3-composer-inset, MessagesTimeline.tsx). */
-:root {
+:root,
+:root.dark {
   --app-scrollbar-width: 6px;
   --app-scrollbar-thumb: transparent;
   --z3-scrollbar-thumb-near: color-mix(in srgb, var(--color-foreground) 20%, transparent);
@@ -533,6 +550,18 @@ html[data-theme-id="ember"].dark [data-z3-host] {
   min-width: 1.5rem;
 }
 
+/* Chromium restyles a scrollbar only when its host's own style changes, so the hover sets a
+   variable too. It does not inherit: an inherited one would restyle everything under the pointer. */
+@property --z3-scroll-hover {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+:where(:not(iframe)):hover {
+  --z3-scroll-hover: 1;
+}
+
 :where(:not(iframe)):hover::-webkit-scrollbar-thumb {
   background-color: var(--z3-scrollbar-thumb-near);
 }
@@ -541,6 +570,11 @@ html[data-theme-id="ember"].dark [data-z3-host] {
 :where(:not(iframe))::-webkit-scrollbar-thumb:hover {
   background-color: var(--app-scrollbar-thumb-hover);
   background-clip: padding-box;
+}
+
+/* The inset stops at the scroller: rows that inherit it restyle on each new prompt line. */
+.messages-timeline-scroll > * {
+  --z3-composer-inset: 0px;
 }
 
 .messages-timeline-scroll::-webkit-scrollbar-track {
@@ -613,12 +647,13 @@ body [data-slot="scroll-area-scrollbar"][data-orientation="horizontal"] {
   text-overflow: ellipsis;
 }
 
-/* The pane title keeps clear of the buttons that show, not of the stock row of hidden ones. */
+/* The pane title keeps clear of the buttons that show, not of the stock row of hidden ones. A
+   sibling, not :has() on the pane: that restyles the whole pane on each insert into it. */
 [data-z3-cell] [data-chat-header] > .pr-24 {
   padding-right: 0.5rem;
 }
 
-[data-z3-cell]:has([data-z3-artifact]) [data-chat-header] > .pr-24 {
+[data-z3-artifact] ~ main [data-chat-header] > .pr-24 {
   padding-right: 2.25rem;
 }
 
@@ -626,7 +661,7 @@ body [data-slot="scroll-area-scrollbar"][data-orientation="horizontal"] {
   padding-right: 5.5rem;
 }
 
-[data-z3-cell][data-focused]:has([data-z3-artifact]) [data-chat-header] > .pr-24 {
+[data-z3-cell][data-focused] > [data-z3-artifact] ~ main [data-chat-header] > .pr-24 {
   padding-right: 7.75rem;
 }
 
@@ -640,7 +675,11 @@ body [data-slot="scroll-area-scrollbar"][data-orientation="horizontal"] {
   --default-transition-duration: 50ms;
 }
 
-[class*="duration-"]:not([class*="duration-0"], [class*="duration-2000"]) {
+[class*="duration-"]:not(
+  [class*="duration-0"],
+  [class*="duration-2000"],
+  [data-panel-animations="false"] [class*="duration-(--panel"]
+) {
   &,
   &::before,
   &::after {
@@ -656,7 +695,7 @@ html[data-theme-id]:not([data-theme-id=""]):not(.dark) {
 
 /* On a light ground the project monogram's -600 ink needs darkening to read. */
 html:not(.dark) [data-slot="project-monogram"] text {
-  fill: color-mix(in oklab, currentcolor 60%, black);
+  fill: var(--z3-band-mark, color-mix(in oklab, currentcolor 60%, black));
 }
 
 /* The dark code theme's punctuation and comment colors fail 4.5:1. Shiki writes each token's
@@ -692,4 +731,74 @@ html {
     var(--z3-secondary-label),
     var(--contrast-sidebar-foreground) 25%
   );
+}
+
+/* Cards sit on the same shade as code. */
+[data-z3-cell] :is([data-changed-files-state], [data-changed-files-header]) {
+  background-color: var(--z3-well, var(--code-background));
+  background-image: none;
+}
+
+/* The pane's wash runs on under its right panel. */
+.dark [data-z3-cell] [data-workspace-area="panel"] .bg-background {
+  background-color: transparent;
+}
+
+/* Stock dims a row at work to 70%, under 4.5:1 on a light sidebar. */
+[data-sidebar="sidebar"] li[data-thread-item] .opacity-70:not(:hover, :focus-within) {
+  opacity: 0.8;
+}
+
+[data-sidebar="group"]:has([data-settings-section]) {
+  --contrast-sidebar-muted-foreground: color-mix(
+    in oklab,
+    var(--z3-sidebar-muted),
+    var(--contrast-sidebar-foreground) 40%
+  );
+}
+
+/* A tab group's drop tint shows through the row under the pointer. */
+[data-z3-tab-group][data-thread-context-over] [data-sidebar-row] {
+  background-color: transparent;
+}
+
+/* A narrow title keeps the thread's name; the project shrinks to its mark. */
+[data-z3-cell] [data-chat-header] ol > li:first-child:not(:last-child) {
+  flex-shrink: 99;
+  min-width: 0.875rem;
+  overflow: hidden;
+}
+
+[data-z3-cell] [data-chat-header] ol > li:last-child {
+  flex: 1 1 auto;
+}
+
+/* In a narrow prompt box the effort label gives way before the model's name. */
+[data-z3-cell] [data-chat-provider-model-picker-label] {
+  flex: 0 1 auto;
+}
+
+[data-z3-cell]
+  [data-chat-provider-model-picker]
+  > span
+  > span:last-child:not([data-chat-provider-model-picker-label]) {
+  flex-shrink: 99;
+  min-width: 0;
+}
+
+/* One focus ring per button, clear of its glyphs. */
+[data-z3-cell] [data-chat-composer-footer] button:focus-visible {
+  box-shadow: none;
+  outline: 1.5px solid var(--ring);
+  outline-offset: -1px;
+}
+
+[data-z3-cell] [data-chat-composer-footer] button[type="submit"]:focus-visible {
+  outline-offset: 1px;
+}
+
+/* A new thread's notices show under its prompt box, inside the pane. */
+[data-z3-cell] [data-chat-composer-stack] .top-full {
+  position: static;
+  padding-top: 0.5rem;
 }

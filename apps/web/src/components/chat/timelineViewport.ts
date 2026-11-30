@@ -10,6 +10,11 @@ import {
 import { resolveTimelineIsAtEnd } from "./MessagesTimeline.logic";
 import { createUpwardScrollDetector, isTimelineScrollTarget } from "./timelineScrollTarget";
 
+/** A z3 pane without focus, or in a tab that is not shown. */
+const isOtherPane = (node: Element) =>
+  node.closest("[data-z3-cell]") !== null &&
+  !node.matches("[data-z3-grid] [data-z3-cell][data-focused] *");
+
 /**
  * Which thread the mounted timeline list opened on. LegendList's
  * initialScrollAtEnd only measures for that thread; once the same list shows
@@ -110,7 +115,8 @@ export function attachTimelineViewport(
       !(event.target instanceof Node) ||
       (!scrollNode.contains(event.target) &&
         ((event.target !== document.body && event.target !== document.documentElement) ||
-          isInSideChatPane(scrollNode))) ||
+          isInSideChatPane(scrollNode) ||
+          isOtherPane(scrollNode))) ||
       event.isComposing ||
       event.altKey ||
       event.ctrlKey ||

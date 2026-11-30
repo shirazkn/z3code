@@ -20,7 +20,7 @@ import {
   type FakeThread,
 } from "../../test/fakeEnvironment";
 import { render } from "../../test/render";
-import { activeTab, createLayout, leaves } from "./layout";
+import { activeTab, createLayout, createLeaf, createTab, leaves } from "./layout";
 import { useZ3Store } from "./store";
 
 // The socket is faked; see test/appScenarios.renders.tsx.
@@ -121,6 +121,38 @@ it("pane mode splits, moves focus with the route, swallows other keys, and close
   await vi.waitFor(() => expect(cells()).toHaveLength(1));
   await vi.waitFor(() => expect(router.state.location.pathname).toBe(threadPath));
   expect(cells()[0]!.contains(firstComposer)).toBe(true);
+});
+
+it("a stored tab mounts out of sight at launch, and a key typed right after a switch lands in it", async () => {
+  const threads = [threadWithHistory("z3-first", 1), threadWithHistory("z3-second", 1)];
+  using _environment = setup(threads);
+  const [first, second] = threads.map((thread) =>
+    createTab(
+      createLeaf({
+        kind: "server",
+        threadRef: { environmentId: ENVIRONMENT_ID, threadId: thread.id },
+      }),
+    ),
+  );
+  useZ3Store.setState({
+    layout: { tabs: [first!, second!], activeTabId: first!.id, lastTabId: null },
+  });
+  await page.viewport(1600, 800);
+  const { screen } = await openThread(threads[0]!);
+  await using _screen = screen;
+
+  // The unseen tab has its thread, takes no focus and shows nothing.
+  await vi.waitFor(() => expect(composers()).toHaveLength(2));
+  const [shown, unseen] = composers();
+  unseen!.focus();
+  expect(document.activeElement).not.toBe(unseen);
+  await expect.element(page.getByText("Answer 0 for z3-second.")).not.toBeVisible();
+
+  shown!.focus();
+  await press("{Control>}t{/Control}2x");
+  expect(unseen!.textContent).toBe("x");
+  expect(shown!.textContent).toBe("");
+  await expect.element(page.getByText("Answer 0 for z3-second.")).toBeVisible();
 });
 
 it("tabs show in the strip, and a thread lives in one pane: opening it again jumps there", async () => {

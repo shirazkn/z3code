@@ -54,7 +54,7 @@ export interface Size {
 const UNIT: Rect = { left: 0, top: 0, width: 1, height: 1 };
 const EPSILON = 1e-6;
 const RESIZE_STEP = 0.05;
-const MIN_FRACTION = 0.1;
+const MIN_FRACTION = 0.15;
 
 function newId(prefix: "tab" | "pane" | "split"): string {
   return `${prefix}-${randomUUID().slice(0, 8)}`;
@@ -591,6 +591,16 @@ export function keepRecent(
   return next.length === recent.length && next.every((id, index) => id === recent[index])
     ? recent
     : next;
+}
+
+/** `ids` with those of `previous` first, in its order; `previous` itself when nothing changed. */
+export function stableOrder(
+  previous: ReadonlyArray<string>,
+  ids: ReadonlyArray<string>,
+): ReadonlyArray<string> {
+  const kept = previous.filter((id) => ids.includes(id));
+  const next = [...kept, ...ids.filter((id) => !kept.includes(id))];
+  return next.length === previous.length && kept.length === previous.length ? previous : next;
 }
 
 /** The tabs to mount at launch: `active`, then the tabs nearest it, `KEPT_TABS` at most. */

@@ -11,6 +11,7 @@ import type { Mode } from "./keymap";
 import {
   createLayout,
   dedupeTargets,
+  focusedLeaf,
   isLayout,
   isMulti,
   leaves,
@@ -49,6 +50,9 @@ export const useZ3Store = create<Z3State>()(
     },
   ),
 );
+
+/** True while the focused pane holds a thread: launch at home shows it (`Z3Home`). */
+export const launchShowsPane = () => focusedLeaf(useZ3Store.getState().layout)?.target != null;
 
 export const setMode = (mode: Mode) => useZ3Store.setState({ mode });
 

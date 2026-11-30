@@ -30,6 +30,7 @@ import {
   removeTarget,
   nudgeBorder,
   splitPane,
+  stableOrder,
   shapeOf,
   stepTab,
   swapLayout,
@@ -124,7 +125,7 @@ describe("nudgeBorder", () => {
     expect(nudgeBorder(createTab(createLeaf(null)), "missing", "up").root).toBeDefined();
     let squeezed = tab;
     for (let i = 0; i < 20; i += 1) squeezed = nudgeBorder(squeezed, top, "right");
-    expect(rects(squeezed.root).get(top)!.width).toBeCloseTo(0.1);
+    expect(rects(squeezed.root).get(top)!.width).toBeCloseTo(0.15);
   });
 });
 
@@ -314,6 +315,13 @@ describe("keepRecent", () => {
     expect(keepRecent(recent, "a", tabs)).toBe(recent);
     expect(keepRecent(recent, "i", tabs)).toEqual([..."iabcdefg"]);
     expect(keepRecent(recent, "c", tabs.slice(6))).toEqual(["g", "h"]);
+  });
+
+  it("keeps the order items first came in", () => {
+    expect(stableOrder([], ["b", "a"])).toEqual(["b", "a"]);
+    const order = ["b", "a"];
+    expect(stableOrder(order, ["a", "b"])).toBe(order);
+    expect(stableOrder(order, ["c", "a"])).toEqual(["a", "c"]);
   });
 
   it("starts with the tabs nearest the active one", () => {

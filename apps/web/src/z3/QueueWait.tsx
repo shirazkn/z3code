@@ -29,7 +29,7 @@ export function Z3QueueWait({
 }) {
   if (held) {
     return (
-      <p data-z3-queue-wait className="self-end pe-1 text-xs text-muted-foreground">
+      <p data-z3-queue-wait className="self-end pe-1 text-end text-xs text-muted-foreground">
         Paused: the queue won't start on its own; Send now resumes it
       </p>
     );
@@ -44,7 +44,10 @@ export function Z3QueueWait({
   );
   const asksUser = projection.runtimeRequests.some((request) => request.status === "pending");
   return (
-    <p data-z3-queue-wait className="self-end pe-1 text-xs text-muted-foreground tabular-nums">
+    <p
+      data-z3-queue-wait
+      className="self-end pe-1 text-end text-xs text-muted-foreground tabular-nums"
+    >
       Sends when the current turn ends · turn running{" "}
       <span ref={elapsed(environmentId, orchestrationV2RunWorkStartedAt(activeRun))} />
       {asksUser ? " · it waits for your answer" : null}

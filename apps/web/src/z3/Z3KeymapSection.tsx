@@ -1,5 +1,4 @@
 import { parseKeybindingShortcut } from "@t3tools/shared/keybindings";
-import { Fragment } from "react";
 
 import { SettingsRow, SettingsSection } from "../components/settings/settingsLayout";
 import { Kbd } from "../components/ui/kbd";
@@ -31,12 +30,12 @@ export function Z3KeymapSection() {
             description={
               <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 {MODE_HINTS[mode].map(([keys, label]) => (
-                  <Fragment key={keys}>
+                  <span key={keys} className="me-1 flex items-center gap-2">
                     <Kbd>
                       <HintKeys keys={keys} />
                     </Kbd>
-                    <span className="me-1">{label}</span>
-                  </Fragment>
+                    <span>{label}</span>
+                  </span>
                 ))}
               </span>
             }
