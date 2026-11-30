@@ -1,4 +1,5 @@
 import { m } from "../i18n/messages";
+import { useSendWaiting } from "../z3/useSendWaiting";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { useGT, useMessages } from "gt-react";
 import { ChildThreadApprovals } from "./chat/ChildThreadApprovals";
@@ -1910,6 +1911,7 @@ export default function ChatView(props: ChatViewProps) {
     }
   };
   const onInterruptStable = useStableCallback(onInterrupt);
+  const sendWaiting = useSendWaiting();
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- window listener for the desktop snapshot event that focuses the composer
   useEffect(
     () =>
@@ -2847,9 +2849,16 @@ export default function ChatView(props: ChatViewProps) {
         composerRef.current?.isCaretAtStart() === true &&
         queuedRunsControlRef.current?.editLatest(event.repeat) === true,
       "thread.stop": ({ event }) => {
-        // z3: Escape first takes back the latest queued message, and waits for one in flight.
-        const queue = event.key === "Escape" ? queuedRunsControlRef.current : null;
-        if (queue?.editLatest(event.repeat) || queue?.hasUnacknowledged()) return;
+        // z3: Escape interrupts the run and sends what waits for it. With no run, it takes back the
+        // latest queued message.
+        if (event.key === "Escape") {
+          const queue = queuedRunsControlRef.current;
+          if (queue?.hasUnacknowledged()) return;
+          if (queuedRunEdit.isEditing) return queuedRunEdit.cancelEdit();
+          if (!canInterruptRunningThread) return queue?.editLatest(event.repeat) === true;
+          if (event.repeat) return;
+          if (activeThreadRef !== null && sendWaiting(activeThreadRef)) return;
+        }
         if (!canInterruptRunningThread) return false;
         if (!event.repeat) void onInterruptStable();
       },

@@ -10,6 +10,7 @@ import { findRevealRef } from "./markdownFindContext";
 import {
   type EnvironmentId,
   type MessageId,
+  type RunId,
   type ScheduledTaskId,
   type ServerProviderSkill,
   ThreadId,
@@ -23,6 +24,7 @@ import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
 import { replaceComposerContextReferences } from "@t3tools/shared/composerContextReferences";
 import { memo, use, useState, type ReactNode } from "react";
+import { Z3SteerWait } from "../../z3/SteerWait";
 import {
   createMessageAttachmentPreviewProjector,
   selectMessageImageResources,
@@ -321,6 +323,7 @@ function AutomationMessageRow({ row }: { row: Extract<TimelineRow, { kind: "mess
         <UserMessageIntentMarker
           intent={row.message.inputIntent}
           unread={row.projectedItem?.item.status === "pending"}
+          runId={row.message.runId}
         />
       ) : null}
       <div
@@ -925,6 +928,7 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
         <UserMessageIntentMarker
           intent={row.message.inputIntent}
           unread={row.projectedItem?.item.status === "pending"}
+          runId={row.message.runId}
         />
       ) : null}
       {mediaAboveText ? (
@@ -1141,11 +1145,14 @@ const ACTIONS_REVEAL_CLASS_NAME =
 function UserMessageIntentMarker({
   intent,
   unread,
+  runId,
 }: {
   readonly intent: "steer" | "promoted_queued_to_steer";
   readonly unread: boolean;
+  readonly runId: RunId | null | undefined;
 }) {
   const gt = useGT();
+  const { threadRef } = use(TimelineRowCtx);
   return (
     <Tooltip>
       <TooltipTrigger
@@ -1157,9 +1164,11 @@ function UserMessageIntentMarker({
         }
       >
         <Redo2Icon aria-hidden="true" className="size-3" />
-        {unread
-          ? gt("Steer · waiting to be read")
-          : gt("Steer", { $context: "noun, a message that steers the running turn" })}
+        {unread ? (
+          <Z3SteerWait threadRef={threadRef} runId={runId} />
+        ) : (
+          gt("Steer", { $context: "noun, a message that steers the running turn" })
+        )}
       </TooltipTrigger>
       <TooltipPopup side="top">
         {unread

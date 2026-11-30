@@ -330,6 +330,11 @@ export function waitForProjectRemoval(ref: ScopedProjectRef, timeoutMs = 5_000):
   });
 }
 
+/** The thread's quiet projection, for a handler that reads it once instead of subscribing. */
+export function readQuietThreadProjection(ref: ScopedThreadRef): EnvironmentThreadStructure | null {
+  return appAtomRegistry.get(environmentThreadDetails.quietThreadAtom(ref));
+}
+
 /** The thread's loaded timeline, for a handler that reads it once instead of subscribing. */
 export function readThreadTurnItems(ref: ScopedThreadRef) {
   return (

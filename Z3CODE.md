@@ -48,7 +48,7 @@ Esc, Enter or the mode key again return to normal mode. A mode swallows the keys
 
 Normal mode: Globe+arrows (Home/End/PageUp/PageDown) and Ctrl+arrows move between panes. With no pane to the left or right they go to the previous or next tab and enter it at the near edge, so repeated presses walk every pane of every tab; with no pane and no other tab they bring the keyboard back to the focused pane. Alt+N new pane, Alt+[ ] change the tab's layout, Alt+= Alt+− resize, Alt+I Alt+O move the tab, Shift+PageUp/PageDown and Ctrl+Shift+Up/Down page scroll, Cmd+Shift+[ ], Ctrl+[ ] and Globe+[ ] previous/next tab, Cmd+1–9 go to that tab. Option+arrows stay the text field's word moves. Alt keys with nothing to act on do nothing; the page-scroll keys with nothing to act on keep their stock meaning. In a split, the focused pane shows where these moves go: on each side with a neighbor, a 4×32 px sliver of that pane's color overhangs the middle of the shared edge (`neighbor` in `layout.ts`, the keys' own pick). Each direct key has one chord per modifier family (Globe or Ctrl, Cmd, Alt); Globe+arrows arrive as Home/End/PageUp/PageDown; Globe+[ ] is read from the browser's Fn modifier state (`keys.ts`). In a search field, Home, End and Ctrl+arrows stay the field's own keys.
 
-Esc in the prompt box (normal mode): takes back the latest queued message to edit; with none queued, it stops the thread.
+Esc in the prompt box (normal mode): with messages waiting (unread steers or queued), interrupts the turn and sends them at once; the server drops an interrupted run's unread steers, so the client queues their text first (`useSendWaiting.ts`). With none waiting, it stops the thread; with no run, it takes back the latest queued message to edit (Alt+Up does so any time). Stop and Esc close the provider's process, so its background commands end too.
 
 A queued message waits for the running turn to end. Under the queue a line says so, how long the turn has run, and what holds it: a question or approval for you, or the command it is in (which also holds back a message sent into the turn). A paused queue (the server holds one after a stopped turn, among other cases) says it waits for Send now. `/rename <title>` renames the thread at once instead of queuing as a turn.
 
@@ -97,7 +97,7 @@ The audit sees only elements. Check pseudo-element frames, such as a pane's focu
   - `components/ThreadRouteView.tsx`: `passive` (a pane without focus is a background thread and leaves the route alone); `onUnavailable` (a pane drops a thread it cannot show instead of going home); `hidden` (a pane out of sight is a background thread without `inert`, since its tab keeps input out and an `inert` toggle restyles the whole thread).
   - `components/chat/{ChatComposer,ComposerControl,ComposerControlsBar,ComposerPrimaryActions,ComposerAttachmentStrip,ComposerSpeechButton,ProviderModelPicker}.tsx`: the compact composer footer (20px controls, 11px text).
   - `components/ChatView.tsx`: four window-level composer-focus and paste listeners also stand down for a background thread.
-  - `packages/shared/src/keybindings.ts`, `components/ChatView.tsx`, `components/chat/QueuedRunsControl.tsx`: Esc on `thread.stop`, after the queued-message step.
+  - `packages/shared/src/keybindings.ts`, `components/ChatView.tsx`, `components/chat/QueuedRunsControl.tsx`: Esc on `thread.stop`. `packages/client-runtime/src/operations/commands.ts`: `holdQueue` on an interrupt; `state/entities.ts`: `readQuietThreadProjection`; `components/chat/ThreadTimeline.tsx`: `withoutResentSteers`; `components/chat/TimelineUserMessageRow.tsx`: `Z3SteerWait` on an unread steer.
   - `state/server.ts`: `remapStockKeys` on the app's keybinding list.
   - `components/chat/MessagesTimeline.tsx`: `data-chat-empty` on the empty-thread hint, which panes hide; `TimelineReadyContext` once the list has laid out.
   - `components/chat/ThreadVisitWatermark.tsx`: a thread out of sight is not visited.
@@ -110,7 +110,7 @@ The audit sees only elements. Check pseudo-element frames, such as a pane's focu
   - `hooks/useDefaultTheme.ts`: a server default of the stock theme selects the z3 theme.
   - `apps/desktop/src/window/DesktopApplicationMenu.ts`: Hide without Cmd+H.
   - `vite.config.ts`: `apps/web/src/z3/**` is exempt from the translation lint.
-  - `components/ChatView.browser.test.tsx`: its stash and right-panel chords moved off the mode keys.
+  - `components/ChatView.browser.test.tsx`: its stash and right-panel chords moved off the mode keys; one test opens thread details, one loads the stylesheet.
   - `components/settings/KeybindingsSettings.tsx`: the Zellij modes section.
   - `components/AppSidebarLayout.tsx`: `data-native-window-controls` on the sidebar wrapper.
   - `components/chat/ComposerAttachmentStrip.tsx`: also the fainter attach icon.

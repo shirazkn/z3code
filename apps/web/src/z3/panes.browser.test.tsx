@@ -1,6 +1,7 @@
 import "~/index.css";
 
 import { createMemoryHistory } from "@tanstack/react-router";
+import { RunId } from "@t3tools/contracts";
 import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
 import type * as Context from "effect/Context";
 import { expect, it, vi } from "vite-plus/test";
@@ -14,8 +15,11 @@ import { __setClientSettingsForTests } from "~/hooks/useSettings";
 import { getRouter } from "~/router";
 import {
   ENVIRONMENT_ID,
+  dispatchedCommands,
   installFakeEnvironment,
+  runningRun,
   threadWithHistory,
+  userItem,
   type FakeDriver,
   type FakeThread,
 } from "../../test/fakeEnvironment";
@@ -38,7 +42,11 @@ vi.mock(import("~/lib/t3ProjectFileDefaults"), () => ({
   readT3ProjectFile: () => Promise.resolve(null),
 }));
 
-function setup(threads: ReadonlyArray<FakeThread>, boringSidebarEnabled = false) {
+function setup(
+  threads: ReadonlyArray<FakeThread>,
+  boringSidebarEnabled = false,
+  acceptCommands = false,
+) {
   useZ3Store.setState({
     layout: createLayout(null),
     routeKey: null,
@@ -56,7 +64,7 @@ function setup(threads: ReadonlyArray<FakeThread>, boringSidebarEnabled = false)
     boringSidebarEnabled,
     onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
   });
-  return installFakeEnvironment(threads);
+  return installFakeEnvironment(threads, { acceptCommands });
 }
 
 async function openThread(thread: FakeThread) {
@@ -191,4 +199,45 @@ it("tabs show in the strip, and a thread lives in one pane: opening it again jum
   // By exact name: the sidebar's rows also name the tab.
   await userEvent.click(page.getByRole("button", { name: "Tab 2", exact: true }));
   await vi.waitFor(() => expect(router.state.location.pathname).toContain("/draft/"));
+});
+
+it("Esc queues the unread steers as one message, then interrupts the run and lets the queue go on", async () => {
+  const thread = threadWithHistory("z3-steer", 1);
+  const runId = RunId.make("z3-steer-running");
+  const steer = (id: string, ordinal: number, text: string) => ({
+    ...userItem(thread.id, runId, id, ordinal, text),
+    inputIntent: "steer" as const,
+    status: "pending" as const,
+    completedAt: null,
+  });
+  const running = {
+    ...thread,
+    runs: [...thread.runs, runningRun(thread.id, runId, 2, "z3-steer-prompt")],
+    items: [
+      ...thread.items,
+      userItem(thread.id, runId, "z3-steer-prompt", 10, "Start"),
+      steer("z3-steer-a", 11, "First steer"),
+      steer("z3-steer-b", 12, "Second steer"),
+    ],
+  };
+  using _environment = setup([running], false, true);
+  await page.viewport(1200, 800);
+  const { screen } = await openThread(thread);
+  await using _screen = screen;
+  await expect.element(page.getByText(/Esc sends it now/).first()).toBeVisible();
+
+  composers()[0]!.focus();
+  await press("{Escape}{Escape}");
+  await vi.waitFor(() => expect(dispatchedCommands().at(-1)?.type).toBe("run.interrupt"));
+  const sent = dispatchedCommands().filter(
+    (command) => command.type === "message.dispatch" || command.type === "run.interrupt",
+  );
+  expect(sent).toMatchObject([
+    {
+      type: "message.dispatch",
+      text: "First steer\n\nSecond steer",
+      dispatchMode: { type: "queue_after_active" },
+    },
+    { type: "run.interrupt", runId, holdQueue: false },
+  ]);
 });

@@ -240,7 +240,12 @@ it("opens a linked Linear issue from an inactive thread's sidebar badge", async 
   await userEvent.click(issueRow);
   expect(router.history.location.pathname).toBe(`/${ENVIRONMENT_ID}/${linked.id}`);
   await expect.element(page.getByRole("heading", { name: liveTitle })).toBeVisible();
-  await act(() => useRightPanelStore.getState().close(scopeThreadRef(ENVIRONMENT_ID, linked.id)));
+  // z3: thread details start collapsed.
+  await act(() => {
+    const ref = scopeThreadRef(ENVIRONMENT_ID, linked.id);
+    useRightPanelStore.getState().close(ref);
+    useRightPanelStore.getState().setThreadPanelOpen(ref, "inline", true);
+  });
   await expect
     .element(
       page.getByRole("region", { name: "Thread details" }).getByRole("link", {
@@ -758,6 +763,11 @@ it("a shortcut conditioned on rightPanelOpen sees the thread's open right panel"
 });
 
 it("selecting a side-chat tab focuses that side chat's composer", async () => {
+  // z3: a pane's unstyled tabs overlap.
+  const style = document.createElement("style");
+  style.textContent = stylesheet;
+  document.head.append(style);
+  using _style = { [Symbol.dispose]: () => style.remove() };
   const parent = threadWithHistory("focus-parent", 1);
   // The shell loaded by the file's first test stays; a family read serves side chats added later.
   const sideChat = (name: string) => ({

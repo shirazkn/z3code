@@ -205,6 +205,8 @@ export interface StartThreadTurnInput extends ThreadCommandInput {
 
 export interface InterruptThreadTurnInput extends ThreadCommandInput {
   readonly runId?: RunId;
+  /** z3: false lets the queue run on after a named run's interrupt. */
+  readonly holdQueue?: boolean;
   readonly subagentId?: NodeId;
   readonly turnId?: string;
 }
@@ -973,7 +975,7 @@ export const interruptThreadTurn = Effect.fn("EnvironmentCommands.interruptThrea
     commandId: yield* allocateCommandId(input),
     threadId,
     runId,
-    holdQueue: true,
+    holdQueue: input.holdQueue ?? true,
   });
 });
 
