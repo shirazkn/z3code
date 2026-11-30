@@ -415,9 +415,7 @@ const LOOKS: Record<Look, (scope: Scope) => string> = {
       `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused]::before { --z3-frame-radius: 10px; inset: 0; box-shadow: var(--z3-focus-ring); }`,
       `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused]::after { box-shadow: none; }`,
       // Move hints are soft light strips on the edge, glowing in the neighbor's color.
-      `${root} [data-z3-move-hint] { border-radius: 9999px; box-shadow: 0 0 10px 1px color-mix(in oklab, var(--z3-hint) 65%, transparent); }`,
-      `${root} [data-z3-move-hint="left"], ${root} [data-z3-move-hint="right"] { width: 3px; height: 28px; }`,
-      `${root} [data-z3-move-hint="up"], ${root} [data-z3-move-hint="down"] { width: 28px; height: 3px; }`,
+      `${root} [data-z3-move-hint] { --z3-hint-depth: 3px; --z3-hint-length: 28px; --z3-hint-past: 0px; border-radius: 9999px; box-shadow: 0 0 10px 1px color-mix(in oklab, var(--z3-hint) 65%, transparent); }`,
     ].join(" "),
   // Full-color grounds and sharp, opaque surfaces: the prompt box sits on paper (light) or a step
   // off the ground (dark) with an ink edge, popups are opaque, shadows are ink and fall down and
