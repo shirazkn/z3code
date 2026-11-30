@@ -62,6 +62,7 @@ import {
   type EnvironmentRpcInput,
 } from "../rpc/client.ts";
 import type { RpcSession } from "../rpc/session.ts";
+import { withHttpQuotaLimits } from "./httpQuotaLimits.ts";
 import { followStreamInEnvironment } from "./runtime.ts";
 import {
   applyServerConfigProjection,
@@ -994,9 +995,8 @@ export function createServerEnvironmentAtoms<R, E>(
         get(options.initialConfigValueAtom(environmentId)),
       );
       if (config === null) return null;
-      const merged = withFetchedWorkspaceSnapshots(
-        config,
-        get(fetchedWorkspaceSnapshotsAtom(environmentId)),
+      const merged = withHttpQuotaLimits(
+        withFetchedWorkspaceSnapshots(config, get(fetchedWorkspaceSnapshotsAtom(environmentId))),
       );
       if (merged === config) return config;
       // Keep provider identities stable across config events; the projection already reuses the rest.
