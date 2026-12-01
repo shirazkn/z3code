@@ -53,59 +53,59 @@ const KIDA: PaletteTheme = {
   },
 };
 
-// Sunlit lavender stucco, muted ink, and a whisper of oxblood red.
+// Sunlit chalk-white plaster, matte charcoal ink, and a bold painted oxblood-crimson wall stripe.
 const FIGURE8: PaletteTheme = {
   id: "figure8",
   label: "figure8",
   look: "mural",
-  hues: ["#b83a32", "#c4b3c3", "#8d7a92", "#cf9fa1"],
+  hues: ["#c42b23", "#dfd5d0", "#6e5a63", "#d49894"],
   dark: {
-    bg: "#15111a",
-    side: "#1c1622",
-    fg: "#f4ecf3",
-    neutral: "#cbbbd0",
-    neutralHover: "#e4d6e4",
-    onNeutral: "#120e16",
-    selection: "#3f2e3a",
+    bg: "#130f12",
+    side: "#1a1418",
+    fg: "#f6eee9",
+    neutral: "#d6c5c2",
+    neutralHover: "#ede0dd",
+    onNeutral: "#140f12",
+    selection: "#44282b",
     shade: "#000000",
   },
   light: {
-    bg: "#f6f1f5",
-    side: "#efe9ef",
-    fg: "#110d15",
-    neutral: "#3a3140",
-    neutralHover: "#1c1721",
-    onNeutral: "#faf7fa",
-    selection: "#e3d4dc",
-    shade: "rgb(17 13 21 / 0.25)",
+    bg: "#faf4ef",
+    side: "#ede2dc",
+    fg: "#161113",
+    neutral: "#463437",
+    neutralHover: "#221719",
+    onNeutral: "#fcf8f5",
+    selection: "#ead4cf",
+    shade: "rgb(22 17 19 / 0.25)",
   },
 };
 
-// Navy paper at three strengths, and one gold coin.
+// Deep oceanic cobalt navy, aged sea-chart parchment, and one brass-gold coin.
 const VANISHER: PaletteTheme = {
   id: "vanisher",
   label: "vanisher",
   look: "dotted",
-  hues: ["#5a6f97", "#9fabc0", "#7c8bab", "#d2b274"],
+  hues: ["#4668a0", "#95a8c8", "#6d84b2", "#d6b268"],
   dark: {
-    bg: "#0f1c34",
-    side: "#142442",
-    fg: "#ebf0f8",
-    neutral: "#b4c3dc",
-    neutralHover: "#d2dcf0",
-    onNeutral: "#0d1628",
-    selection: "#2b4066",
+    bg: "#0c1b36",
+    side: "#112447",
+    fg: "#edf2fa",
+    neutral: "#b6c7e2",
+    neutralHover: "#d6e2f5",
+    onNeutral: "#0b162b",
+    selection: "#263f6d",
     shade: "#000000",
   },
   light: {
-    bg: "#edf0f6",
-    side: "#e4e9f2",
-    fg: "#131c2d",
-    neutral: "#38476a",
-    neutralHover: "#27334f",
-    onNeutral: "#f6f8fc",
-    selection: "#d3dae8",
-    shade: "rgb(16 24 40 / 0.3)",
+    bg: "#edf1f8",
+    side: "#ebe2ce",
+    fg: "#111c30",
+    neutral: "#34486e",
+    neutralHover: "#213152",
+    onNeutral: "#f7f9fd",
+    selection: "#d2dced",
+    shade: "rgb(17 28 48 / 0.3)",
   },
 };
 
@@ -138,31 +138,31 @@ const BRAT: PaletteTheme = {
   },
 };
 
-// Archival silver greys between black and white; the orange is the lone color mark.
+// Stark archival silver-gelatin B&W with a vivid tangerine-orange graphic accent.
 const MDVLN: PaletteTheme = {
   id: "mdvln",
   label: "mdvln",
   look: "print",
   hues: ["#ed7739", "#b8b8b8", "#8a8a8a", "#d6d6d6"],
   dark: {
-    bg: "#080809",
-    side: "#0e0e10",
-    fg: "#f4f4f6",
-    neutral: "#d0d0d5",
-    neutralHover: "#ededf0",
-    onNeutral: "#0c0c0e",
+    bg: "#050506",
+    side: "#0b0b0d",
+    fg: "#f7f7f9",
+    neutral: "#d4d4d9",
+    neutralHover: "#f0f0f3",
+    onNeutral: "#0a0a0c",
     selection: "#3a3a40",
     shade: "#000000",
   },
   light: {
-    bg: "#f0f0f2",
-    side: "#e6e6e9",
-    fg: "#101012",
-    neutral: "#343438",
-    neutralHover: "#18181a",
-    onNeutral: "#f6f6f7",
-    selection: "#d4d4d8",
-    shade: "rgb(16 16 18 / 0.25)",
+    bg: "#f4f4f6",
+    side: "#e5e5e8",
+    fg: "#0e0e11",
+    neutral: "#303035",
+    neutralHover: "#141417",
+    onNeutral: "#f8f8fa",
+    selection: "#d4d4d9",
+    shade: "rgb(14 14 17 / 0.25)",
   },
 };
 
@@ -383,14 +383,15 @@ const PANE_RULES = `
 /** The theme's CSS: its colors, each pane's colors (`data-z3-hue`, PaneHost.tsx) and its look. */
 export function paletteCss(theme: PaletteTheme): string {
   const root = `html[data-theme-id="${theme.id}"]`;
-  const light = `${root}:not(.dark) [data-z3-cell][data-z3-hue]`;
-  const dark = `${root}.dark [data-z3-cell][data-z3-hue]`;
+  const cellOrHints = `:is([data-z3-cell], [data-z3-hints])[data-z3-hue]`;
+  const light = `${root}:not(.dark) ${cellOrHints}`;
+  const dark = `${root}.dark ${cellOrHints}`;
   const defaultFrameWidth = theme.look === "flat" ? "0.5px" : "1px";
   return [
     `${root} { --z3-shade: ${theme.light.shade}; --z3-composer-drop: 0px; }`,
     `${root}.dark { --z3-shade: ${theme.dark.shade}; }`,
     ...theme.hues.map((hue, slot) => `${root} [data-z3-hue="${slot}"] { --z3-raw: ${hue}; }`),
-    `${root} [data-z3-cell][data-z3-hue] {${PANE_RULES} }`,
+    `${root} ${cellOrHints} {${PANE_RULES} }`,
     // Code and cards sit a shade off the pane's own ground, so they take its color: lighter in light
     // mode (syntax colors hold 4.5:1), a step up in dark mode.
     `${light} { --z3-well: color-mix(in oklab, var(--z3-pane), var(--z3-paper) 45%); --code-background: var(--z3-well); }`,

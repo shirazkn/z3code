@@ -173,7 +173,15 @@ function TabGrid({
         );
       })}
       {/* Its own box: a sibling that comes and goes restyles the cells' :last-child matches. */}
-      <div className="contents">
+      <div
+        className="contents"
+        data-z3-hints
+        data-z3-hue={
+          active && multi && !tab.fullscreen
+            ? cells.find((leaf) => leaf.id === tab.focusedPaneId)?.hue
+            : undefined
+        }
+      >
         {active && multi && !tab.fullscreen ? (
           <MoveHints tab={tab} cells={cells} all={all} />
         ) : null}
@@ -185,8 +193,9 @@ function TabGrid({
 const DIRECTIONS: ReadonlyArray<Direction> = ["left", "right", "up", "down"];
 
 /**
- * On each side of the focused pane with a neighbor, a sliver of that neighbor's color overhangs
- * the shared edge, at its middle: where a focus move that way (`neighbor`, the keys' pick) lands.
+ * On each side of the focused pane with a neighbor, draws a boundary move mark at the midpoint of
+ * the shared edge (inward sliver in z3/flat, outward boundary notch/splat in palette looks): where
+ * a focus move that way (`neighbor`, the keys' pick) lands.
  */
 function MoveHints({
   tab,

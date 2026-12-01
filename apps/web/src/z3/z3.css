@@ -240,9 +240,9 @@ html[data-theme-id="ember"].dark [data-z3-host] {
   color: var(--z3-band-mark, revert-layer);
 }
 
-/* Move hints (PaneHost.tsx): a 4x32px sliver of the neighbor's color that overhangs the shared edge
-   onto the focused pane, over its frame and rounded toward it. Margins, as a translate blurs the
-   edge. The frame's right and bottom lines stand 1px past the pane, so the hints there do too. */
+/* Move hints (PaneHost.tsx): default 4x32px inward sliver for z3 and flat (palette looks in
+   looks.ts override these into outward boundary notches/marks extending into the neighbor).
+   Margins are used because a translate blurs the edge; right and bottom follow the 1px frame overhang. */
 [data-z3-move-hint] {
   --z3-hint-depth: 4px;
   --z3-hint-length: 32px;
@@ -579,8 +579,8 @@ html[data-theme-id="ember"].dark [data-z3-host] {
   min-width: 1.5rem;
 }
 
-/* In a pane the thumb stands 4px in, clear of the move hint on its edge. The outer radius is the
-   2px thumb's 1px plus each border. */
+/* In a pane the thumb stands 4px in, clear of the inward move hint on z3/flat. The outer radius is
+   the 2px thumb's 1px plus each border. */
 [data-z3-cell] :where(:not(iframe))::-webkit-scrollbar-thumb:vertical {
   border-width: 2px 4px 2px 0;
   border-radius: 1px 5px 5px 1px / 3px;
