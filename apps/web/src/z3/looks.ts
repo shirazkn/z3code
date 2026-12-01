@@ -44,13 +44,13 @@ const noise = (
     `<filter id='n' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='${frequency}' numOctaves='3' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} ${gain} 0 0 0 ${-floor}'/></filter><rect width='100%' height='100%' filter='url(#n)' opacity='${opacity}'/>`,
   );
 
-/** A tile of one color that breaks up into grit from its bottom edge to its top. */
-const grit = (name: string, height: number, [r, g, b]: Noise["rgb"], peak: number) =>
+/** A strip of one color whose top `edge` pixels break up into dots. */
+const soot = (name: string, height: number, edge: number, [r, g, b]: Noise["rgb"]) =>
   texture(
     name,
     256,
     height,
-    `<linearGradient id='f' x2='0' y2='1'><stop stop-opacity='0'/><stop offset='1' stop-opacity='${peak}'/></linearGradient><filter id='n' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0' result='n'/><feComposite in='SourceAlpha' in2='n' operator='arithmetic' k2='1' k3='1' k4='-1'/><feColorMatrix values='0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} 0 0 0 5 0'/></filter><rect width='100%' height='100%' fill='url(#f)' filter='url(#n)'/>`,
+    `<linearGradient id='f' x2='0' y2='1'><stop stop-opacity='.2'/><stop offset='${edge / height}' stop-opacity='.95'/></linearGradient><filter id='n' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0' result='n'/><feComposite in='SourceAlpha' in2='n' operator='arithmetic' k2='1' k3='1' k4='-1'/><feColorMatrix values='0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} 0 0 0 16 0'/></filter><rect width='100%' height='100%' fill='url(#f)' filter='url(#n)'/>`,
   );
 
 const FILM = noise("film", { width: 160, frequency: 0.9, rgb: [0, 0, 0], gain: 1, floor: 0.4 });
@@ -106,8 +106,8 @@ const flat = (scope: Scope) => {
   ].join(" ");
 };
 
-// Deep red that chars to black under grit at its foot, with red-hot marks: the focused title and its
-// line of sparks, the frame's glow, messages. Light mode prints the same marks on warm paper.
+// Deep red on a short dotted edge of soot, with red-hot marks: the focused title and its line of
+// sparks, the frame's glow, messages. Light mode prints the same marks on warm paper.
 const HORIZON = noise("horizon", {
   width: 240,
   height: 5,
@@ -125,10 +125,10 @@ const burn = (scope: Scope) => {
     band(root),
     onBand(root),
     `${light}, ${dark} { ${MUTED} --z3-hot: oklch(from var(--z3-raw) clamp(0.56, l + 0.1, 0.68) 0.21 min(h, 42)); --z3-spark: var(--z3-hot); --z3-band: oklch(from var(--z3-raw) clamp(0.42, l, 0.46) 0.18 min(h, 38)); --z3-on-band: #fff8ee; --contrast-message-foreground: #fff6ec; --message-surface: var(--z3-band); }`,
-    `${dark} { --z3-pane: oklch(from var(--z3-raw) 0.245 0.1 h); --code-background: oklch(0.12 0.02 28); --z3-well: oklch(0.15 0.035 28); --z3-accent: oklch(from var(--z3-raw) 0.8 0.11 h); --z3-glow: inset 0 0 24px color-mix(in oklab, var(--z3-hot) 34%, transparent); --border: oklch(from var(--z3-raw) 0.5 0.16 h / 0.4); background-image: ${grit("char-dark", 480, [0.03, 0.004, 0], 1.1)}, ${noise("ash-dark", { width: 200, frequency: 0.8, rgb: [0.02, 0, 0], gain: 1.6, floor: 0.66 })}; background-position: 0 100%, 0 0; background-repeat: repeat-x, repeat; }`,
-    `${light} { --z3-pane: oklch(from var(--z3-raw) 0.955 0.016 50); --z3-glow: 0 0 transparent; --foreground: #190302; --z3-paper: #fffaf5; --z3-well: #fffaf5; --code-background: #fffaf5; --z3-accent: oklch(0.42 0.16 28); --border: oklch(from var(--z3-raw) 0.5 0.15 h / 0.35); background-image: ${noise("ash-light", { width: 200, frequency: 0.8, rgb: [0.55, 0.05, 0.02], gain: 0.24, floor: 0.1 })}, ${grit("soot", 78, [0.09, 0.01, 0], 1)}, ${grit("char-light", 132, [0.74, 0.07, 0.03], 0.95)}; background-position: 0 0, 0 100%, 0 100%; background-repeat: repeat, repeat-x, repeat-x; }`,
+    `${dark} { --z3-pane: oklch(from var(--z3-raw) 0.235 0.095 h); --code-background: oklch(0.12 0.02 28); --z3-well: oklch(0.15 0.035 28); --z3-accent: oklch(from var(--z3-raw) 0.8 0.11 h); --z3-glow: inset 0 0 24px color-mix(in oklab, var(--z3-hot) 34%, transparent); --border: oklch(from var(--z3-raw) 0.5 0.16 h / 0.4); background-image: ${soot("soot-dark", 86, 16, [0.03, 0.004, 0])}, ${noise("ash-dark", { width: 200, frequency: 0.8, rgb: [0.02, 0, 0], gain: 1.6, floor: 0.66 })}; background-position: 0 100%, 0 0; background-repeat: repeat-x, repeat; }`,
+    `${light} { --z3-pane: oklch(from var(--z3-raw) 0.955 0.016 50); --z3-glow: 0 0 transparent; --foreground: #190302; --z3-paper: #fffaf5; --z3-well: #fffaf5; --code-background: #fffaf5; --z3-accent: oklch(0.42 0.16 28); --border: oklch(from var(--z3-raw) 0.5 0.15 h / 0.35); background-image: ${noise("ash-light", { width: 200, frequency: 0.8, rgb: [0.55, 0.05, 0.02], gain: 0.24, floor: 0.1 })}, ${soot("soot-light", 86, 16, [0.09, 0.01, 0])}; background-position: 0 0, 0 100%; background-repeat: repeat, repeat-x; }`,
     `${light} [data-chat-composer-surface] { background-color: var(--z3-paper); }`,
-    // The charred foot would take a panel's dark text.
+    // The sooty foot would take a panel's dark text.
     `${light} [data-workspace-area="panel"] { background-color: var(--z3-pane); }`,
     frame(root, "inset 0 0 0 1px var(--z3-hot), var(--z3-glow)"),
     `${root} [data-z3-split] [data-z3-cell][data-focused] [data-chat-header] { background-image: ${HORIZON}; background-position: 0 100%; background-repeat: repeat-x; }`,
