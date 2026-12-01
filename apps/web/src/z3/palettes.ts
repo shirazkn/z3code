@@ -1,3 +1,5 @@
+import { LOOKS, type Look } from "./looks";
+
 interface PaletteVariant {
   readonly bg: string;
   readonly fg: string;
@@ -6,179 +8,184 @@ interface PaletteVariant {
   readonly neutralHover: string;
   readonly onNeutral: string;
   readonly selection: string;
+  /** The window's and the sidebar's own ground, where they are not a step off `bg`. */
+  readonly ground?: string;
+  readonly side?: string;
   /** The color of the hard, unblurred shadows. */
   readonly shade: string;
 }
-
-/** How a pane carries its color (`LOOKS`): flat panes in both modes, the others in dark mode only. */
-type Look = "tint" | "ink" | "haze" | "dream" | "flat";
 
 export interface PaletteTheme {
   readonly id: string;
   readonly label: string;
   readonly look: Look;
-  /** Tiny marks at each pane's corners. */
-  readonly cornerDots?: true;
   /** The source's true colors, one per pane slot (`HUES` in layout.ts), in both modes. */
   readonly hues: readonly [string, string, string, string];
   readonly light: PaletteVariant;
   readonly dark: PaletteVariant;
 }
 
-// One lightness band; the cold pair and the ochre stay muted, so the red is the one loud note.
+// Snow and slate under a charred sky; glacier blue, and one loud red.
 const KIDA: PaletteTheme = {
   id: "kida",
   label: "kida",
-  look: "ink",
-  hues: ["#7f9ab0", "#5782bb", "#c74b43", "#af7940"],
+  look: "glitch",
+  hues: ["#7f9ab0", "#2f6fb0", "#c9392f", "#a2603a"],
   dark: {
-    bg: "#05070a",
-    fg: "#e4ebf1",
-    neutral: "#b4c1cf",
-    neutralHover: "#d3dce5",
-    onNeutral: "#0a0f16",
-    selection: "#1c2733",
+    bg: "#0d0b0a",
+    fg: "#e6edf2",
+    neutral: "#aebdcb",
+    neutralHover: "#cdd9e3",
+    onNeutral: "#0b1016",
+    selection: "#22303d",
     shade: "#000000",
   },
   light: {
-    bg: "#f2f5f7",
-    fg: "#111a23",
+    bg: "#eef2f5",
+    fg: "#101a23",
     neutral: "#3d4c5c",
     neutralHover: "#2a3642",
     onNeutral: "#f6f9fb",
-    selection: "#d5dee6",
+    selection: "#d3dde6",
     shade: "rgb(17 26 35 / 0.3)",
   },
 };
 
-// Coral red on white and ink, with an indigo, a dusty pink and a lilac grey around it.
+// Ink and red bands on a lavender wall, with a dusty rose.
 const FIGURE8: PaletteTheme = {
   id: "figure8",
   label: "figure8",
-  look: "ink",
-  hues: ["#e0574b", "#6f6896", "#cf9fb0", "#9896ae"],
+  look: "mural",
+  hues: ["#c63026", "#c4b3c3", "#8d7a92", "#d4a5a5"],
   dark: {
-    bg: "#0a0810",
-    fg: "#f0edf3",
-    neutral: "#b9b4cc",
-    neutralHover: "#d6d2e3",
-    onNeutral: "#0f0c17",
-    selection: "#2a2338",
+    bg: "#060507",
+    fg: "#f6eef4",
+    neutral: "#c9b9cb",
+    neutralHover: "#e3d4dc",
+    onNeutral: "#0d0b10",
+    selection: "#3a2a33",
     shade: "#000000",
   },
   light: {
-    bg: "#f5f5f9",
-    fg: "#19151f",
-    neutral: "#454058",
-    neutralHover: "#312d41",
-    onNeutral: "#fafafc",
-    selection: "#dedbe8",
-    shade: "rgb(25 21 31 / 0.3)",
+    bg: "#fbf7f5",
+    side: "#f8f4f7",
+    fg: "#0d0b10",
+    neutral: "#2f2a30",
+    neutralHover: "#131115",
+    onNeutral: "#fbf7f5",
+    selection: "#e3d4dc",
+    shade: "rgb(13 11 16 / 0.3)",
   },
 };
 
-// Night navy at three strengths, silver among them, and one gold note.
+// Navy paper at three strengths, and one gold coin.
 const VANISHER: PaletteTheme = {
   id: "vanisher",
   label: "vanisher",
-  look: "haze",
-  cornerDots: true,
-  hues: ["#4f6aa3", "#8fa0ba", "#6f86a8", "#d1b275"],
+  look: "dotted",
+  hues: ["#5a6f97", "#9fabc0", "#7c8bab", "#d2b274"],
   dark: {
-    bg: "#080d17",
-    fg: "#e6ebf3",
-    neutral: "#a7b4cc",
-    neutralHover: "#c8d1e2",
-    onNeutral: "#0a101c",
-    selection: "#1c2a44",
+    bg: "#10182a",
+    side: "#162033",
+    fg: "#e9eef6",
+    neutral: "#a9b5ca",
+    neutralHover: "#cad3e2",
+    onNeutral: "#0d1420",
+    selection: "#2a3a5a",
     shade: "#000000",
   },
   light: {
-    bg: "#eff2f8",
-    fg: "#101828",
+    bg: "#edf0f5",
+    fg: "#131c2d",
     neutral: "#38476a",
     neutralHover: "#27334f",
     onNeutral: "#f6f8fc",
-    selection: "#d5ddec",
+    selection: "#d3dae8",
     shade: "rgb(16 24 40 / 0.3)",
   },
 };
 
-// One green at three strengths, and a grey.
+// One green, at four strengths close enough to read as one.
 const BRAT: PaletteTheme = {
   id: "brat",
   label: "brat",
-  look: "flat",
-  hues: ["#8ace00", "#6f9a1c", "#c5dd7a", "#9a9f90"],
+  look: "poster",
+  hues: ["#8bcf00", "#a2dc2c", "#79bb00", "#b9e560"],
   dark: {
-    bg: "#060804",
-    fg: "#eef3e4",
-    neutral: "#b9c4a6",
-    neutralHover: "#d6dfc6",
-    onNeutral: "#0d1207",
-    selection: "#222b12",
-    shade: "#000000",
+    bg: "#040600",
+    fg: "#f1fadc",
+    neutral: "#8bcf00",
+    neutralHover: "#a2dc2c",
+    onNeutral: "#070a00",
+    selection: "#2c4200",
+    shade: "#4f7600",
   },
   light: {
-    bg: "#f4f8ea",
-    fg: "#141a08",
-    neutral: "#44502c",
-    neutralHover: "#303a1d",
-    onNeutral: "#f9fcf1",
-    selection: "#dce6c4",
-    shade: "#141a08",
+    bg: "#f1f9dc",
+    ground: "#8bcf00",
+    side: "#8bcf00",
+    fg: "#070a00",
+    neutral: "#141a02",
+    neutralHover: "#000000",
+    onNeutral: "#a2dc2c",
+    selection: "#c5ec74",
+    shade: "#070a00",
   },
 };
 
-// Greyscale; the orange is the one color. The greys lean cool: a pure one takes an olive tint.
+// Silver greys between black and white; the orange is the one color.
 const MDVLN: PaletteTheme = {
   id: "mdvln",
   label: "mdvln",
-  look: "ink",
-  hues: ["#e0762a", "#9c9a96", "#c4bcae", "#7f8791"],
+  look: "print",
+  hues: ["#ed7739", "#b8b8b8", "#8a8a8a", "#d6d6d6"],
   dark: {
-    bg: "#070708",
-    fg: "#ebebea",
-    neutral: "#bcbcbf",
-    neutralHover: "#d9d9dc",
-    onNeutral: "#0f0f0f",
-    selection: "#252527",
+    bg: "#0c0c0c",
+    side: "#151517",
+    fg: "#f2f2f2",
+    neutral: "#c9c9c9",
+    neutralHover: "#e9e9e9",
+    onNeutral: "#0e0e0e",
+    selection: "#3a3a3a",
     shade: "#000000",
   },
   light: {
-    bg: "#f2f2f3",
-    fg: "#161616",
-    neutral: "#454547",
-    neutralHover: "#313133",
-    onNeutral: "#f8f8f9",
-    selection: "#dcdcdf",
-    shade: "rgb(22 22 22 / 0.3)",
+    bg: "#e9e9e9",
+    side: "#dcdcde",
+    fg: "#0e0e0e",
+    neutral: "#37373a",
+    neutralHover: "#1c1c1c",
+    onNeutral: "#f4f4f4",
+    selection: "#cfcfcf",
+    shade: "rgb(14 14 14 / 0.3)",
   },
 };
 
-// Embers in smoke: red, rose and amber over ash.
+// Blood red to black, with scarlet and the pale orange of a flare.
 const PHOENIX: PaletteTheme = {
   id: "phoenix",
   label: "phoenix",
-  look: "tint",
-  hues: ["#c0564a", "#b87a8a", "#c98a4b", "#8f7f7a"],
+  look: "burn",
+  hues: ["#c61912", "#ec5a35", "#91100a", "#ea9a61"],
   dark: {
-    bg: "#090605",
-    fg: "#efe6e1",
-    neutral: "#c4b3aa",
-    neutralHover: "#dfd1c9",
-    onNeutral: "#130c0a",
-    selection: "#2c1e1a",
+    bg: "#0b0201",
+    fg: "#fff1e2",
+    neutral: "#f0a58a",
+    neutralHover: "#ffc4ac",
+    onNeutral: "#140302",
+    selection: "#5a0f0a",
     shade: "#000000",
   },
   light: {
-    bg: "#f6f0ec",
-    fg: "#1c1412",
-    neutral: "#52423c",
-    neutralHover: "#3b2e29",
-    onNeutral: "#fbf7f4",
-    selection: "#e6d9d1",
-    shade: "rgb(28 20 18 / 0.3)",
+    bg: "#fff0e4",
+    ground: "#f68168",
+    side: "#f68168",
+    fg: "#190302",
+    neutral: "#4a0d08",
+    neutralHover: "#2b0504",
+    onNeutral: "#ffeadb",
+    selection: "#ffcdb5",
+    shade: "rgb(25 3 2 / 0.4)",
   },
 };
 
@@ -208,29 +215,30 @@ const VEGAS: PaletteTheme = {
   },
 };
 
-// Night navy with plum and moss; the mist is the one pale note.
+// A blue moon, a red stamp, a green margin and a purple where ink overlaps, on black.
 const MOONLIGHT: PaletteTheme = {
   id: "moonlight",
   label: "moonlight",
-  look: "ink",
-  hues: ["#6a86c4", "#b07aa0", "#7fa08a", "#b8c5be"],
+  look: "clipping",
+  hues: ["#3a5a94", "#b82455", "#2f7d3c", "#6d4688"],
   dark: {
-    bg: "#05070f",
-    fg: "#e6e8ec",
-    neutral: "#a3b0dc",
-    neutralHover: "#c5cdee",
-    onNeutral: "#0a0d1a",
-    selection: "#1a2240",
+    bg: "#050506",
+    side: "#101012",
+    fg: "#ededea",
+    neutral: "#b9b9b4",
+    neutralHover: "#d8d8d3",
+    onNeutral: "#0c0c0c",
+    selection: "#2b3a5e",
     shade: "#000000",
   },
   light: {
-    bg: "#eff2f9",
-    fg: "#12161c",
-    neutral: "#374780",
-    neutralHover: "#28356a",
-    onNeutral: "#f7f9fd",
-    selection: "#d4dcf0",
-    shade: "rgb(18 22 28 / 0.3)",
+    bg: "#e9e8e3",
+    fg: "#131313",
+    neutral: "#44443f",
+    neutralHover: "#2b2b28",
+    onNeutral: "#f6f5f1",
+    selection: "#ccd4e6",
+    shade: "rgb(19 19 19 / 0.3)",
   },
 };
 
@@ -238,25 +246,28 @@ const MOONLIGHT: PaletteTheme = {
 const BOARDS: PaletteTheme = {
   id: "boards",
   label: "boards",
-  look: "haze",
-  hues: ["#3fb0a5", "#8fd4d0", "#3f8f80", "#5f9ab0"],
+  look: "faded",
+  hues: ["#51b3ab", "#8bd2d5", "#4eaa95", "#3e7886"],
   dark: {
-    bg: "#040909",
-    fg: "#e2f0ee",
-    neutral: "#a8c8c4",
-    neutralHover: "#c8dfdc",
-    onNeutral: "#071110",
-    selection: "#12302d",
+    bg: "#071c1c",
+    side: "#0c2727",
+    fg: "#e6f6f4",
+    neutral: "#8fcfca",
+    neutralHover: "#b8e3df",
+    onNeutral: "#06201f",
+    selection: "#1b4f4d",
     shade: "#000000",
   },
   light: {
-    bg: "#eef6f5",
-    fg: "#0e1c1b",
-    neutral: "#3d5553",
-    neutralHover: "#2b3f3d",
-    onNeutral: "#f5fbfa",
-    selection: "#cfe4e1",
-    shade: "rgb(14 28 27 / 0.3)",
+    bg: "#e4f6f4",
+    ground: "#bfe6e4",
+    side: "#a9dcda",
+    fg: "#06211f",
+    neutral: "#1d5552",
+    neutralHover: "#123c3a",
+    onNeutral: "#f2fdfc",
+    selection: "#9fd8d6",
+    shade: "rgb(6 33 31 / 0.3)",
   },
 };
 
@@ -286,29 +297,30 @@ const GELATO: PaletteTheme = {
   },
 };
 
-// A painted park: leaf, sand and clay, with slate as the one cool note.
+// Lilac blossom, leaf, sand and a cool slate on gallery paper.
 const LOUIE: PaletteTheme = {
   id: "louie",
   label: "louie",
-  look: "flat",
-  hues: ["#8fae55", "#d0b494", "#9aa3c0", "#c08a6c"],
+  look: "gouache",
+  hues: ["#a79ec8", "#8aa83a", "#cbab78", "#638da1"],
   dark: {
-    bg: "#080806",
-    fg: "#efeee8",
-    neutral: "#c4c0ae",
-    neutralHover: "#dcd9ca",
-    onNeutral: "#11110c",
-    selection: "#262619",
+    bg: "#0f1014",
+    side: "#191a1f",
+    fg: "#f2efe4",
+    neutral: "#c9c5b4",
+    neutralHover: "#e2dfd0",
+    onNeutral: "#121216",
+    selection: "#34353f",
     shade: "#000000",
   },
   light: {
-    bg: "#f5f4ee",
-    fg: "#18180f",
+    bg: "#f4f2ea",
+    fg: "#17180f",
     neutral: "#4d4b3c",
     neutralHover: "#37362a",
     onNeutral: "#faf9f4",
-    selection: "#e2dfd0",
-    shade: "#18180f",
+    selection: "#e0dccb",
+    shade: "rgb(24 24 15 / 0.3)",
   },
 };
 
@@ -358,100 +370,13 @@ const PANE_RULES = `
   --message-surface: oklch(from color-mix(in oklab, var(--z3-pop) 22%, var(--z3-pane)) l min(c, 0.05) h);
   background-color: var(--z3-pane);`;
 
-// Muted text a few steps under the pane's own text color, for grounds far from the canvas. The
-// contrast colors are set as well: index.css computes them once, on the root.
-const PANE_MUTED = `
-  --z3-muted: color-mix(in oklab, var(--foreground) 78%, var(--z3-pane));
-  --muted-foreground: var(--z3-muted);
-  --contrast-muted-foreground: var(--z3-muted);
-  --contrast-placeholder: var(--z3-muted);
-  --contrast-secondary-label: var(--z3-muted);
-  --contrast-icon-muted: var(--z3-muted);`;
-
-interface Scope {
-  readonly root: string;
-  /** The theme's panes in light and in dark mode. */
-  readonly light: string;
-  readonly dark: string;
-}
-
-// The app's grain (index.css --surface-grain) at about three times the strength, on a finer tile.
-const DREAM_GRAIN = `url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.1'/%3E%3C/svg%3E")`;
-
-// A split's focused title bar, in the looks that set `--z3-band`.
-const band = (theme: string) =>
-  `${theme} [data-z3-split] [data-z3-cell][data-focused] [data-chat-header] { background-color: var(--z3-band); }`;
-
-// `--z3-tint` is how much color a tinted ground takes.
-const LOOKS: Record<Look, (scope: Scope) => string> = {
-  tint: ({ dark }) => `${dark} { --z3-tint: 12%; }`,
-  // The ground is the canvas; color lives in the message bubbles and the focused title bar.
-  ink: ({ root, dark }) =>
-    `${dark} { --z3-tint: 0%; --z3-well: color-mix(in oklab, color-mix(in oklab, var(--z3-pane), var(--foreground) 5%), var(--z3-pop) 6%); --code-background: var(--z3-well); --z3-band: color-mix(in oklab, var(--z3-pop) 18%, var(--z3-pane)); } ${band(`${root}.dark`)}`,
-  // Quiet: no drop under the glass prompt box.
-  haze: ({ root, dark }) =>
-    `${root} { --z3-composer-drop: 0px; } ${dark} { --z3-tint: 3%; --app-chrome-background: transparent; --toolbar-background: transparent; background-image: linear-gradient(to bottom, color-mix(in oklab, var(--z3-pop) 24%, transparent), transparent 6rem); }`,
-  // Haze under film grain: one wide, faint glow of the pane's own color from the top, seen through
-  // a transparent title bar, see-through message bubbles and the glass prompt box. The glow is a
-  // small step in lightness, so text keeps its contrast.
-  dream: ({ root, light, dark }) =>
-    [
-      `${root} { --z3-composer-drop: 0px; }`,
-      `${light} { --z3-tint: 14%; --z3-glow: oklch(from var(--z3-pop) 0.9 min(c, 0.06) h); }`,
-      `${dark} { --z3-tint: 10%; --z3-glow: oklch(from var(--z3-pop) 0.26 min(c, 0.05) h); }`,
-      `${light}, ${dark} { --app-chrome-background: transparent; --toolbar-background: transparent; --message-surface: color-mix(in oklab, var(--z3-pop) 22%, color-mix(in oklab, var(--z3-pane) 70%, transparent)); background-image: ${DREAM_GRAIN}, radial-gradient(140% 60% at 50% 0%, color-mix(in oklab, var(--z3-glow) 35%, transparent), transparent 80%); background-size: 160px 160px, auto; }`,
-      `${light} > [data-slot="sidebar-inset"], ${light} > [data-slot="sidebar-inset"] > .bg-background, ${light} [data-workspace-area], ${light} [data-chat-header], ${dark} [data-chat-header] { background-color: transparent; background-image: none; }`,
-      // Glass rims in place of the hairline dividers: a faint highlight on each pane's top and left
-      // inner edges and a soft shade on its bottom and right, so a seam between panes reads as a ridge.
-      `${root} [data-z3-cell]::before { background-image: none; }`,
-      `${root} [data-z3-cell]::after { content: ""; position: absolute; inset: 0; z-index: 60; pointer-events: none; box-shadow: inset 1px 1px 0 var(--z3-rim-light), inset -1px -1px 0 var(--z3-rim-shade); }`,
-      `${root} { --z3-rim-light: rgb(255 255 255 / 0.35); --z3-rim-shade: rgb(23 17 31 / 0.1); } ${root}.dark { --z3-rim-light: rgb(255 255 255 / 0.06); --z3-rim-shade: rgb(0 0 0 / 0.4); }`,
-      // The focused pane's frame is a lit glass edge: a brighter highlight, its color on the far
-      // edges, and a faint inner glow. A lone pane needs no frame.
-      `${light} { --z3-focus-ring: inset 1px 1px 0 rgb(255 255 255 / 0.8), inset -1px -1px 0 color-mix(in oklab, var(--z3-ink) 24%, transparent), inset 0 0 22px color-mix(in oklab, var(--z3-raw) 26%, transparent); }`,
-      `${dark} { --z3-focus-ring: inset 1px 1px 0 rgb(255 255 255 / 0.2), inset -1px -1px 0 rgb(255 255 255 / 0.07), inset 0 0 24px color-mix(in oklab, var(--z3-raw) 17%, transparent); --z3-well: color-mix(in oklab, var(--z3-pane), var(--foreground) 13%); --code-background: var(--z3-pane); }`,
-      // The frame rounds its corners and takes the place of the pane's rim, so a seam carries at
-      // most two lines (z3.css rounds it to 16px at a window corner).
-      `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused]::before { --z3-frame-radius: 10px; inset: 0; box-shadow: var(--z3-focus-ring); }`,
-      `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused]::after { box-shadow: none; }`,
-      // Move hints are soft light strips on the edge, glowing in the neighbor's color.
-      `${root} [data-z3-move-hint] { --z3-hint-depth: 3px; --z3-hint-length: 28px; --z3-hint-past: 0px; border-radius: 9999px; box-shadow: 0 0 10px 1px color-mix(in oklab, var(--z3-hint) 65%, transparent); }`,
-    ].join(" "),
-  // Full-color grounds and sharp, opaque surfaces: the prompt box sits on paper (light) or a step
-  // off the ground (dark) with an ink edge, popups are opaque, shadows are ink and fall down and
-  // right. The focused title bar, user messages and the active tab are inverted.
-  flat: ({ root, light, dark }) =>
-    [
-      `${light}, ${dark} {${PANE_MUTED} }`,
-      // Chips and links in a user message take its text color. themePalette.ts sets the chip color
-      // only for a theme whose own message colors are inverted; markdown file chips skip it.
-      `${light}, ${dark} { --context-chip-message: var(--contrast-message-foreground); }`,
-      `${light} [data-user-message-bubble], ${dark} [data-user-message-bubble] { --context-chip-message-ink: var(--contrast-message-foreground); --info-foreground: var(--contrast-message-foreground); }`,
-      `${dark} [data-chat-composer-surface] { --context-chip-message-ink: var(--contrast-foreground); }`,
-      // No fades: content meets the title bar at a hard edge (the variable also sets the gap above
-      // the first message).
-      `${light}, ${dark} { --workspace-titlebar-scroll-fade-height: 0px; --contrast-border: var(--border); }`,
-      // The inverted title bar, and the buttons over it; an open right panel takes them off it.
-      band(root),
-      `${root} [data-z3-split] [data-z3-cell][data-focused] :is([data-chat-header], [data-workspace-titlebar-controls]:not(:has(> [aria-hidden="false"])), [data-z3-artifact]) { color: var(--z3-on-band); --z3-band-mark: currentcolor; --contrast-foreground: var(--z3-on-band); --contrast-toolbar-foreground: var(--z3-on-band); --contrast-muted-foreground: color-mix(in oklab, var(--z3-on-band) 80%, var(--z3-band)); --contrast-secondary-label: var(--contrast-muted-foreground); --contrast-icon-muted: var(--contrast-muted-foreground); }`,
-      `${light} { --z3-pane: oklch(from var(--z3-pop) 0.89 min(c * 0.5, 0.06) h); --foreground: var(--z3-ink); --message-surface: var(--z3-ink); --contrast-message-foreground: var(--z3-paper); --z3-accent: oklch(from var(--z3-pop) 0.45 min(c * 1.3, 0.2) h); --z3-band: var(--z3-ink); --z3-on-band: var(--z3-paper); --z3-shade: var(--z3-ink); --z3-edge: var(--z3-ink); --border: color-mix(in oklab, var(--z3-ink) 22%, transparent); }`,
-      `${dark} { --z3-pane: oklch(from var(--z3-pop) 0.3 min(c * 0.4, 0.045) h); --z3-paper: oklch(from var(--z3-pop) 0.4 min(c * 0.4, 0.045) h); --code-background: oklch(from var(--z3-pane) calc(l - 0.07) calc(c * 0.7) h); --z3-band: oklch(from var(--z3-pop) 0.8 min(c * 0.4, 0.08) h); --z3-on-band: var(--z3-ink); --message-surface: var(--z3-band); --contrast-message-foreground: var(--z3-ink); --z3-edge: black; --error-foreground: oklch(0.82 0.11 22); --destructive-foreground: var(--error-foreground); --border: color-mix(in oklab, black 45%, transparent); }`,
-      `${root} { --z3-composer-drop: 3px; --z3-composer-drop-x: 3px; }`,
-      `${light} [data-chat-composer-surface], ${dark} [data-chat-composer-surface] { background-color: var(--z3-paper); }`,
-      `${root} :is(.dropdown-glass, .dialog-glass) { --glass-opacity: 100%; box-shadow: 3px 3px 0 0 var(--z3-shade); }`,
-      `${root} .dropdown-glass, ${root}:not(.dark) .dialog-glass { border-color: var(--z3-shade); }`,
-      `${light} [data-slot="composer-shell"], ${dark} [data-slot="composer-shell"] { --chat-composer-outline: var(--z3-edge); }`,
-      `${root} [data-z3-tabs] [data-active-tab="true"] { background-color: var(--foreground); --contrast-foreground: var(--background); --contrast-muted-foreground: color-mix(in oklab, var(--background) 80%, var(--foreground)); }`,
-    ].join(" "),
-};
-
-/** The theme's CSS: its colors, each pane's colors (`data-z3-hue`, PaneHost.tsx) and its flat look. */
+/** The theme's CSS: its colors, each pane's colors (`data-z3-hue`, PaneHost.tsx) and its look. */
 export function paletteCss(theme: PaletteTheme): string {
   const root = `html[data-theme-id="${theme.id}"]`;
   const light = `${root}:not(.dark) [data-z3-cell][data-z3-hue]`;
   const dark = `${root}.dark [data-z3-cell][data-z3-hue]`;
   return [
-    `${root} { --z3-shade: ${theme.light.shade}; --z3-composer-drop: 2px; }`,
+    `${root} { --z3-shade: ${theme.light.shade}; --z3-composer-drop: 0px; }`,
     `${root}.dark { --z3-shade: ${theme.dark.shade}; }`,
     ...theme.hues.map((hue, slot) => `${root} [data-z3-hue="${slot}"] { --z3-raw: ${hue}; }`),
     `${root} [data-z3-cell][data-z3-hue] {${PANE_RULES} }`,
@@ -465,17 +390,13 @@ export function paletteCss(theme: PaletteTheme): string {
     // On black the accent and the vivid edge go light.
     `${dark} { --z3-accent: oklch(from var(--z3-pop) max(l, 0.74) min(c * 1.1, 0.16) h); --z3-vivid: oklch(from var(--z3-pop) clamp(0.7, l * 1.1, 0.84) min(c * 1.1, 0.16) h); --z3-spark: oklch(from var(--z3-pop) 0.72 min(c * 1.15, 0.16) h); }`,
     `${root} [data-z3-split] [data-z3-cell][data-z3-hue]:not([data-focused]) { filter: saturate(0.55); }`,
-    LOOKS[theme.look]({ root, light, dark }),
     `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused]::before { --z3-hue-line: inset 0 0 0 0.5px var(--z3-vivid); }`,
+    LOOKS[theme.look]({ root, light, dark }),
     // The prompt box is a light sheet on the pane's color.
     `${light} [data-slot="composer-shell"] { --chat-composer-glass-surface: var(--z3-paper); }`,
     // The prompt box is the host, or its main surface under a banner; a banner casts no shadow.
     `${root} [data-slot="composer-host"]:not(:has([data-composer-banner-surface="attached"])), ${root} [data-chat-composer-main-surface] { --tw-shadow: var(--z3-composer-drop-x, 0px) var(--z3-composer-drop) 0 0 var(--z3-shade); }`,
-    // Tiny marks 3px in from each pane corner, clear of the title bar's buttons.
-    theme.cornerDots
-      ? `${root} [data-z3-cell]::after { content: ""; position: absolute; inset: 3px; z-index: 61; pointer-events: none; --z3-dot: radial-gradient(circle, var(--z3-dot-color) 0 0.75px, transparent 1.25px); background: var(--z3-dot) 0 0 / 3px 3px no-repeat, var(--z3-dot) 100% 0 / 3px 3px no-repeat, var(--z3-dot) 0 100% / 3px 3px no-repeat, var(--z3-dot) 100% 100% / 3px 3px no-repeat; } ${root} { --z3-dot-color: color-mix(in oklab, var(--foreground) 45%, transparent); } ${root}.dark { --z3-dot-color: rgb(255 255 255 / 0.85); }`
-      : "",
     // Only the tab bar fades: a dark sidebar shade, black at its top (a flat theme has no fade).
-    `${root}.dark [data-z3-host] { background-color: oklch(from var(--sidebar) calc(l * 0.8) c h); background-image: ${theme.look === "flat" ? "none" : "linear-gradient(to bottom, black, transparent var(--z3-bar))"}; background-size: auto; }`,
+    `${root}.dark [data-z3-host] { background-color: oklch(from var(--sidebar) calc(l * 0.8) c h); background-image: ${theme.look === "flat" || theme.look === "poster" ? "none" : "linear-gradient(to bottom, black, transparent var(--z3-bar))"}; background-size: auto; }`,
   ].join(" ");
 }

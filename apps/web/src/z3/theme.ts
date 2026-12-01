@@ -10,10 +10,11 @@ import {
   updateCustomTheme,
 } from "../themePalette";
 import { PALETTE_THEMES, paletteCss, type PaletteTheme } from "./palettes";
+import { bakeTextures } from "./textures";
 
 export const Z3_THEME_ID = "z3";
 /** Raise with every palette change, so stored copies update. */
-const THEME_VERSION = 49;
+const THEME_VERSION = 50;
 const ADOPTED_KEY = "z3code:theme-adopted";
 const SELECTED_KEY = "z3code:theme-selected";
 /** Raise to select the z3 theme again on every install. */
@@ -33,17 +34,50 @@ interface Palette {
   readonly onSecond: string;
   readonly cursor: string;
   readonly selection: string;
+  readonly ground?: string | undefined;
+  readonly side?: string | undefined;
 }
 
 /** Muted and status text's contrast on the ground; a pane's tint takes it toward 4.5, a light faded pane's opacity (z3.css) to 3. */
 const MUTED_CONTRAST = 7.5;
 
+/** Theme colors are literal: the app rejects `color-mix()`. */
+function mixHex(from: string, to: string, share: number): string {
+  const channel = (hex: string, at: number) => Number.parseInt(hex.slice(at, at + 2), 16);
+  const mixed = [1, 3, 5].map((at) =>
+    Math.round(channel(from, at) * (1 - share) + channel(to, at) * share),
+  );
+  return `#${mixed.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** The sidebar's colors on a ground of its own; its rows are that ground, inked. */
+function sidebarColors(appearance: "light" | "dark", side: string, tint: string, ink: string) {
+  const { sidebarMutedForeground } = createVividThemeColors(appearance, side, tint);
+  const inked = (share: number) => mixHex(side, ink, share / 100);
+  return {
+    sidebar: side,
+    sidebarForeground: ink,
+    sidebarMutedForeground,
+    sidebarControlSurface: inked(8),
+    sidebarRowHover: inked(7),
+    sidebarRowActive: inked(13),
+    sidebarRowSelected: inked(15),
+    sidebarBorder: inked(20),
+  };
+}
+
 // The app icon's colors (assets/z3/app-icon.svg): teal ground, cream ink, one amber accent.
 function fromIcon(appearance: "light" | "dark", palette: Palette): ThemeColors {
-  const vivid = createVividThemeColors(appearance, palette.bg, palette.tint);
-  const readable = (color: string) => readableThemeColorOn(color, palette.bg, MUTED_CONTRAST);
+  const { bg, ground = bg, side } = palette;
+  const vivid = createVividThemeColors(appearance, bg, palette.tint);
+  // Text stands on both grounds; the bolder one asks for more.
+  const readable = (color: string) => readableThemeColorOn(color, ground, MUTED_CONTRAST);
   return {
     ...vivid,
+    canvas: ground,
+    chrome: ground,
+    toolbar: ground,
+    ...(side === undefined ? {} : sidebarColors(appearance, side, palette.tint, palette.fg)),
     mutedForeground: readable(vivid.mutedForeground),
     placeholder: readable(vivid.placeholder),
     secondaryLabel: readable(vivid.secondaryLabel),
@@ -116,6 +150,8 @@ function fromPalette(theme: PaletteTheme): ThemeDefinition {
       onSecond: variant.onNeutral,
       cursor: variant.neutral,
       selection: variant.selection,
+      ground: variant.ground,
+      side: variant.side,
     });
   };
   const dark = colors("dark");
@@ -137,9 +173,23 @@ export function adoptZ3Theme(): void {
   try {
     installThemes();
     selectZ3Theme();
+    bakeWithTheme();
   } catch (error) {
     console.warn("[z3] theme not installed; stock theme stays", error);
   }
+}
+
+/** Draws a theme's textures when it is first shown. */
+function bakeWithTheme(): void {
+  const root = document.documentElement;
+  const bake = () => {
+    const css = THEMES.find((theme) => theme.id === root.dataset.themeId)?.css ?? "";
+    bakeTextures(css).catch((error: unknown) =>
+      console.warn("[z3] textures not drawn; panes show plain grounds", error),
+    );
+  };
+  new MutationObserver(bake).observe(root, { attributeFilter: ["data-theme-id"] });
+  bake();
 }
 
 function installThemes(): void {

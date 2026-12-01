@@ -27,7 +27,21 @@ It builds `z3code.app` from this checkout, copies it to `/Applications`, signs i
 - Each pane has a one-line title bar with its thread. Panel buttons and the project card show on the focused pane only. In a new thread, the project name in the title is the project picker: a search list of the known projects, and Add project.
 - Panes draw their text 40% of the way to black or white. In a split the focused pane gets a hairline frame that stands on the dividers and on the rule under the tab bar, so a seam is one line; in a flat theme its title bar is inverted too (ink in light mode, a light tone of its color in dark mode). In the Mac app the frame rounds with the window at a bottom window corner. A veil of their own ground fades the other panes (to low contrast in dark mode), and they lose about half their color; a mode fades them further and dims the sidebar. The fade is not `opacity`, which would leave the frosted prompt box no ground to blur. Focus may change only what an element does not pass down (`filter`, a pseudo-element): a variable on the pane would restyle every element in it, and a focus rule that ends in a common tag or attribute restyles each match.
 - UI text runs one step under the chat text. Every color comes from the active theme.
-- A palette theme (`kida`, `figure8`, `vanisher`, `brat`, `mdvln`, `phoenix`, `vegas`, `moonlight`, `boards`, `gelato`, `louie`; after `z3` in Settings; `palettes.ts`) gives each pane one of its 4 colors, the same set in light and dark. The color, with more chroma, fills the pane's ground tint, focus ring and message bubbles, and a vivid tone of it fills the send button; text stays near-black or near-white, and links, file chips and icons take the hue at a readable lightness. Code, cards and hover fills sit a shade off the pane's own ground, so they follow its color (code is lighter in light mode, darker in a flat theme's dark mode; in light mode the prompt box is a light sheet). The sidebar and tab bar keep the palette's neutral. Shadows have no blur and fall straight down (down and right in a flat theme), and only the tab bar fades, to black at its top (flat themes: no fade). A new pane takes a random one of the colors its tab uses least and keeps it for life; a new tab leads with a color the other tabs lead with least (`paintLeaves` in `layout.ts`). The focused pane's hairline takes its color. Each theme picks a `look` for its panes (`LOOKS`). The `flat` look (`gelato`, `louie`, `brat`) fills panes with their color in both modes, puts the prompt box on paper (light) or a step off the ground (dark) with an ink edge, casts ink shadows, makes popups opaque, draws no gradients (content meets the title bar at a hard edge, and the tab bar has no fade) and inverts user messages and the active tab. The `dream` look (`vegas`) lays a faint wash of the pane's own color, from the top, and a film grain under a transparent title bar, see-through message bubbles and the glass prompt box, and its panes meet at glass rims (a faint highlight on the top and left inner edges, a soft shade on the bottom and right) in place of hairline dividers, its focused pane's frame is a lit glass edge with 10px corners in place of the pane's rim (a brighter highlight, a soft far edge, a faint inner glow of its color), so a seam carries at most two lines, and its move hints are soft glowing strips; the wash is a small step in lightness, so text keeps its contrast (the contrast audit cannot see gradients: check this look by sampling pixels). The other looks tint light panes and keep dark ones near-black; `ink` gives a dark split's focused title bar a little of its color, and `haze` drops the prompt box's shadow. `vanisher` marks each pane's corners with a tiny dot (`cornerDots`). Settings shows a palette theme as a band of its colors on the mode's ground (`components/settings/ThemePreviewCircles.tsx`).
+- A palette theme (`kida`, `figure8`, `vanisher`, `brat`, `mdvln`, `phoenix`, `vegas`, `moonlight`, `boards`, `gelato`, `louie`; after `z3` in Settings; `palettes.ts`) gives each pane one of its 4 colors, the same set in light and dark. The color fills the pane's ground tint, focus ring and message bubbles, and a vivid tone of it fills the send button; text stays near-black or near-white, and links, file chips and icons take the hue at a readable lightness. Code, cards and hover fills sit a shade off the pane's own ground. The sidebar and tab bar keep the palette's neutral, or a ground of the theme's own (`ground`, `side`). A new pane takes a random one of the colors its tab uses least and keeps it for life; a new tab leads with a color the other tabs lead with least (`paintLeaves` in `layout.ts`). Settings shows a palette theme as a band of its colors on the mode's ground (`components/settings/ThemePreviewCircles.tsx`).
+- Each palette theme has a `look` of its own (`looks.ts`), so no two read alike:
+  - `burn` (`phoenix`): near-black red under grit, charred at its foot, with a red-hot title bar, a line of sparks and a glowing frame. Light mode prints the same marks on warm paper.
+  - `glitch` (`kida`): a charred title bar over a cold ground, faint scan lines, and a red and blue split in place of the focus frame.
+  - `mural` (`figure8`): a lavender wall, ink line work, a red stripe under the focused title.
+  - `dotted` (`vanisher`): navy paper, dotted seams, corner marks and one gold coin.
+  - `poster` (`brat`): `flat`, with the color itself edge to edge in light mode and black with the color on every mark in dark mode.
+  - `print` (`mdvln`): silver greys under grain, steel title bars, one orange square in the window's corner.
+  - `dream` (`vegas`): a faint wash under film grain, glass rims in place of dividers, a lit glass edge round the focused pane.
+  - `clipping` (`moonlight`): deep ink grounds, a newsprint title strip with a green margin, red accents.
+  - `faded` (`boards`): bleached teal with dust, and a rounded print border round the focused pane.
+  - `flat` (`gelato`): full-color grounds, sharp ink shadows down and right, opaque popups, no fades, an inverted title bar, user messages and active tab.
+  - `gouache` (`louie`): gallery paper, and a thin rule of the pane's own paint under the focused title.
+- Text comes first: a look draws no pictures or shapes behind text. Its character sits in the title bar, the edges, the sidebar and the colors; a ground carries at most fine grain, and stays near-black or near-white (only `poster` in light mode is a full color).
+- A look's textures are SVG markup that `textures.ts` draws to bitmaps once, when the theme is first shown: an SVG background draws again, filters and all, on each raster of its pane, and a tab switch rasters every pane. A look adds no animation, no blur and no repeating gradient.
 - The first launch selects the z3 theme, the wide chat width and the grouped sidebar; Settings can change them.
 
 ## Keys
@@ -59,11 +73,13 @@ Stock commands that moved off a mode key: file picker Cmd+Alt+P, new chat Cmd+Sh
 1. Ask the user for the theme's name. Do not choose one.
 2. Take the colors from the source itself (cluster its pixels), never from memory. Never name the artwork, album, film or other media that inspired a theme: not in code, comments, commits, docs or anywhere else in the repo. The theme's name may hint at it.
 3. Add one `PaletteTheme` to `PALETTE_THEMES` in `apps/web/src/z3/palettes.ts`. Give exactly 4 `hues`: the source's true colors, used in both modes. Each of `light` and `dark` needs a background, a text color and one neutral. Stay inside the source's palette; do not invent extra colors.
-   Pick the `look` that suits the source: `flat` for full-color grounds, else one that keeps the dark ground near-black.
+   Give it a `look` in `apps/web/src/z3/looks.ts` that suits the source and reads like no other theme's. Draw textures with `texture()`.
 4. Raise `THEME_VERSION` in `apps/web/src/z3/theme.ts`, so installed copies update.
 5. Run the color check below.
 
 No other file changes. `theme.ts` builds the theme, `paletteCss` writes the CSS that colors the panes, and Settings draws the color strip.
+
+Keep it fast: compare a tab switch and a focus move (raster time in a trace, 4 panes) with `z3` and with the slowest present theme.
 
 ## Checking colors (for agents)
 
@@ -74,7 +90,7 @@ Run this after any change to a theme, a palette, a color in `z3.css` or a text c
 3. Fix each failure at its source, then run it again until the list is empty.
 4. Look at screenshots of a light and a dark theme, and at Settings → Appearance: each light icon must look light.
 
-The audit sees only text on screen. It ignores background gradients, images and gradient-filled (shimmer) text, and skips hover-only and `aria-hidden` text. It reads open shadow roots, so diffs count. Check text it cannot reach, such as error rows, by hand.
+The audit sees only text on screen. It ignores background gradients, images and gradient-filled (shimmer) text, and skips hover-only and `aria-hidden` text. It reads open shadow roots, so diffs count. Check text it cannot reach, such as error rows, by hand. For a look with a texture or a gradient, sample the screenshot's pixels under each text.
 
 ## Checking corners (for agents)
 
