@@ -28,20 +28,20 @@ It builds `z3code.app` from this checkout, copies it to `/Applications`, signs i
 - Panes draw their text 40% of the way to black or white. In a split the focused pane gets a hairline frame that stands on the dividers and on the rule under the tab bar, so a seam is one line; in a flat theme its title bar is inverted too (ink in light mode, a light tone of its color in dark mode). In the Mac app the frame rounds with the window at a bottom window corner. A veil of their own ground fades the other panes (to low contrast in dark mode), and they lose about half their color; a mode fades them further and dims the sidebar. The fade is not `opacity`, which would leave the frosted prompt box no ground to blur. Focus may change only what an element does not pass down (`filter`, a pseudo-element): a variable on the pane would restyle every element in it, and a focus rule that ends in a common tag or attribute restyles each match.
 - UI text runs one step under the chat text. Every color comes from the active theme.
 - A palette theme (`kida`, `figure8`, `vanisher`, `brat`, `mdvln`, `phoenix`, `vegas`, `moonlight`, `boards`, `gelato`, `louie`; after `z3` in Settings; `palettes.ts`) gives each pane one of its 4 colors, the same set in light and dark. The color fills the pane's ground tint, focus ring and message bubbles, and a vivid tone of it fills the send button; text stays near-black or near-white, and links, file chips and icons take the hue at a readable lightness. Code, cards and hover fills sit a shade off the pane's own ground. The sidebar and tab bar keep the palette's neutral, or a ground of the theme's own (`ground`, `side`). A new pane takes a random one of the colors its tab uses least and keeps it for life; a new tab leads with a color the other tabs lead with least (`paintLeaves` in `layout.ts`). Settings shows a palette theme as a band of its colors on the mode's ground (`components/settings/ThemePreviewCircles.tsx`).
-- Each palette theme has a `look` of its own (`looks.ts`), so no two read alike:
-  - `burn` (`phoenix`): deep red on a short, abrupt dotted edge of soot behind the prompt box, with a red-hot title bar, a line of sparks and a glowing frame. Light mode prints the same marks on warm paper.
-  - `glitch` (`kida`): a charred title bar over a cold ground, faint scan lines, and a red and blue split in place of the focus frame.
-  - `mural` (`figure8`): a lavender wall, ink line work, a red stripe under the focused title.
-  - `dotted` (`vanisher`): navy paper, dotted seams, corner marks and one gold coin.
-  - `poster` (`brat`): `flat`, with the color itself edge to edge in light mode and black with the color on every mark in dark mode.
-  - `print` (`mdvln`): silver greys under grain, steel title bars, one orange square in the window's corner.
-  - `dream` (`vegas`): a faint wash under film grain, glass rims in place of dividers, a lit glass edge round the focused pane.
-  - `clipping` (`moonlight`): deep ink grounds, a newsprint title strip with a green margin, red accents.
-  - `faded` (`boards`): bleached teal with dust, and a rounded print border round the focused pane.
+- Each palette theme has a `look` of its own (`looks.ts`) carried across its title bar, focus frame, move hints, and tab strip, so no two read alike:
+  - `burn` (`phoenix`): deep red on a short, abrupt, multi-scale stochastic soot edge with pinpoint ember sparks along the crest, a charred oxblood header, and faceted ember edge marks. Light mode prints the same marks on smoked ash paper.
+  - `glitch` (`kida`): cold alpine slate with a split vermilion-to-ice header rule, a crisp glacier frame with a vermilion top-left bracket, chamfered edge shards, and chipped angular tabs.
+  - `mural` (`figure8`): quiet lavender stucco with matte plaster tooth, a softly lifted title bar over a single oxblood hairline, a subtle plum-ink frame, and tinted architectural loop edge marks.
+  - `dotted` (`vanisher`): quiet navy paper, dotted seams between inactive panes, corner registration dots, one gold coin, a brass-gold horizon rule, and horizon half-disc edge marks.
+  - `poster` (`brat`): blunt flat poster with a bold 2 px square frame fused to its solid title bar, zero drop shadows, solid square edge blocks, lowercase condensed tab labels, and a clean chalk veil on light inactive panes.
+  - `print` (`mdvln`): archival silver greys under fine grain, flat matte headers, Swiss registration bar edge marks, and one inset orange square inside the tab bar's right end.
+  - `dream` (`vegas`): a faint wash under film grain, glass rims in place of dividers, a crisp two-tone prismatic lit glass edge round the focused pane, glowing light-strip edge marks, and a glass-rim active tab.
+  - `clipping` (`moonlight`): deep nocturnal ink grounds, a twilight-plum header with a wine-crimson stamp hairline, a plum frame, and book-ribbon edge marks.
+  - `faded` (`boards`): sun-bleached archival teal with warm sunlit lower wash, sparse 16 mm dust, a rounded 35 mm slide-mount focus border, and twin sprocket edge ticks.
   - `flat` (`gelato`): full-color grounds, sharp ink shadows down and right, opaque popups, no fades, an inverted title bar, user messages and active tab.
-  - `gouache` (`louie`): gallery paper, and a thin rule of the pane's own paint under the focused title.
+  - `gouache` (`louie`): matte gouache washes on warm studio linen, a natural-width dry-brush pigment stroke under the focused title, paint-dab edge marks, and lead-hue sidebar swatches.
 - Text comes first: a look draws no pictures or shapes behind text. Its character sits in the title bar, the edges, the sidebar and the colors; a ground carries at most fine grain, and stays near-black or near-white (only `poster` in light mode is a full color).
-- A look's textures are SVG markup that `textures.ts` draws to bitmaps once, when the theme is first shown: an SVG background draws again, filters and all, on each raster of its pane, and a tab switch rasters every pane. A look adds no animation, no blur and no repeating gradient.
+- A look's textures are drawn once to 2x bitmaps on an `OffscreenCanvas` by `textures.ts` when the theme is first shown: live SVG filters draw again on each raster of a pane, and a tab switch rasters every pane. A look adds no animation, no blur and no repeating gradient.
 - The first launch selects the z3 theme, the wide chat width and the grouped sidebar; Settings can change them.
 
 ## Keys

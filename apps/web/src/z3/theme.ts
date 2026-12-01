@@ -14,7 +14,7 @@ import { bakeTextures } from "./textures";
 
 export const Z3_THEME_ID = "z3";
 /** Raise with every palette change, so stored copies update. */
-const THEME_VERSION = 52;
+const THEME_VERSION = 57;
 const ADOPTED_KEY = "z3code:theme-adopted";
 const SELECTED_KEY = "z3code:theme-selected";
 /** Raise to select the z3 theme again on every install. */
@@ -38,8 +38,8 @@ interface Palette {
   readonly side?: string | undefined;
 }
 
-/** Muted and status text's contrast on the ground; a pane's tint takes it toward 4.5, a light faded pane's opacity (z3.css) to 3. */
-const MUTED_CONTRAST = 7.5;
+/** Muted and status text's contrast on the ground; a pane's tint takes it toward 4.5, a light faded pane's veil (z3.css) to 3. */
+const MUTED_CONTRAST = 8.4;
 
 /** Theme colors are literal: the app rejects `color-mix()`. */
 function mixHex(from: string, to: string, share: number): string {

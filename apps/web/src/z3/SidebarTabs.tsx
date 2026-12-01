@@ -151,6 +151,8 @@ export function SidebarTabGroup({ tab, children }: { tab: SidebarTab; children: 
           onClick={() => activateTabById(tab.id)}
         >
           <span
+            data-z3-tab-badge
+            data-z3-hue={tab.panes[0]?.hue}
             className={cn(
               "flex size-4 shrink-0 items-center justify-center rounded-sm text-3xs tabular-nums",
               tab.active

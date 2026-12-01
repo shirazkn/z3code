@@ -25,14 +25,15 @@ export interface PaletteTheme {
   readonly dark: PaletteVariant;
 }
 
-// Snow and slate under a charred sky; glacier blue, and one loud red.
+// Snow and slate under a cold alpine sky; glacier blue, and one crisp vermilion.
 const KIDA: PaletteTheme = {
   id: "kida",
   label: "kida",
   look: "glitch",
   hues: ["#7f9ab0", "#2f6fb0", "#c9392f", "#a2603a"],
   dark: {
-    bg: "#0d0b0a",
+    bg: "#0a0e14",
+    side: "#0f151e",
     fg: "#e6edf2",
     neutral: "#aebdcb",
     neutralHover: "#cdd9e3",
@@ -41,40 +42,42 @@ const KIDA: PaletteTheme = {
     shade: "#000000",
   },
   light: {
-    bg: "#eef2f5",
+    bg: "#edf2f6",
+    side: "#e4ecf2",
     fg: "#101a23",
-    neutral: "#3d4c5c",
-    neutralHover: "#2a3642",
+    neutral: "#384b5e",
+    neutralHover: "#253442",
     onNeutral: "#f6f9fb",
     selection: "#d3dde6",
     shade: "rgb(17 26 35 / 0.3)",
   },
 };
 
-// Ink and red bands on a lavender wall, with a dusty rose.
+// Sunlit lavender stucco, muted ink, and a whisper of oxblood red.
 const FIGURE8: PaletteTheme = {
   id: "figure8",
   label: "figure8",
   look: "mural",
-  hues: ["#c63026", "#c4b3c3", "#8d7a92", "#d4a5a5"],
+  hues: ["#b83a32", "#c4b3c3", "#8d7a92", "#cf9fa1"],
   dark: {
-    bg: "#060507",
-    fg: "#f6eef4",
+    bg: "#0b090f",
+    side: "#110e17",
+    fg: "#f4ecf3",
     neutral: "#c9b9cb",
     neutralHover: "#e3d4dc",
-    onNeutral: "#0d0b10",
+    onNeutral: "#0e0b12",
     selection: "#3a2a33",
     shade: "#000000",
   },
   light: {
-    bg: "#fbf7f5",
-    side: "#f8f4f7",
-    fg: "#0d0b10",
-    neutral: "#2f2a30",
-    neutralHover: "#131115",
-    onNeutral: "#fbf7f5",
+    bg: "#f6f1f5",
+    side: "#efe9ef",
+    fg: "#110d15",
+    neutral: "#3a3140",
+    neutralHover: "#1c1721",
+    onNeutral: "#faf7fa",
     selection: "#e3d4dc",
-    shade: "rgb(13 11 16 / 0.3)",
+    shade: "rgb(17 13 21 / 0.25)",
   },
 };
 
@@ -85,8 +88,8 @@ const VANISHER: PaletteTheme = {
   look: "dotted",
   hues: ["#5a6f97", "#9fabc0", "#7c8bab", "#d2b274"],
   dark: {
-    bg: "#10182a",
-    side: "#162033",
+    bg: "#0c1424",
+    side: "#0f182a",
     fg: "#e9eef6",
     neutral: "#a9b5ca",
     neutralHover: "#cad3e2",
@@ -95,7 +98,8 @@ const VANISHER: PaletteTheme = {
     shade: "#000000",
   },
   light: {
-    bg: "#edf0f5",
+    bg: "#edf0f6",
+    side: "#e4e9f2",
     fg: "#131c2d",
     neutral: "#38476a",
     neutralHover: "#27334f",
@@ -105,70 +109,72 @@ const VANISHER: PaletteTheme = {
   },
 };
 
-// One green, at four strengths close enough to read as one.
+// One acid green at four tight strengths close enough to read as one flat sheet.
 const BRAT: PaletteTheme = {
   id: "brat",
   label: "brat",
   look: "poster",
-  hues: ["#8bcf00", "#a2dc2c", "#79bb00", "#b9e560"],
+  hues: ["#8ace00", "#97d81c", "#7ec100", "#a2df34"],
   dark: {
-    bg: "#040600",
+    bg: "#050701",
+    side: "#090d02",
     fg: "#f1fadc",
-    neutral: "#8bcf00",
-    neutralHover: "#a2dc2c",
+    neutral: "#8ace00",
+    neutralHover: "#a2df34",
     onNeutral: "#070a00",
     selection: "#2c4200",
-    shade: "#4f7600",
+    shade: "#000000",
   },
   light: {
-    bg: "#f1f9dc",
-    ground: "#8bcf00",
-    side: "#8bcf00",
+    bg: "#eef7d8",
+    ground: "#8ace00",
+    side: "#8ace00",
     fg: "#070a00",
-    neutral: "#141a02",
+    neutral: "#0b0f02",
     neutralHover: "#000000",
-    onNeutral: "#a2dc2c",
+    onNeutral: "#97d81c",
     selection: "#c5ec74",
     shade: "#070a00",
   },
 };
 
-// Silver greys between black and white; the orange is the one color.
+// Archival silver greys between black and white; the orange is the lone color mark.
 const MDVLN: PaletteTheme = {
   id: "mdvln",
   label: "mdvln",
   look: "print",
   hues: ["#ed7739", "#b8b8b8", "#8a8a8a", "#d6d6d6"],
   dark: {
-    bg: "#0c0c0c",
-    side: "#151517",
+    bg: "#0b0b0c",
+    side: "#121214",
     fg: "#f2f2f2",
-    neutral: "#c9c9c9",
-    neutralHover: "#e9e9e9",
-    onNeutral: "#0e0e0e",
-    selection: "#3a3a3a",
+    neutral: "#c9c9ce",
+    neutralHover: "#e9e9ec",
+    onNeutral: "#0e0e10",
+    selection: "#3a3a3e",
     shade: "#000000",
   },
   light: {
-    bg: "#e9e9e9",
-    side: "#dcdcde",
-    fg: "#0e0e0e",
-    neutral: "#37373a",
-    neutralHover: "#1c1c1c",
-    onNeutral: "#f4f4f4",
-    selection: "#cfcfcf",
-    shade: "rgb(14 14 14 / 0.3)",
+    bg: "#f0f0f2",
+    side: "#e6e6e9",
+    fg: "#101012",
+    neutral: "#343438",
+    neutralHover: "#18181a",
+    onNeutral: "#f6f6f7",
+    selection: "#d4d4d8",
+    shade: "rgb(16 16 18 / 0.25)",
   },
 };
 
-// Blood red to black, with scarlet and the pale orange of a flare.
+// Deep oxblood and charred soot, with glowing ember sparks on dark or warm ash paper.
 const PHOENIX: PaletteTheme = {
   id: "phoenix",
   label: "phoenix",
   look: "burn",
   hues: ["#c61912", "#ec5a35", "#91100a", "#ea9a61"],
   dark: {
-    bg: "#0b0201",
+    bg: "#0a0201",
+    side: "#120403",
     fg: "#fff1e2",
     neutral: "#f0a58a",
     neutralHover: "#ffc4ac",
@@ -177,26 +183,27 @@ const PHOENIX: PaletteTheme = {
     shade: "#000000",
   },
   light: {
-    bg: "#fff0e4",
-    ground: "#f68168",
-    side: "#f68168",
-    fg: "#190302",
-    neutral: "#4a0d08",
-    neutralHover: "#2b0504",
-    onNeutral: "#ffeadb",
-    selection: "#ffcdb5",
-    shade: "rgb(25 3 2 / 0.4)",
+    bg: "#faf1ea",
+    ground: "#efe0d6",
+    side: "#ead8cc",
+    fg: "#1a0402",
+    neutral: "#5c110a",
+    neutralHover: "#380704",
+    onNeutral: "#fff2e8",
+    selection: "#f5cdbc",
+    shade: "rgb(26 4 2 / 0.35)",
   },
 };
 
-// Red flame and apricot on indigo and plum.
+// Red flame and apricot on indigo and plum glass.
 const VEGAS: PaletteTheme = {
   id: "vegas",
   label: "vegas",
   look: "dream",
   hues: ["#e6583a", "#6a66b0", "#a0709a", "#e3955a"],
   dark: {
-    bg: "#080713",
+    bg: "#090715",
+    side: "#100d21",
     fg: "#ece8f4",
     neutral: "#aea8e0",
     neutralHover: "#cbc6f0",
@@ -205,7 +212,8 @@ const VEGAS: PaletteTheme = {
     shade: "#000000",
   },
   light: {
-    bg: "#f2f0fa",
+    bg: "#f3f1fa",
+    side: "#ebe8f7",
     fg: "#15122a",
     neutral: "#484380",
     neutralHover: "#332f60",
@@ -215,42 +223,43 @@ const VEGAS: PaletteTheme = {
   },
 };
 
-// A blue moon, a red stamp, a green margin and a purple where ink overlaps, on black.
+// Nocturnal plum, indigo, wine, and botanical pine on archival press stock.
 const MOONLIGHT: PaletteTheme = {
   id: "moonlight",
   label: "moonlight",
   look: "clipping",
-  hues: ["#3a5a94", "#b82455", "#2f7d3c", "#6d4688"],
+  hues: ["#3a5a94", "#b0325b", "#38724b", "#775096"],
   dark: {
-    bg: "#050506",
-    side: "#101012",
-    fg: "#ededea",
-    neutral: "#b9b9b4",
-    neutralHover: "#d8d8d3",
-    onNeutral: "#0c0c0c",
-    selection: "#2b3a5e",
+    bg: "#07060b",
+    side: "#110f19",
+    fg: "#eeece8",
+    neutral: "#c3b8d1",
+    neutralHover: "#ddd4e8",
+    onNeutral: "#0e0b14",
+    selection: "#2d2542",
     shade: "#000000",
   },
   light: {
-    bg: "#e9e8e3",
-    fg: "#131313",
-    neutral: "#44443f",
-    neutralHover: "#2b2b28",
-    onNeutral: "#f6f5f1",
-    selection: "#ccd4e6",
-    shade: "rgb(19 19 19 / 0.3)",
+    bg: "#ececf2",
+    side: "#e2e2ec",
+    fg: "#13121a",
+    neutral: "#493963",
+    neutralHover: "#332549",
+    onNeutral: "#f6f5fa",
+    selection: "#d5d2e6",
+    shade: "rgb(19 18 26 / 0.25)",
   },
 };
 
-// One faded teal at four strengths.
+// Sun-bleached vintage teal at four warm-washed strengths.
 const BOARDS: PaletteTheme = {
   id: "boards",
   label: "boards",
   look: "faded",
-  hues: ["#51b3ab", "#8bd2d5", "#4eaa95", "#3e7886"],
+  hues: ["#56aba5", "#86c4c6", "#58a290", "#497b87"],
   dark: {
-    bg: "#071c1c",
-    side: "#0c2727",
+    bg: "#061919",
+    side: "#0b2323",
     fg: "#e6f6f4",
     neutral: "#8fcfca",
     neutralHover: "#b8e3df",
@@ -259,15 +268,15 @@ const BOARDS: PaletteTheme = {
     shade: "#000000",
   },
   light: {
-    bg: "#e4f6f4",
-    ground: "#bfe6e4",
-    side: "#a9dcda",
-    fg: "#06211f",
-    neutral: "#1d5552",
-    neutralHover: "#123c3a",
-    onNeutral: "#f2fdfc",
-    selection: "#9fd8d6",
-    shade: "rgb(6 33 31 / 0.3)",
+    bg: "#eaf4f1",
+    ground: "#d2e7e3",
+    side: "#c7e0dc",
+    fg: "#072220",
+    neutral: "#1e5451",
+    neutralHover: "#133b39",
+    onNeutral: "#f4fbf9",
+    selection: "#b0d9d4",
+    shade: "rgb(7 34 32 / 0.28)",
   },
 };
 
@@ -297,30 +306,31 @@ const GELATO: PaletteTheme = {
   },
 };
 
-// Lilac blossom, leaf, sand and a cool slate on gallery paper.
+// Lilac blossom, leaf, sand and cool slate gouache on warm studio linen.
 const LOUIE: PaletteTheme = {
   id: "louie",
   label: "louie",
   look: "gouache",
   hues: ["#a79ec8", "#8aa83a", "#cbab78", "#638da1"],
   dark: {
-    bg: "#0f1014",
-    side: "#191a1f",
+    bg: "#100f0d",
+    side: "#191714",
     fg: "#f2efe4",
-    neutral: "#c9c5b4",
-    neutralHover: "#e2dfd0",
-    onNeutral: "#121216",
-    selection: "#34353f",
+    neutral: "#ccc6b4",
+    neutralHover: "#e4dfd0",
+    onNeutral: "#14130f",
+    selection: "#36332b",
     shade: "#000000",
   },
   light: {
-    bg: "#f4f2ea",
+    bg: "#f3efe5",
+    side: "#ece7da",
     fg: "#17180f",
-    neutral: "#4d4b3c",
-    neutralHover: "#37362a",
+    neutral: "#4b4838",
+    neutralHover: "#353327",
     onNeutral: "#faf9f4",
     selection: "#e0dccb",
-    shade: "rgb(24 24 15 / 0.3)",
+    shade: "rgb(24 24 15 / 0.28)",
   },
 };
 
@@ -375,6 +385,7 @@ export function paletteCss(theme: PaletteTheme): string {
   const root = `html[data-theme-id="${theme.id}"]`;
   const light = `${root}:not(.dark) [data-z3-cell][data-z3-hue]`;
   const dark = `${root}.dark [data-z3-cell][data-z3-hue]`;
+  const defaultFrameWidth = theme.look === "flat" ? "0.5px" : "1px";
   return [
     `${root} { --z3-shade: ${theme.light.shade}; --z3-composer-drop: 0px; }`,
     `${root}.dark { --z3-shade: ${theme.dark.shade}; }`,
@@ -389,14 +400,20 @@ export function paletteCss(theme: PaletteTheme): string {
     `${root} [data-z3-cell] .diff-render-surface { --code-background: inherit; }`,
     // On black the accent and the vivid edge go light.
     `${dark} { --z3-accent: oklch(from var(--z3-pop) max(l, 0.74) min(c * 1.1, 0.16) h); --z3-vivid: oklch(from var(--z3-pop) clamp(0.7, l * 1.1, 0.84) min(c * 1.1, 0.16) h); --z3-spark: oklch(from var(--z3-pop) 0.72 min(c * 1.15, 0.16) h); }`,
-    `${root} [data-z3-split] [data-z3-cell][data-z3-hue]:not([data-focused]) { filter: saturate(0.55); }`,
-    `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused]::before { --z3-hue-line: inset 0 0 0 0.5px var(--z3-vivid); }`,
+    `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused]::before { --z3-hue-line: inset 0 0 0 ${defaultFrameWidth} var(--z3-vivid); }`,
     LOOKS[theme.look]({ root, light, dark }),
     // The prompt box is a light sheet on the pane's color.
     `${light} [data-slot="composer-shell"] { --chat-composer-glass-surface: var(--z3-paper); }`,
     // The prompt box is the host, or its main surface under a banner; a banner casts no shadow.
     `${root} [data-slot="composer-host"]:not(:has([data-composer-banner-surface="attached"])), ${root} [data-chat-composer-main-surface] { --tw-shadow: var(--z3-composer-drop-x, 0px) var(--z3-composer-drop) 0 0 var(--z3-shade); }`,
-    // Only the tab bar fades: a dark sidebar shade, black at its top (a flat theme has no fade).
-    `${root}.dark [data-z3-host] { background-color: oklch(from var(--sidebar) calc(l * 0.8) c h); background-image: ${theme.look === "flat" || theme.look === "poster" ? "none" : "linear-gradient(to bottom, black, transparent var(--z3-bar))"}; background-size: auto; }`,
+    ...(theme.look === "flat"
+      ? []
+      : [
+          // Inactive composers drop their shadow and soften their outline so only the focused prompt leads.
+          `${root} [data-z3-split] [data-z3-cell]:not([data-focused]) :is([data-slot="composer-host"], [data-chat-composer-main-surface]) { box-shadow: none; }`,
+          `${root} [data-z3-split] [data-z3-cell]:not([data-focused]) :is([data-slot="composer-host"], [data-chat-composer-main-surface])::after { border-color: color-mix(in oklab, var(--foreground) 12%, transparent); }`,
+        ]),
+    // The dark tab bar takes the sidebar's own ground with a quiet top vignette (flat/poster stay crisp).
+    `${root}.dark [data-z3-host] { background-color: ${theme.look === "flat" ? "oklch(from var(--sidebar) calc(l * 0.8) c h)" : "var(--sidebar)"}; background-image: ${theme.look === "flat" || theme.look === "poster" ? "none" : "linear-gradient(to bottom, rgb(0 0 0 / 0.32), transparent var(--z3-bar))"}; background-size: auto; }`,
   ].join(" ");
 }

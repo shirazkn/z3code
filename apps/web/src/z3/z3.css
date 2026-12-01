@@ -316,30 +316,42 @@ html[data-theme-id="ember"].dark [data-z3-host] {
     color-mix(in oklab, var(--muted-foreground) var(--appearance-contrast-base), var(--background)),
     var(--appearance-contrast-target) 40%
   );
+  --contrast-placeholder: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--muted-foreground) var(--appearance-contrast-base), var(--background)),
+    var(--appearance-contrast-target) 44%
+  );
 }
 
-/* In a split a veil of the pane's ground fades the content of the other panes; a mode fades it
-   further. Not opacity: that would leave glass no ground to blur, as a filter does on a pane with no
-   ground of its own. In light mode muted text holds 3:1 under it (MUTED_CONTRAST in theme.ts). */
+/* In a split a veil of a deeper tone of the pane's ground fades the content of the other panes; a
+   mode fades it further. Not opacity: that would leave glass no ground to blur, as a filter does
+   on a pane with no ground of its own. In light mode muted text holds 3:1 under it (MUTED_CONTRAST
+   in theme.ts). Only non-inherited properties change with focus. */
 :root:not(.dark) [data-z3-split] [data-z3-cell]:not([data-focused]) {
-  filter: saturate(0.55);
+  filter: saturate(var(--z3-inactive-sat, 0.68));
+}
+
+.dark [data-z3-split] [data-z3-cell]:not([data-focused]) {
+  filter: saturate(var(--z3-inactive-sat, 0.72));
 }
 
 [data-z3-split] [data-z3-cell]:not([data-focused])::before {
-  --z3-veil: 20%;
-  background-color: color-mix(in oklab, var(--background) var(--z3-veil), transparent);
+  --z3-veil: 31%;
+  --z3-veil-color: oklch(from var(--background) calc(l - 0.12) calc(c * 0.72) h);
+  background-color: color-mix(in oklab, var(--z3-veil-color) var(--z3-veil), transparent);
 }
 
 .dark [data-z3-split] [data-z3-cell]:not([data-focused])::before {
-  --z3-veil: 38%;
+  --z3-veil: 54%;
+  --z3-veil-color: oklch(from var(--background) calc(l * 0.5) calc(c * 0.85) h);
 }
 
 [data-z3-mode] [data-z3-split] [data-z3-cell]:not([data-focused])::before {
-  --z3-veil: 50%;
+  --z3-veil: 56%;
 }
 
 .dark[data-z3-mode] [data-z3-split] [data-z3-cell]:not([data-focused])::before {
-  --z3-veil: 60%;
+  --z3-veil: 70%;
 }
 
 [data-sidebar="sidebar"] {
@@ -734,6 +746,12 @@ html:not(.dark) [data-slot="project-monogram"] text {
 
 .dark .chat-markdown pre span[style*="color:#737373"] {
   color: #959595 !important;
+}
+
+/* The light code theme's comment gray dips under 3:1 behind an unfocused pane's veil. */
+:root:not(.dark) .chat-markdown pre span[style*="color:#5c5c5c"],
+:root:not(.dark) .chat-markdown pre span[style*="color:#5C5C5C"] {
+  color: #464646 !important;
 }
 
 /* The selected sidebar row is tinted; its amber status label ("Approval") darkens to hold 4.5:1. */

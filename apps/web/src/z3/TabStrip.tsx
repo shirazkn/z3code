@@ -7,7 +7,7 @@ import { cn } from "../lib/utils";
 import { COLLAPSED_SIDEBAR_TITLEBAR_INSET_CLASS } from "../workspaceTitlebar";
 import { activateTabById, closeTabById, renameActiveTab, runAction } from "./actions";
 import { MODE_BAR, type Mode } from "./keymap";
-import type { Layout, Tab } from "./layout";
+import { leaves, type Layout, type Tab } from "./layout";
 import { tabDropProps, tabLabel } from "./SidebarTabs";
 import { setMode, useZ3Store } from "./store";
 
@@ -55,6 +55,7 @@ function TabItem({ tab, index, active }: { tab: Tab; index: number; active: bool
   return (
     <div
       data-active-tab={active}
+      data-z3-hue={leaves(tab.root)[0]?.hue}
       {...tabDropProps(tab.id)}
       className={cn(
         "group/tab relative flex h-5 min-w-14 max-w-40 shrink items-center rounded-full",
