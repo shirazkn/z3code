@@ -1,7 +1,7 @@
 import "~/index.css";
 
 import { createMemoryHistory } from "@tanstack/react-router";
-import { RunId } from "@t3tools/contracts";
+import { MessageId, RunId, TurnItemId } from "@t3tools/contracts";
 import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
 import type * as Context from "effect/Context";
 import { expect, it, vi } from "vite-plus/test";
@@ -17,9 +17,7 @@ import {
   ENVIRONMENT_ID,
   dispatchedCommands,
   installFakeEnvironment,
-  runningRun,
   threadWithHistory,
-  userItem,
   type FakeDriver,
   type FakeThread,
 } from "../../test/fakeEnvironment";
@@ -39,6 +37,7 @@ vi.mock("../../../../packages/client-runtime/src/connection/driver.ts", async (i
 
 // The fake environment does not serve project files, and a new draft waits for that read.
 vi.mock(import("~/lib/t3ProjectFileDefaults"), () => ({
+  peekT3ProjectFile: () => null,
   readT3ProjectFile: () => Promise.resolve(null),
 }));
 
@@ -204,18 +203,39 @@ it("tabs show in the strip, and a thread lives in one pane: opening it again jum
 it("Esc queues the unread steers as one message, then interrupts the run and lets the queue go on", async () => {
   const thread = threadWithHistory("z3-steer", 1);
   const runId = RunId.make("z3-steer-running");
+  const templateRun = thread.runs[0]!;
+  const templateUser = thread.items[0]!;
+  if (templateUser.type !== "user_message") throw new Error("expected user_message");
+  const makeUserItem = (id: string, ordinal: number, text: string) => ({
+    ...templateUser,
+    id: TurnItemId.make(id),
+    runId,
+    messageId: MessageId.make(id),
+    ordinal,
+    text,
+  });
   const steer = (id: string, ordinal: number, text: string) => ({
-    ...userItem(thread.id, runId, id, ordinal, text),
+    ...makeUserItem(id, ordinal, text),
     inputIntent: "steer" as const,
     status: "pending" as const,
     completedAt: null,
   });
   const running = {
     ...thread,
-    runs: [...thread.runs, runningRun(thread.id, runId, 2, "z3-steer-prompt")],
+    runs: [
+      ...thread.runs,
+      {
+        ...templateRun,
+        id: runId,
+        ordinal: 2,
+        userMessageId: MessageId.make("z3-steer-prompt"),
+        status: "running" as const,
+        completedAt: null,
+      },
+    ],
     items: [
       ...thread.items,
-      userItem(thread.id, runId, "z3-steer-prompt", 10, "Start"),
+      makeUserItem("z3-steer-prompt", 10, "Start"),
       steer("z3-steer-a", 11, "First steer"),
       steer("z3-steer-b", 12, "Second steer"),
     ],

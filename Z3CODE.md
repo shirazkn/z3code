@@ -1,6 +1,6 @@
 # z3code
 
-A fork of [T3 Code](https://github.com/pingdotgg/t3code) `v0.1.11` with Zellij-style panes, tabs and modes, and a theme in the app icon's colors (deep teal, cream, amber). It is a separate Mac app (`com.shirazkn.z3code`, data in `~/.z3code`) and runs beside stock T3 Code.
+A fork of [T3 Code](https://github.com/pingdotgg/t3code) `v0.1.13` with Zellij-style panes, tabs and modes, and a theme in the app icon's colors (deep teal, cream, amber). It is a separate Mac app (`com.shirazkn.z3code`, data in `~/.z3code`) and runs beside stock T3 Code.
 
 ## Install (Mac, Apple silicon)
 
@@ -8,7 +8,7 @@ A fork of [T3 Code](https://github.com/pingdotgg/t3code) `v0.1.11` with Zellij-s
 scripts/z3/install-mac.sh
 ```
 
-It builds `z3code.app` from this checkout, copies it to `/Applications`, signs it ad hoc and opens it. It needs Node 26, pnpm 12 and Rust. Pair a remote T3 server (`0.1.11`) with `t3 pair` there, then Add environment in the app. While it runs, the app sets its Dock icon to the light or the dark z3 icon, as its appearance (System by default) asks; Finder and Launchpad always show the dark one.
+It builds `z3code.app` from this checkout, copies it to `/Applications`, signs it ad hoc and opens it. It needs Node 26, pnpm 12 and Rust. Pair a remote T3 server (`0.1.13`) with `t3 pair` there, then Add environment in the app. While it runs, the app sets its Dock icon to the light or the dark z3 icon, as its appearance (System by default) asks; Finder and Launchpad always show the dark one.
 
 ## Workspace
 
@@ -106,7 +106,7 @@ The audit sees only elements. Check pseudo-element frames, such as a pane's focu
 
 ## Fork layout
 
-- `main` = `v0.1.11` + `z3: app identity` + the z3 commit(s). Remotes: `upstream` (pingdotgg/t3code, never push, never push tags) and `origin`.
+- `main` = `v0.1.13` + `z3: app identity` + the z3 commit(s). Remotes: `upstream` (pingdotgg/t3code, never push, never push tags) and `origin`.
 - New code lives in `apps/web/src/z3/`. Upstream files carry small edits only:
   - `routes/__root.tsx`: the server's bootstrap thread does not replace the pane that launch shows.
   - `routes/_chat.tsx`: `PaneHost` replaces the one `ThreadRouteView`; `Z3Home` wraps home.
@@ -144,4 +144,4 @@ The audit sees only elements. Check pseudo-element frames, such as a pane's focu
   - `components/chat/QueuedRunsControl.tsx`: the queue's wait line (`z3/QueueWait.tsx`).
   - `components/chat/useComposerSend.ts`: `/rename <title>` renames the thread (`z3/renameCommand.ts`).
   - `components/chat/MessagesTimeline.tsx`: `--z3-composer-inset`, so the scrollbar track ends above the composer.
-- Update: `git fetch upstream --tags && git rebase --onto <new tag> v0.1.11 main`, then run `vp run typecheck` in `apps/web` and `vp test run src/z3` (unit and browser). Keep the base tag equal to the server version you pair with.
+- Update: `git fetch upstream --tags && git merge <new tag>` (or `git rebase --onto <new tag> v0.1.13 main`), then run `vp run typecheck` in `apps/web` and `vp test run src/z3` (unit and browser). Keep the base tag equal to the server version you pair with.

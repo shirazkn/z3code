@@ -36,6 +36,7 @@ vi.mock("../../../../packages/client-runtime/src/connection/driver.ts", async (i
 
 // The fake environment does not serve project files, and a new draft waits for that read.
 vi.mock(import("~/lib/t3ProjectFileDefaults"), () => ({
+  peekT3ProjectFile: () => null,
   readT3ProjectFile: () => Promise.resolve(null),
 }));
 
