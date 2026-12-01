@@ -430,15 +430,15 @@ const burn = (scope: Scope) => {
     `${root}:not(.dark) [data-z3-split] [data-z3-cell][data-z3-hue][data-focused]::before { --z3-hue-line: inset 0 0 0 1px var(--z3-band); }`,
     `${root}.dark [data-z3-cell][data-focused] [data-chat-header] { background-image: ${HEAD_BURN_DARK}; background-position: 0 100%; background-repeat: repeat-x; }`,
     `${root}:not(.dark) [data-z3-cell][data-focused] [data-chat-header] { background-image: ${HEAD_BURN_LIGHT}; background-position: 0 100%; background-repeat: repeat-x; }`,
-    // Intentional faceted ember wedges (5x28px); up (on dark header) and down (on dark soot) lift bright ember.
-    `${root} [data-z3-move-hint] { --z3-hint-depth: 5px; --z3-hint-length: 28px; border-radius: 0; }`,
+    // Bold jagged triple-flame ember wedges (6x30px); up (on dark header) and down (on dark soot) lift bright ember.
+    `${root} [data-z3-move-hint] { --z3-hint-depth: 6px; --z3-hint-length: 30px; border-radius: 0; }`,
     `${root}:not(.dark) [data-z3-move-hint][data-z3-hue] { --z3-hint: oklch(from var(--z3-raw) 0.48 0.2 min(h, 40)); }`,
-    `${root}:not(.dark) :is([data-z3-move-hint="up"], [data-z3-move-hint="down"])[data-z3-hue], ${root}.dark :is([data-z3-move-hint="up"], [data-z3-move-hint="down"])[data-z3-hue] { --z3-hint: oklch(from var(--z3-raw) 0.72 0.2 min(h, 46)); }`,
+    `${root}:not(.dark) :is([data-z3-move-hint="up"], [data-z3-move-hint="down"])[data-z3-hue], ${root}.dark :is([data-z3-move-hint="up"], [data-z3-move-hint="down"])[data-z3-hue] { --z3-hint: oklch(from var(--z3-raw) 0.82 0.16 min(h, 56)); }`,
     sideHints(root, {
-      left: "clip-path: polygon(0 0, 100% 14%, 56% 50%, 100% 86%, 0 100%);",
-      right: "clip-path: polygon(100% 0, 0 14%, 44% 50%, 0 86%, 100% 100%);",
-      up: "clip-path: polygon(0 0, 14% 100%, 50% 56%, 86% 100%, 100% 0);",
-      down: "clip-path: polygon(0 100%, 14% 0, 50% 44%, 86% 0, 100% 100%);",
+      left: "clip-path: polygon(0 0, 100% 10%, 42% 28%, 100% 50%, 42% 72%, 100% 90%, 0 100%);",
+      right: "clip-path: polygon(100% 0, 0 10%, 58% 28%, 0 50%, 58% 72%, 0 90%, 100% 100%);",
+      up: "clip-path: polygon(0 0, 10% 100%, 28% 42%, 50% 100%, 72% 42%, 90% 100%, 100% 0);",
+      down: "clip-path: polygon(0 100%, 10% 0, 28% 58%, 50% 0, 72% 58%, 90% 0, 100% 100%);",
     }),
     // Charred angular active tab with an ember bottom rule and matching sharp sidebar badge.
     `${root} [data-z3-tabs] [data-active-tab] { border-radius: 2px; }`,
@@ -450,8 +450,8 @@ const burn = (scope: Scope) => {
   ].join(" ");
 };
 
-// Cold alpine ground, blue-black/glacier title with a split vermilion-to-ice rule, visible top-left vermilion bracket, and chamfered shards.
-const GLACIER_GRAIN = matteTooth("kida-grain", 160, [215, 232, 245], 0.025, 331);
+// Pitch-black alpine void, glacial slate header, bold 2px vermilion corner bracket, and inward alpine triangles.
+const GLACIER_GRAIN = matteTooth("kida-grain", 160, [220, 236, 248], 0.022, 331);
 
 const glitch = (scope: Scope) => {
   const { root, light, dark } = scope;
@@ -459,31 +459,31 @@ const glitch = (scope: Scope) => {
     seeThrough(scope),
     band(root),
     onBand(root),
-    `${dark} { --z3-pane: oklch(from var(--z3-raw) 0.19 min(c * 0.36, 0.032) h); --z3-band: #162230; --z3-on-band: #eef5fb; --z3-split-a: #e34234; --z3-split-b: #82b5dc; background-image: ${GLACIER_GRAIN}; }`,
+    `${dark} { --z3-pane: oklch(from var(--z3-raw) 0.135 min(c * 0.24, 0.016) h); --z3-band: #0d1722; --z3-on-band: #eef5fb; --z3-split-a: #e84638; --z3-split-b: #9ac7eb; background-image: ${GLACIER_GRAIN}; }`,
     `${light} { --z3-pane: oklch(from var(--z3-raw) 0.955 min(c * 0.22, 0.02) h); --z3-band: #bfd1e2; --z3-on-band: #0c1721; --z3-split-a: #cc3024; --z3-split-b: #2b699c; }`,
-    // Crisp 2px split header rule: vermilion over the first 54px, glacial ice across the rest.
-    `${root} [data-z3-cell][data-focused] [data-chat-header] { background-image: linear-gradient(to right, var(--z3-split-a) 54px, var(--z3-split-b) 54px); background-size: 100% 2px; background-position: 0 100%; background-repeat: no-repeat; }`,
-    // Draw the 1px frame via background gradients with box-shadow: none so the vermilion bracket is never painted over.
+    // Crisp 2px split header rule: vermilion over the first 64px, glacial ice across the rest.
+    `${root} [data-z3-cell][data-focused] [data-chat-header] { background-image: linear-gradient(to right, var(--z3-split-a) 64px, var(--z3-split-b) 64px); background-size: 100% 2px; background-position: 0 100%; background-repeat: no-repeat; }`,
+    // Draw a bold 2px vermilion L-bracket (64x28px, flush with the 28px header rule) meeting the 1px icy perimeter.
     `${root} [data-z3-tabs]::after { background: none; }`,
-    `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused]::before { top: 0; box-shadow: none; background: linear-gradient(to right, var(--z3-split-a) 54px, var(--z3-split-b) 54px) 0 0 / 100% 1px no-repeat, linear-gradient(to bottom, var(--z3-split-a) 28px, var(--z3-split-b) 28px) 0 0 / 1px 100% no-repeat, linear-gradient(var(--z3-split-b), var(--z3-split-b)) 100% 0 / 1px 100% no-repeat, linear-gradient(var(--z3-split-b), var(--z3-split-b)) 0 100% / 100% 1px no-repeat; }`,
-    // Chamfered 45-degree alpine shards on shared edges.
-    `${root} [data-z3-move-hint] { --z3-hint-depth: 4px; --z3-hint-length: 28px; border-radius: 0; }`,
+    `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused]::before { top: 0; box-shadow: none; background: linear-gradient(var(--z3-split-a), var(--z3-split-a)) 0 0 / 64px 2px no-repeat, linear-gradient(var(--z3-split-a), var(--z3-split-a)) 0 0 / 2px 28px no-repeat, linear-gradient(to right, transparent 64px, var(--z3-split-b) 64px) 0 0 / 100% 1px no-repeat, linear-gradient(to bottom, transparent 28px, var(--z3-split-b) 28px) 0 0 / 1px 100% no-repeat, linear-gradient(var(--z3-split-b), var(--z3-split-b)) 100% 0 / 1px 100% no-repeat, linear-gradient(var(--z3-split-b), var(--z3-split-b)) 0 100% / 100% 1px no-repeat; }`,
+    // Sharp inward-pointing alpine triangles (7x20px) on shared edges.
+    `${root} [data-z3-move-hint] { --z3-hint-depth: 7px; --z3-hint-length: 20px; border-radius: 0; }`,
     `${root}:not(.dark) [data-z3-move-hint][data-z3-hue] { --z3-hint: oklch(from var(--z3-raw) clamp(0.42, l * 0.85, 0.56) min(c * 1.35, 0.19) h); }`,
     sideHints(root, {
-      left: "clip-path: polygon(0 0, 100% 4px, 100% calc(100% - 4px), 0 100%);",
-      right: "clip-path: polygon(100% 0, 0 4px, 0 calc(100% - 4px), 100% 100%);",
-      up: "clip-path: polygon(0 0, 4px 100%, calc(100% - 4px) 100%, 100% 0);",
-      down: "clip-path: polygon(0 100%, 4px 0, calc(100% - 4px) 0, 100% 100%);",
+      left: "clip-path: polygon(0 0, 100% 50%, 0 100%);",
+      right: "clip-path: polygon(100% 0, 0 50%, 100% 100%);",
+      up: "clip-path: polygon(0 0, 50% 100%, 100% 0);",
+      down: "clip-path: polygon(0 100%, 50% 0, 100% 100%);",
     }),
     // Chipped angular active tab with a sharp vermilion hairline and tabular badge.
     `${root} [data-z3-tabs] [data-active-tab] { border-radius: 2px; }`,
     `${root} [data-z3-tabs] [data-active-tab="true"] { border-radius: 0; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%); background-color: color-mix(in oklab, var(--foreground) 12%, transparent); box-shadow: inset 0 -1.5px 0 #cc3024; }`,
-    `${root}.dark [data-z3-tabs] [data-active-tab="true"] { background-color: rgb(130 181 220 / 0.16); box-shadow: inset 0 -1.5px 0 #e34234; }`,
+    `${root}.dark [data-z3-tabs] [data-active-tab="true"] { background-color: rgb(154 199 235 / 0.16); box-shadow: inset 0 -1.5px 0 #e84638; }`,
     `${root} [data-z3-tab-badge] { border-radius: 2px; }`,
   ].join(" ");
 };
 
-// Quiet sunlit lavender stucco, matte plaster tooth, ONE whisper-thin oxblood hairline, and tinted loop marks.
+// Dusty mauve stucco wall, vertical painted oxblood + ivory left spine (no heavy box), and open U-loop edge marks.
 const STUCCO_LIGHT = matteTooth("mural-stucco-light", 180, [48, 34, 52], 0.03, 347);
 const STUCCO_DARK = matteTooth("mural-stucco-dark", 180, [235, 220, 238], 0.026, 349);
 
@@ -494,17 +494,21 @@ const mural = (scope: Scope) => {
     ownMessageInk(scope),
     band(root),
     onBand(root),
-    `${light} { --z3-pane: color-mix(in oklab, var(--z3-raw) 7%, #efeaf3); --foreground: #141018; --z3-mural-red: #b23229; --message-surface: #9e2d25; --contrast-message-foreground: #fff7f5; --z3-band: #fcfafc; --z3-on-band: #141018; --z3-edge: rgb(20 16 24 / 0.34); --z3-frame: rgb(24 18 30 / 0.62); --z3-spark: var(--z3-mural-red); --z3-accent: #9b261e; --border: rgb(20 16 24 / 0.16); background-image: ${STUCCO_LIGHT}; }`,
-    `${dark} { --z3-pane: color-mix(in oklab, var(--z3-raw) 9%, #131018); --z3-mural-red: #cc4a40; --message-surface: #962f28; --contrast-message-foreground: #fff6f4; --z3-band: #221c2b; --z3-on-band: #f2eaf1; --z3-edge: rgb(228 214 228 / 0.28); --z3-frame: rgb(210 194 214 / 0.56); --z3-spark: #d95a50; --z3-accent: #eb938a; --border: rgb(232 218 232 / 0.14); background-image: ${STUCCO_DARK}; }`,
-    // Single quiet 1px oxblood hairline under the softly lifted titlebar (no competing red frame top).
-    `${root} [data-z3-cell][data-focused] [data-chat-header] { background-image: linear-gradient(to top, var(--z3-mural-red) 1px, transparent 1px); }`,
-    frame(root, "inset 0 0 0 1px var(--z3-frame)"),
+    `${light} { --z3-pane: color-mix(in oklab, var(--z3-raw) 7%, #efeaf3); --foreground: #141018; --z3-mural-red: #b23229; --z3-wall-hair: rgb(20 16 24 / 0.34); --message-surface: #9e2d25; --contrast-message-foreground: #fff7f5; --z3-band: #fcfafc; --z3-on-band: #141018; --z3-edge: rgb(20 16 24 / 0.34); --z3-frame: rgb(24 18 30 / 0.26); --z3-spark: var(--z3-mural-red); --z3-accent: #9b261e; --border: rgb(20 16 24 / 0.16); background-image: ${STUCCO_LIGHT}; }`,
+    `${dark} { --z3-pane: color-mix(in oklab, var(--z3-raw) 14%, #1a1420); --code-background: color-mix(in oklab, var(--z3-pane), black 30%); --z3-mural-red: #d94a3f; --z3-wall-hair: rgb(245 234 240 / 0.44); --message-surface: #962f28; --contrast-message-foreground: #fff6f4; --z3-band: #2a2134; --z3-on-band: #f4ecf3; --z3-edge: rgb(228 214 228 / 0.28); --z3-frame: rgb(224 206 226 / 0.24); --z3-spark: #e05d52; --z3-accent: #f09c93; --border: rgb(232 218 232 / 0.14); background-image: ${STUCCO_DARK}; }`,
+    // Whisper-soft oxblood hairline under the titlebar so the painted vertical left spine leads focus.
+    `${root} [data-z3-cell][data-focused] [data-chat-header] { background-image: linear-gradient(to top, color-mix(in oklab, var(--z3-mural-red) 45%, transparent) 1px, transparent 1px); }`,
+    // Architectural left wall stripe (3px oxblood + 1px ivory/ink pin) over a quiet perimeter instead of a plain box.
+    frame(
+      root,
+      "inset 3px 0 0 var(--z3-mural-red), inset 4px 0 0 var(--z3-wall-hair), inset 0 0 0 1px var(--z3-frame)",
+    ),
     `${light} [data-slot="composer-shell"], ${dark} [data-slot="composer-shell"] { --chat-composer-outline: var(--z3-edge); }`,
-    // Architectural loop filled at 45% neighbor hue inside a crisp 1.5px stroke so it reads cleanly and carries hue.
-    `${root} [data-z3-move-hint] { --z3-hint-depth: 5px; --z3-hint-length: 26px; background-color: color-mix(in oklab, var(--z3-hint) 45%, var(--background)); box-sizing: border-box; border: 1.5px solid var(--z3-hint); }`,
+    // Hollow open architectural U-loop (7x30px, 2px stroke); left clears the 4px painted spine cleanly.
+    `${root} [data-z3-move-hint] { --z3-hint-depth: 7px; --z3-hint-length: 30px; background-color: color-mix(in oklab, var(--z3-hint) 18%, var(--background)); box-sizing: border-box; border: 2px solid var(--z3-hint); }`,
     `${root}:not(.dark) [data-z3-move-hint][data-z3-hue] { --z3-hint: oklch(from var(--z3-raw) clamp(0.38, l * 0.72, 0.5) min(c * 1.4, 0.19) h); }`,
     sideHints(root, {
-      left: "border-left-width: 0; border-radius: 0 9999px 9999px 0;",
+      left: "margin-left: 4px; border-left-width: 0; border-radius: 0 9999px 9999px 0;",
       right: "border-right-width: 0; border-radius: 9999px 0 0 9999px;",
       up: "border-top-width: 0; border-radius: 0 0 9999px 9999px;",
       down: "border-bottom-width: 0; border-radius: 9999px 9999px 0 0;",
@@ -513,37 +517,38 @@ const mural = (scope: Scope) => {
     `${root} [data-z3-tabs] [data-active-tab] { border-radius: 3px; }`,
     `${root} [data-z3-tabs] [data-active-tab="true"] { background-color: transparent; position: relative; }`,
     `${root} [data-z3-tabs] [data-active-tab="true"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 1.5px; border-radius: 9999px; background-color: #b23229; }`,
-    `${root}.dark [data-z3-tabs] [data-active-tab="true"]::after { background-color: #cc4a40; }`,
+    `${root}.dark [data-z3-tabs] [data-active-tab="true"]::after { background-color: #d94a3f; }`,
     `${root} [data-z3-tab-badge] { border-radius: 3px; }`,
   ].join(" ");
 };
 
-// Quiet navy paper: dotted seams, corner marks, one gold coin, a horizon hairline, and sun-disc edge marks.
+// Rich oceanic Prussian navy paper: dotted inactive seams, 4 corner crop-marks (no solid box), gold coin, and half-disc edge marks.
 const dotted = (scope: Scope) => {
   const { root, light, dark } = scope;
   return [
     seeThrough(scope),
     band(root),
     onBand(root),
-    `${root} { --z3-gold: #d2b274; --z3-gold-line: #b98f3c; } ${root}.dark { --z3-gold-line: #d2b274; }`,
-    `${dark} { --z3-pane: oklch(from var(--z3-raw) calc(0.19 + l * 0.055) 0.036 262); --z3-band: oklch(from var(--z3-pane) calc(l + 0.045) c h); --z3-on-band: #edf2fa; --z3-spark: var(--z3-gold); --z3-vivid: oklch(0.84 0.03 255); --code-background: color-mix(in oklab, var(--z3-pane), black 35%); background-image: ${FILM}; }`,
-    `${light} { --z3-pane: oklch(from var(--z3-raw) calc(0.915 + l * 0.035) 0.015 262); --z3-band: oklch(from var(--z3-pane) calc(l - 0.045) calc(c + 0.01) h); --z3-on-band: #121b2d; --z3-spark: #1b2435; --z3-vivid: #324a74; --message-action-foreground: #e9d3a4; }`,
+    `${root} { --z3-gold: #d2b274; --z3-gold-line: #b98f3c; } ${root}.dark { --z3-gold-line: #dfc084; }`,
+    `${dark} { --z3-pane: oklch(from var(--z3-raw) calc(0.225 + l * 0.055) 0.058 258); --z3-band: oklch(from var(--z3-pane) calc(l + 0.05) calc(c + 0.01) h); --z3-on-band: #edf2fa; --z3-spark: var(--z3-gold); --z3-vivid: oklch(0.86 0.035 252); --code-background: color-mix(in oklab, var(--z3-pane), black 35%); background-image: ${FILM}; }`,
+    `${light} { --z3-pane: oklch(from var(--z3-raw) calc(0.915 + l * 0.035) 0.015 262); --z3-band: #eee3c8; --z3-on-band: #141c2c; --z3-spark: #1b2435; --z3-vivid: #233b66; --message-action-foreground: #e9d3a4; }`,
     // Remove default tab-bar groove so lone and split headers never stack a dark groove above the horizon band.
     `${root} [data-z3-tabs]::after { background: none; }`,
-    // Quiet brass-gold horizon hairline along the focused (and lone) titlebar.
-    `${root} [data-z3-cell][data-focused] [data-chat-header] { background-image: linear-gradient(to top, var(--z3-gold-line) 1px, transparent 1px); }`,
-    // Dotted seams between inactive panes only (1px track so the focused 1px frame hides them completely).
-    `${root} { --z3-dots: color-mix(in oklab, var(--foreground) 38%, transparent); } ${root}.dark { --z3-dots: rgb(233 238 246 / 0.44); }`,
+    // Crisp brass-gold horizon hairline along the focused (and lone) titlebar.
+    `${root} [data-z3-cell][data-focused] [data-chat-header] { background-image: linear-gradient(to top, var(--z3-gold-line) 1.5px, transparent 1.5px); }`,
+    // Dotted seams on inactive panes and inner edges of focused panes so every split seam stays consistent.
+    `${root} { --z3-dots: color-mix(in oklab, var(--foreground) 40%, transparent); } ${root}.dark { --z3-dots: rgb(224 234 252 / 0.48); }`,
     `${root} [data-z3-split] [data-z3-cell]:not([data-focused])::before { background-image: radial-gradient(circle, var(--z3-dots) 0 0.5px, transparent 0.85px), radial-gradient(circle, var(--z3-dots) 0 0.5px, transparent 0.85px); background-size: calc(var(--z3-inner-left, 0) * 1px) 4px, 4px calc(var(--z3-inner-top, 0) * 1px); background-position: 0 0, 0 0; background-repeat: repeat-y, repeat-x; }`,
-    frame(root, "inset 0 0 0 1px var(--z3-vivid)"),
-    // Corner registration dots (3px in, clear of titlebar icons) + gold coin; inactive dots hold 0.45 for balanced junctions.
+    // Open corner crop-marks (10-11px, staying clear of 12px titlebar padding) + inner dotted seams instead of a closed box.
+    `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused]::before { top: 0; right: 0; bottom: 0; box-shadow: none; background: linear-gradient(var(--z3-gold-line), var(--z3-gold-line)) 0 0 / 11px 2px no-repeat, linear-gradient(var(--z3-gold-line), var(--z3-gold-line)) 0 0 / 2px 11px no-repeat, linear-gradient(var(--z3-vivid), var(--z3-vivid)) 100% 0 / 10px 1.5px no-repeat, linear-gradient(var(--z3-vivid), var(--z3-vivid)) 100% 0 / 1.5px 10px no-repeat, linear-gradient(var(--z3-vivid), var(--z3-vivid)) 0 100% / 10px 1.5px no-repeat, linear-gradient(var(--z3-vivid), var(--z3-vivid)) 0 100% / 1.5px 10px no-repeat, linear-gradient(var(--z3-vivid), var(--z3-vivid)) 100% 100% / 10px 1.5px no-repeat, linear-gradient(var(--z3-vivid), var(--z3-vivid)) 100% 100% / 1.5px 10px no-repeat, radial-gradient(circle, var(--z3-dots) 0 0.5px, transparent 0.85px) 0 0 / calc(var(--z3-inner-left, 0) * 1px) 4px repeat-y, radial-gradient(circle, var(--z3-dots) 0 0.5px, transparent 0.85px) 0 0 / 4px calc(var(--z3-inner-top, 0) * 1px) repeat-x; }`,
+    // Corner registration dots tucked cleanly inside the crop-marks + top-left gold coin (3..8px, clear of icons).
     `${root} [data-z3-cell]::after { content: ""; position: absolute; inset: 3px; z-index: 61; pointer-events: none; --z3-dot: radial-gradient(circle, var(--z3-dot-color) 0 0.75px, transparent 1.25px); background: var(--z3-coin, var(--z3-dot) 0 0 / 3px 3px no-repeat), var(--z3-dot) 100% 0 / 3px 3px no-repeat, var(--z3-dot) 0 100% / 3px 3px no-repeat, var(--z3-dot) 100% 100% / 3px 3px no-repeat; }`,
     `${root} [data-z3-split] [data-z3-cell]:not([data-focused])::after { opacity: 0.45; }`,
-    `${root} [data-z3-cell][data-focused]::after { --z3-coin: radial-gradient(circle, var(--z3-gold-line) 0 2.4px, transparent 3px) 0 0 / 6px 6px no-repeat; }`,
+    `${root} [data-z3-cell][data-focused]::after { --z3-coin: radial-gradient(circle, var(--z3-gold-line) 0 2.1px, transparent 2.6px) 0 0 / 5px 5px no-repeat; }`,
     `${root} { --z3-dot-color: color-mix(in oklab, var(--foreground) 52%, transparent); } ${root}.dark { --z3-dot-color: rgb(255 255 255 / 0.85); }`,
-    // Horizon sun half-disc (6x22px) resting flush on the shared edge.
-    `${root} [data-z3-move-hint] { --z3-hint-depth: 6px; --z3-hint-length: 22px; }`,
-    `${root}:not(.dark) [data-z3-move-hint][data-z3-hue] { --z3-hint: oklch(from var(--z3-raw) clamp(0.4, l * 0.78, 0.54) min(c * 1.4, 0.16) h); }`,
+    // Exact circular rising horizon half-disc (8x16px) resting flush on the shared edge.
+    `${root} [data-z3-move-hint] { --z3-hint-depth: 8px; --z3-hint-length: 16px; }`,
+    `${root}:not(.dark) [data-z3-move-hint][data-z3-hue] { --z3-hint: oklch(from var(--z3-raw) clamp(0.38, l * 0.68, 0.48) min(c * 1.4, 0.16) h); }`,
     sideHints(root, {
       left: "border-radius: 0 9999px 9999px 0;",
       right: "border-radius: 9999px 0 0 9999px;",
@@ -558,9 +563,9 @@ const dotted = (scope: Scope) => {
   ].join(" ");
 };
 
-// Archival darkroom silver print: matte headers, crisp silver frames, Swiss registration bars, and one lone orange square.
+// Pure 0-chroma silver-gelatin B&W print: bright charcoal focused sheet on black, 1.5px white gallery frame, rotated diamond hints, and one lone orange square.
 const SILVER_LIGHT = matteTooth("print-silver-light", 180, [0, 0, 0], 0.036, 367);
-const SILVER_DARK = matteTooth("print-silver-dark", 180, [255, 255, 255], 0.042, 373);
+const SILVER_DARK = matteTooth("print-silver-dark", 180, [255, 255, 255], 0.044, 373);
 const BRUSH_DARK = matteTooth("print-brush-dark", 120, [255, 255, 255], 0.035, 379, 8);
 
 const print = (scope: Scope) => {
@@ -570,30 +575,36 @@ const print = (scope: Scope) => {
     band(root),
     onBand(root),
     `${root} { --z3-note: #ed7739; }`,
-    `${light} { --z3-pane: oklch(from var(--z3-raw) calc(0.9 + (l - 0.7) * 0.14) 0 0); --foreground: #101012; --z3-ink: #101012; --z3-paper: #fbfbfc; --z3-spark: var(--z3-note); --z3-accent: oklch(0.42 0.13 45); --message-surface: #ffffff; --border: rgb(16 16 18 / 0.18); --z3-band: #f9f9fa; --z3-on-band: #101012; --z3-frame: #1c1c20; background-image: ${SILVER_LIGHT}; }`,
-    `${dark} { --z3-pane: oklch(from var(--z3-raw) calc(0.2 + (l - 0.7) * 0.1) 0 0); --z3-spark: var(--z3-note); --z3-accent: oklch(0.78 0.12 50); --message-surface: #353539; --z3-band: #2e2e33; --z3-on-band: #f7f7f9; --z3-frame: #d0d0d8; background-image: ${SILVER_DARK}; }`,
+    `${light} { --z3-pane: oklch(from var(--z3-raw) calc(0.9 + (l - 0.7) * 0.14) 0 0); --foreground: #101012; --z3-ink: #101012; --z3-paper: #fbfbfc; --z3-spark: var(--z3-note); --z3-accent: oklch(0.42 0.13 45); --message-surface: #ffffff; --border: rgb(16 16 18 / 0.18); --z3-band: #f9f9fa; --z3-on-band: #101012; --z3-frame: #18181c; background-image: ${SILVER_LIGHT}; }`,
+    `${dark} { --z3-pane: oklch(from var(--z3-raw) calc(0.245 + (l - 0.7) * 0.08) 0 0); --z3-well: #1a1a1d; --code-background: #141416; --z3-spark: var(--z3-note); --z3-accent: oklch(0.78 0.12 50); --message-surface: #3b3b40; --z3-band: #39393f; --z3-on-band: #f8f8fa; --z3-frame: #e6e6ec; background-image: ${SILVER_DARK}; }`,
     // Flat matte darkroom headers (no glossy bevel, no streaky light dashes).
-    `${root}.dark [data-z3-cell][data-focused] [data-chat-header] { background-image: linear-gradient(to top, #64646c 1px, transparent 1px), ${BRUSH_DARK}; }`,
+    `${root}.dark [data-z3-cell][data-focused] [data-chat-header] { background-image: linear-gradient(to top, #7e7e86 1.5px, transparent 1.5px), ${BRUSH_DARK}; }`,
     `${root}:not(.dark) [data-z3-cell][data-focused] [data-chat-header] { background-image: linear-gradient(to top, #18181b 1.5px, transparent 1.5px); }`,
-    frame(root, "inset 0 0 0 1px var(--z3-frame)"),
+    frame(root, "inset 0 0 0 1.5px var(--z3-frame)"),
     // Remove default tab groove so the square tab outline never doubles on the top pane frame.
     `${root} [data-z3-tabs]::after { background: none; }`,
-    // One inset 10x10px orange square inside the tab bar's right end, completely clear of window corners.
+    // One inset 11x11px orange square inside the tab bar's right end, completely clear of window corners.
     // Drawn with background-image (not background-color) so contrastAudit does not read it as a full-bar veil.
-    `${root} [data-z3-tabs]::before { content: ""; position: absolute; right: 10px; top: 50%; margin-top: -5px; width: 10px; height: 10px; pointer-events: none; background-image: linear-gradient(var(--z3-note), var(--z3-note)); }`,
+    `${root} [data-z3-tabs]::before { content: ""; position: absolute; right: 10px; top: 50%; margin-top: -5.5px; width: 11px; height: 11px; pointer-events: none; background-image: linear-gradient(var(--z3-note), var(--z3-note)); }`,
     `${root} [data-z3-tabs] { padding-inline-end: 2rem; }`,
-    // Crisp 0px-radius Swiss registration bars (4x20px) instead of tiny specks.
-    `${root} [data-z3-move-hint] { --z3-hint-depth: 4px; --z3-hint-length: 20px; border-radius: 0; }`,
-    `${root}:not(.dark) [data-z3-move-hint][data-z3-hue] { --z3-hint: oklch(from var(--z3-raw) clamp(0.28, l * 0.52, 0.56) min(c * 1.25, 0.2) h); }`,
-    `${root}.dark [data-z3-move-hint][data-z3-hue] { --z3-hint: oklch(from var(--z3-raw) clamp(0.74, l * 1.05, 0.88) min(c * 1.25, 0.2) h); }`,
+    // Floating crisp 11x11px rotated Swiss registration diamond inset symmetrically inside the focused gallery frame.
+    `${root} [data-z3-move-hint] { --z3-hint-depth: 11px; --z3-hint-length: 11px; --z3-hint-past: -2px; border-radius: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }`,
+    `${root}:not(.dark) [data-z3-move-hint][data-z3-hue] { --z3-hint: oklch(from var(--z3-raw) clamp(0.26, l * 0.5, 0.56) min(c * 1.3, 0.2) h); }`,
+    `${root}.dark [data-z3-move-hint][data-z3-hue] { --z3-hint: oklch(from var(--z3-raw) clamp(0.76, l * 1.05, 0.9) min(c * 1.3, 0.2) h); }`,
+    sideHints(root, {
+      left: "margin-left: 3px; border-radius: 0;",
+      right: "border-radius: 0;",
+      up: "margin-top: 3px; border-radius: 0;",
+      down: "border-radius: 0;",
+    }),
     // Square-cut print tabs; sidebar badge stays neutral silver/ink so the tab-bar square stays singular.
     `${root} [data-z3-tabs] [data-active-tab] { border-radius: 1px; }`,
-    `${root} [data-z3-tabs] [data-active-tab="true"] { background-color: color-mix(in oklab, var(--foreground) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 34%, transparent); }`,
+    `${root} [data-z3-tabs] [data-active-tab="true"] { background-color: color-mix(in oklab, var(--foreground) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 38%, transparent); }`,
     `${root} [data-z3-tab-badge] { border-radius: 1px; }`,
   ].join(" ");
 };
 
-// Nocturnal twilight-plum press: cool moonlit stock, twilight header with one wine-crimson stamp rule, and ribbon marks.
+// Jewel-toned nocturnal velvet press: sapphire/burgundy/pine/plum panes, twilight header with crimson stamp rule, and swallowtail bookmark ribbons.
 const SPECKS_DARK = analogDust("clip-specks-dark", [244, 240, 234], 0.13, 48, 401);
 const SPECKS_LIGHT = matteTooth("clip-paper-light", 180, [42, 34, 48], 0.032, 409);
 
@@ -603,22 +614,22 @@ const clipping = (scope: Scope) => {
     seeThrough(scope),
     band(root),
     onBand(root),
-    `${root} { --z3-stamp: #c43862; --z3-plum: #5a3880; } ${root}.dark { --z3-stamp: #dc5680; --z3-plum: #9a74c4; }`,
-    `${dark} { --z3-pane: oklch(from var(--z3-raw) 0.205 min(c * 0.58, 0.05) h); --z3-spark: #d9527c; --message-surface: oklch(from var(--z3-raw) 0.36 min(c * 0.9, 0.08) h); --z3-band: #1f1933; --z3-on-band: #f3efe6; --code-background: color-mix(in oklab, var(--z3-pane), black 48%); background-image: ${SPECKS_DARK}; }`,
+    `${root} { --z3-stamp: #c43862; --z3-plum: #5a3880; } ${root}.dark { --z3-stamp: #e55986; --z3-plum: #a882d6; }`,
+    `${dark} { --z3-pane: oklch(from var(--z3-raw) 0.235 min(c * 0.88, 0.078) h); --z3-spark: #e55986; --message-surface: oklch(from var(--z3-raw) 0.37 min(c * 0.95, 0.09) h); --z3-band: #2b2046; --z3-on-band: #f5f0e6; --code-background: color-mix(in oklab, var(--z3-pane), black 46%); background-image: ${SPECKS_DARK}; }`,
     `${light} { --z3-pane: oklch(from var(--z3-raw) 0.935 min(c * 0.16, 0.02) h); --z3-spark: var(--z3-stamp); --message-surface: oklch(from var(--z3-raw) 0.84 min(c * 0.85, 0.05) h); --z3-band: #26203d; --z3-on-band: #f6f4fa; background-image: ${SPECKS_LIGHT}; }`,
-    // Signature wine-crimson stamp hairline cleanly anchoring the twilight-plum header.
-    `${root} [data-z3-cell][data-focused] [data-chat-header] { background-image: linear-gradient(to top, var(--z3-stamp) 1.5px, transparent 1.5px); }`,
-    frame(root, "inset 0 0 0 1px var(--z3-plum)"),
-    // Symmetric book-ribbon tab with subtle inner rounded caps and a crisp plum keyline.
-    `${root} [data-z3-move-hint] { --z3-hint-depth: 5px; --z3-hint-length: 26px; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--z3-plum) 42%, transparent); }`,
+    // Signature wine-crimson stamp rule cleanly anchoring the royal-plum header.
+    `${root} [data-z3-cell][data-focused] [data-chat-header] { background-image: linear-gradient(to top, var(--z3-stamp) 2px, transparent 2px); }`,
+    frame(root, "inset 0 0 0 1.5px var(--z3-plum)"),
+    // Notched swallowtail bookmark ribbons (7x28px) cutting cleanly into the shared edge.
+    `${root} [data-z3-move-hint] { --z3-hint-depth: 7px; --z3-hint-length: 28px; border-radius: 0; }`,
     `${root}:not(.dark) [data-z3-move-hint][data-z3-hue] { --z3-hint: oklch(from var(--z3-raw) clamp(0.4, l * 0.88, 0.52) min(c * 1.15, 0.16) h); }`,
     `${root}:not(.dark) [data-z3-move-hint="up"][data-z3-hue] { --z3-hint: oklch(from var(--z3-raw) 0.72 min(c * 1.2, 0.16) h); }`,
     `${root}.dark [data-z3-move-hint][data-z3-hue] { --z3-hint: oklch(from var(--z3-raw) clamp(0.68, l * 1.1, 0.8) min(c * 1.15, 0.16) h); }`,
     sideHints(root, {
-      left: "border-radius: 0 3px 3px 0;",
-      right: "border-radius: 3px 0 0 3px;",
-      up: "border-radius: 0 0 3px 3px;",
-      down: "border-radius: 3px 3px 0 0;",
+      left: "clip-path: polygon(0 0, 100% 0, 45% 50%, 100% 100%, 0 100%);",
+      right: "clip-path: polygon(100% 0, 0 0, 55% 50%, 0 100%, 100% 100%);",
+      up: "clip-path: polygon(0 0, 0 100%, 50% 45%, 100% 100%, 100% 0);",
+      down: "clip-path: polygon(0 100%, 0 0, 50% 55%, 100% 0, 100% 100%);",
     }),
     // Cleanly rounded editorial tab carrying the matching crimson stamp rule.
     `${root} [data-z3-tabs] [data-active-tab] { border-radius: 4px; }`,
@@ -629,7 +640,7 @@ const clipping = (scope: Scope) => {
   ].join(" ");
 };
 
-// Sun-bleached archival teal: warm sunlight wash, sparse 16mm dust, seamless 7px 35mm slide mount, and sprocket ticks.
+// Sun-bleached archival teal: warm sunlight wash, sparse 16mm dust, seamless 7px 35mm slide mount, and twin 16mm sprockets.
 const BOARDS_DUST_DARK = analogDust("boards-dust-dark", [214, 236, 232], 0.12, 36, 431);
 const BOARDS_DUST_LIGHT = analogDust("boards-dust-light", [255, 252, 244], 0.22, 40, 439);
 const BOARDS_GRAIN_LIGHT = matteTooth("boards-grain-light", 160, [8, 46, 44], 0.032, 443);
@@ -651,15 +662,15 @@ const faded = (scope: Scope) => {
     `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused] [data-chat-header] { border-radius: 7px 7px 0 0; }`,
     `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused]::before { --z3-frame-radius: 7px; --z3-frame-top: 0 0 transparent; inset: 0; --z3-hue-line: inset 0 0 0 2px var(--z3-print); box-shadow: var(--z3-hue-line); }`,
     `${root}:not(.dark) [data-z3-split] [data-z3-cell][data-z3-hue][data-focused]::before { box-shadow: inset 0 0 0 2px var(--z3-print), inset 0 0 0 3px rgb(8 46 44 / 0.42); }`,
-    // Dual 16mm sprocket ticks sitting cleanly flush inside the slide mount rim (zero overlap).
-    `${root} [data-z3-move-hint] { --z3-hint-depth: 4px; --z3-hint-length: 24px; --z3-hint-past: -3px; background-color: transparent; border-radius: 0; }`,
+    // Separated twin 16mm film sprockets (5x26px: 9px + 8px gap + 9px) sitting cleanly inside the slide mount rim.
+    `${root} [data-z3-move-hint] { --z3-hint-depth: 5px; --z3-hint-length: 26px; --z3-hint-past: -3px; background-color: transparent; border-radius: 0; }`,
     `${root}:not(.dark) [data-z3-move-hint][data-z3-hue] { --z3-hint: oklch(from var(--z3-raw) 0.42 min(c * 1.4, 0.14) h); }`,
     sideHints(root, {
-      left: "margin-left: 3px; background-image: linear-gradient(to bottom, var(--z3-hint) 0 9px, transparent 9px 15px, var(--z3-hint) 15px 24px);",
+      left: "margin-left: 3px; background-image: linear-gradient(to bottom, var(--z3-hint) 0 9px, transparent 9px 17px, var(--z3-hint) 17px 26px);",
       right:
-        "background-image: linear-gradient(to bottom, var(--z3-hint) 0 9px, transparent 9px 15px, var(--z3-hint) 15px 24px);",
-      up: "margin-top: 3px; background-image: linear-gradient(to right, var(--z3-hint) 0 9px, transparent 9px 15px, var(--z3-hint) 15px 24px);",
-      down: "background-image: linear-gradient(to right, var(--z3-hint) 0 9px, transparent 9px 15px, var(--z3-hint) 15px 24px);",
+        "background-image: linear-gradient(to bottom, var(--z3-hint) 0 9px, transparent 9px 17px, var(--z3-hint) 17px 26px);",
+      up: "margin-top: 3px; background-image: linear-gradient(to right, var(--z3-hint) 0 9px, transparent 9px 17px, var(--z3-hint) 17px 26px);",
+      down: "background-image: linear-gradient(to right, var(--z3-hint) 0 9px, transparent 9px 17px, var(--z3-hint) 17px 26px);",
     }),
     // Miniature cream slide-frame active tab (inset keyline never clips against the tab strip) and vintage badge.
     `${root} [data-z3-tabs] [data-active-tab] { border-radius: 4px; }`,
@@ -669,9 +680,9 @@ const faded = (scope: Scope) => {
   ].join(" ");
 };
 
-// Matte gouache on warm studio linen: rich pigment washes, natural-width dry-brush stroke, and paint dabs.
+// Warm roasted espresso-umber & studio linen gouache: rich pigment washes, 4px dry-brush stroke, and circular paint-drop edge marks.
 const PAPER_LIGHT = matteTooth("gouache-paper-light", 160, [68, 56, 36], 0.03, 461);
-const PAPER_DARK = matteTooth("gouache-paper-dark", 160, [242, 234, 214], 0.024, 467);
+const PAPER_DARK = matteTooth("gouache-paper-dark", 160, [242, 234, 214], 0.028, 467);
 
 const gouache = (scope: Scope) => {
   const { root, light, dark } = scope;
@@ -681,30 +692,34 @@ const gouache = (scope: Scope) => {
     band(root),
     onBand(root),
     `${light} { --z3-pane: color-mix(in oklab, var(--z3-raw) 25%, #f5f1e6); --message-surface: oklch(from var(--z3-raw) 0.84 min(c * 1.05, 0.1) h); --contrast-message-foreground: #17180f; --z3-band: #fcfaf4; --z3-on-band: #17180f; --z3-paint: oklch(from var(--z3-raw) 0.54 min(c * 1.25, 0.15) h); --z3-paint-frame: oklch(from var(--z3-raw) 0.43 min(c * 1.25, 0.14) h); background-image: ${PAPER_LIGHT}; }`,
-    `${dark} { --z3-pane: color-mix(in oklab, var(--z3-raw) 10%, #171510); --code-background: color-mix(in oklab, var(--z3-pane), black 26%); --z3-well: color-mix(in oklab, var(--z3-pane), #f2efe4 7%); --message-surface: oklch(from var(--z3-raw) 0.36 min(c * 0.8, 0.075) h); --contrast-message-foreground: #f2efe4; --z3-band: color-mix(in oklab, var(--z3-pane), #f2efe4 10%); --z3-on-band: #f4f1e6; --z3-paint: oklch(from var(--z3-raw) 0.64 min(c * 1.15, 0.13) h); --z3-paint-frame: oklch(from var(--z3-raw) 0.68 min(c * 1.15, 0.13) h); background-image: ${PAPER_DARK}; }`,
-    // Tapered dry-brush stroke masked at natural 420px bitmap width (never stretched into dashes).
-    `${root} [data-z3-cell][data-focused] [data-chat-header]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; pointer-events: none; background-color: var(--z3-paint); -webkit-mask-image: ${DRY_BRUSH}; mask-image: ${DRY_BRUSH}; -webkit-mask-size: 420px 3px; mask-size: 420px 3px; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }`,
-    frame(root, "inset 0 0 0 1px var(--z3-paint-frame)"),
-    // Painterly gouache dab on shared edges with a fine espresso/linen rim.
-    `${root} [data-z3-move-hint] { --z3-hint-depth: 5px; --z3-hint-length: 24px; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 24%, transparent); }`,
+    `${dark} { --z3-pane: oklch(from color-mix(in oklab, var(--z3-raw) 22%, #261d10) 0.235 min(c * 1.15, 0.052) h); --code-background: color-mix(in oklab, var(--z3-pane), #0c0904 36%); --z3-well: color-mix(in oklab, var(--z3-pane), #f2e8cf 8%); --message-surface: oklch(from var(--z3-raw) 0.37 min(c * 0.85, 0.085) h); --contrast-message-foreground: #f5efe0; --z3-band: oklch(from color-mix(in oklab, var(--z3-pane), #d8c298 18%) 0.295 c h); --z3-on-band: #f6f0e2; --z3-paint: oklch(from var(--z3-raw) 0.68 min(c * 1.2, 0.15) h); --z3-paint-frame: oklch(from var(--z3-raw) 0.7 min(c * 1.15, 0.13) h); background-image: ${PAPER_DARK}; }`,
+    // Bold 4px tapered dry-brush stroke masked at natural 420px bitmap width (never stretched into dashes).
+    `${root} [data-z3-cell][data-focused] [data-chat-header]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; pointer-events: none; background-color: var(--z3-paint); -webkit-mask-image: ${DRY_BRUSH}; mask-image: ${DRY_BRUSH}; -webkit-mask-size: 420px 4px; mask-size: 420px 4px; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }`,
+    // Painterly frame: warm translucent perimeter with a pigmented bottom studio easel bar.
+    frame(
+      root,
+      "inset 0 0 0 1px color-mix(in oklab, var(--z3-paint-frame) 75%, transparent), inset 0 -2px 0 color-mix(in oklab, var(--z3-paint) 65%, transparent)",
+    ),
+    // Floating circular gouache paint drop (9x9px) inset symmetrically inside the edge with a fine dark/linen outline.
+    `${root} [data-z3-move-hint] { --z3-hint-depth: 9px; --z3-hint-length: 9px; --z3-hint-past: -2px; border-radius: 9999px; box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--foreground) 34%, transparent); }`,
     `${root}:not(.dark) [data-z3-move-hint][data-z3-hue] { --z3-hint: oklch(from var(--z3-raw) clamp(0.45, l * 0.78, 0.56) min(c * 1.3, 0.16) h); }`,
     sideHints(root, {
-      left: "border-radius: 0 5px 5px 0;",
-      right: "border-radius: 5px 0 0 5px;",
-      up: "border-radius: 0 0 5px 5px;",
-      down: "border-radius: 5px 5px 0 0;",
+      left: "margin-left: 3px; border-radius: 9999px;",
+      right: "border-radius: 9999px;",
+      up: "margin-top: 3px; border-radius: 9999px;",
+      down: "border-radius: 9999px;",
     }),
     // Warm press-card active tab with a pigment dab underline, and lead-hue sidebar tab swatch.
     `${root} [data-z3-tabs] [data-active-tab] { border-radius: 5px; }`,
     `${root} [data-z3-tabs] [data-active-tab="true"] { background-color: color-mix(in oklab, var(--foreground) 8%, transparent); box-shadow: inset 0 -2px 0 oklch(from var(--z3-raw, #8aa83a) 0.54 min(c * 1.2, 0.14) h); }`,
-    `${root}.dark [data-z3-tabs] [data-active-tab="true"] { box-shadow: inset 0 -2px 0 oklch(from var(--z3-raw, #a79ec8) 0.68 min(c * 1.15, 0.13) h); }`,
+    `${root}.dark [data-z3-tabs] [data-active-tab="true"] { box-shadow: inset 0 -2px 0 oklch(from var(--z3-raw, #a79ec8) 0.7 min(c * 1.2, 0.14) h); }`,
     `${root} [data-z3-tab-badge] { border-radius: 4px; }`,
     `${root}:not(.dark) [data-z3-tab-group][data-active-tab] [data-z3-tab-badge][data-z3-hue] { background-color: oklch(from var(--z3-raw) 0.44 min(c * 1.25, 0.15) h); color: #faf9f4; }`,
     `${root}.dark [data-z3-tab-group][data-active-tab] [data-z3-tab-badge][data-z3-hue] { background-color: oklch(from var(--z3-raw) 0.72 min(c * 1.15, 0.13) h); color: #161510; }`,
   ].join(" ");
 };
 
-// Bold flat poster: blunt 2px square frame fused to the solid bar, zero shadows, clean chalk fade on light.
+// Bold flat poster: blunt 2px square frame fused to the solid bar, zero shadows, chunky square edge blocks.
 const poster = (scope: Scope) => {
   const { root, light, dark } = scope;
   return [
@@ -728,8 +743,8 @@ const poster = (scope: Scope) => {
     `${root}:not(.dark) [data-app-sidebar] [data-sidebar="sidebar"] { box-shadow: inset -1px 0 0 rgb(7 10 0 / 0.85); }`,
     // Bold 2px solid square frame fused seamlessly to the solid titlebar.
     frame(root, "inset 0 0 0 2px var(--z3-band)"),
-    // Blunt solid square edge blocks; `up` inverts against the solid titlebar so it always cuts cleanly.
-    `${root} [data-z3-move-hint] { --z3-hint-depth: 5px; --z3-hint-length: 24px; border-radius: 0; }`,
+    // Chunky blunt solid square edge blocks (7x24px); `up` inverts against the solid titlebar so it always cuts cleanly.
+    `${root} [data-z3-move-hint] { --z3-hint-depth: 7px; --z3-hint-length: 24px; border-radius: 0; }`,
     `${root}:not(.dark) [data-z3-move-hint][data-z3-hue] { --z3-hint: #070a00; }`,
     `${root}:not(.dark) [data-z3-move-hint="up"][data-z3-hue] { --z3-hint: #a2df34; }`,
     `${root}.dark [data-z3-move-hint][data-z3-hue] { --z3-hint: #a2df34; box-shadow: 0 0 0 1px #070a00; }`,
@@ -745,37 +760,43 @@ const poster = (scope: Scope) => {
   ].join(" ");
 };
 
-// Luminous prismatic glass under film grain: crisp dual-tone lit glass edges, no corner poke, and glowing light strips.
+// Lush iridescent twilight glass under film grain: bandless atmospheric top haze, bright two-tone glass bevel, and floating glowing neon filaments.
 const DREAM_GRAIN = matteTooth("dream-grain", 160, [255, 255, 255], 0.045, 487);
 
 const dream = (scope: Scope) => {
   const { root, light, dark } = scope;
   return [
     seeThrough(scope),
-    `${light} { --z3-tint: 11%; --z3-glow: oklch(from var(--z3-pop) 0.91 min(c * 0.78, 0.048) h); --z3-band-mark: var(--z3-accent); }`,
-    `${dark} { --z3-tint: 13%; --z3-glow: oklch(from var(--z3-pop) 0.32 min(c * 0.95, 0.072) h); --z3-band-mark: var(--z3-accent); }`,
-    `${light}, ${dark} { --message-surface: color-mix(in oklab, var(--z3-pop) 20%, color-mix(in oklab, var(--z3-pane) 74%, transparent)); background-image: ${DREAM_GRAIN}, radial-gradient(135% 115% at 50% 0%, color-mix(in oklab, var(--z3-glow) 36%, transparent), transparent 78%); background-size: 160px 160px, 100% 48%; background-repeat: repeat, no-repeat; }`,
-    // Quiet prismatic specular hairline under the transparent focused (and lone) titlebar.
-    `${root}.dark [data-z3-cell][data-focused] [data-chat-header] { background-image: linear-gradient(to right, transparent, rgb(224 214 255 / 0.28) 18%, rgb(255 212 178 / 0.22) 82%, transparent); background-size: 100% 1px; background-position: 0 100%; background-repeat: no-repeat; }`,
-    `${root}:not(.dark) [data-z3-cell][data-focused] [data-chat-header] { background-image: linear-gradient(to right, transparent, rgb(86 74 146 / 0.34) 18%, rgb(176 112 96 / 0.28) 82%, transparent); background-size: 100% 1px; background-position: 0 100%; background-repeat: no-repeat; }`,
+    `${light} { --z3-tint: 12%; --z3-glow: oklch(from var(--z3-pop) 0.91 min(c * 0.8, 0.05) h); --z3-band-mark: var(--z3-accent); }`,
+    `${dark} { --z3-tint: 20%; --z3-glow: oklch(from var(--z3-pop) 0.42 min(c * 1.15, 0.115) h); --z3-band-mark: var(--z3-accent); }`,
+    `${light}, ${dark} { --message-surface: color-mix(in oklab, var(--z3-pop) 22%, color-mix(in oklab, var(--z3-pane) 72%, transparent)); background-image: ${DREAM_GRAIN}, radial-gradient(140% 115% at 50% 0%, color-mix(in oklab, var(--z3-glow) 44%, transparent), transparent 76%); background-size: 160px 160px, 100% 54%; background-repeat: repeat, no-repeat; }`,
+    // Prismatic specular hairline under the bandless focused (and lone) titlebar.
+    `${root}.dark [data-z3-cell][data-focused] [data-chat-header] { background-image: linear-gradient(to right, transparent, rgb(224 214 255 / 0.42) 18%, rgb(255 198 152 / 0.36) 82%, transparent); background-size: 100% 1px; background-position: 0 100%; background-repeat: no-repeat; }`,
+    `${root}:not(.dark) [data-z3-cell][data-focused] [data-chat-header] { background-image: linear-gradient(to right, transparent, rgb(86 74 146 / 0.36) 18%, rgb(176 112 96 / 0.3) 82%, transparent); background-size: 100% 1px; background-position: 0 100%; background-repeat: no-repeat; }`,
     // Glass rims in place of the hairline dividers: faint highlight on top-left and shade on bottom-right.
     `${root} [data-z3-cell]::before { background-image: none; }`,
     `${root} [data-z3-cell]::after { content: ""; position: absolute; inset: 0; z-index: 60; pointer-events: none; box-shadow: inset 1px 1px 0 var(--z3-rim-light), inset -1px -1px 0 var(--z3-rim-shade); }`,
-    `${root} { --z3-rim-light: rgb(255 255 255 / 0.42); --z3-rim-shade: rgb(23 17 31 / 0.1); } ${root}.dark { --z3-rim-light: rgb(255 255 255 / 0.08); --z3-rim-shade: rgb(0 0 0 / 0.42); }`,
+    `${root} { --z3-rim-light: rgb(255 255 255 / 0.42); --z3-rim-shade: rgb(23 17 31 / 0.1); } ${root}.dark { --z3-rim-light: rgb(255 255 255 / 0.1); --z3-rim-shade: rgb(0 0 0 / 0.45); }`,
     // Crisp, luminous two-tone prismatic glass rim on all four sides (unblurred so raster stays fast).
     `${light} { --z3-focus-ring: inset 0 0 0 1px rgb(86 74 146 / 0.62), inset 2px 2px 0 rgb(255 255 255 / 0.88), inset 0 0 0 3px rgb(138 128 206 / 0.14); }`,
-    `${dark} { --z3-focus-ring: inset 1px 1px 0 rgb(218 206 255 / 0.64), inset -1px -1px 0 rgb(248 184 134 / 0.48), inset 0 0 0 2px color-mix(in oklab, var(--z3-raw) 20%, transparent); --z3-well: color-mix(in oklab, var(--z3-pane), var(--foreground) 13%); --code-background: var(--z3-pane); }`,
+    `${dark} { --z3-focus-ring: inset 1.5px 1.5px 0 rgb(226 212 255 / 0.78), inset -1.5px -1.5px 0 rgb(255 186 128 / 0.64), inset 0 0 0 2.5px color-mix(in oklab, var(--z3-raw) 24%, transparent); --z3-well: color-mix(in oklab, var(--z3-pane), var(--foreground) 13%); --code-background: color-mix(in oklab, var(--z3-pane), black 22%); }`,
     // Round the focused cell to match its 7px rim so square ground never pokes past the glass corner.
     `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused] { border-radius: 7px; overflow-clip-margin: 0px; }`,
     `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused]::before { --z3-frame-radius: 7px; --z3-frame-top: 0 0 transparent; inset: 0; box-shadow: var(--z3-focus-ring); }`,
     `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused]::after { box-shadow: none; }`,
     // Remove the default groove so the tab bar never stacks lines above the focused glass rim.
     `${root} [data-z3-tabs]::after { background: none; }`,
-    // Crisp glowing cold-cathode light strips on shared edges.
-    `${root} [data-z3-move-hint] { --z3-hint-depth: 3px; --z3-hint-length: 28px; --z3-hint-past: 0px; border-radius: 9999px; box-shadow: 0 0 6px 1px color-mix(in oklab, var(--z3-hint) 60%, transparent); }`,
+    // Floating luminous cold-cathode neon filament (3.5x34px) inset symmetrically 3px inside the glass bevel.
+    `${root} [data-z3-move-hint] { --z3-hint-depth: 3.5px; --z3-hint-length: 34px; --z3-hint-past: -3px; border-radius: 9999px; box-shadow: 0 0 8px 1.5px color-mix(in oklab, var(--z3-hint) 72%, transparent), inset 0 0 0 0.75px rgb(255 255 255 / 0.55); }`,
+    sideHints(root, {
+      left: "margin-left: 3px; border-radius: 9999px;",
+      right: "border-radius: 9999px;",
+      up: "margin-top: 3px; border-radius: 9999px;",
+      down: "border-radius: 9999px;",
+    }),
     // Frosted glass-rim active tab echoing the pane glass bevel (zero live blur).
     `${root} [data-z3-tabs] [data-active-tab="true"] { background-color: rgb(142 132 208 / 0.14); box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.72), inset -1px -1px 0 rgb(72 64 128 / 0.24); }`,
-    `${root}.dark [data-z3-tabs] [data-active-tab="true"] { background-color: rgb(174 168 224 / 0.16); box-shadow: inset 1px 1px 0 rgb(218 206 255 / 0.45), inset -1px -1px 0 rgb(248 184 134 / 0.3); }`,
+    `${root}.dark [data-z3-tabs] [data-active-tab="true"] { background-color: rgb(174 168 224 / 0.18); box-shadow: inset 1px 1px 0 rgb(226 212 255 / 0.55), inset -1px -1px 0 rgb(255 186 128 / 0.4); }`,
     `${root} [data-z3-tab-badge] { border-radius: 9999px; }`,
   ].join(" ");
 };
