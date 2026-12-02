@@ -4,6 +4,7 @@ import type * as Electron from "electron";
 
 // electron/electron#56084: on macOS the browser can keep forwarding input that never reaches the
 // renderer, while the page stays healthy; only a reload recovers. This detects that and reloads.
+// TODO: a workaround. Delete it once Electron fixes #56084 upstream (browser-side input forwarding).
 
 const COUNTER = "window.__z3InputSeen ?? -1";
 const INSTALL = `(() => {
@@ -18,6 +19,8 @@ const SETTLE = "1 second";
 const RELOAD_COOLDOWN_MS = 30_000;
 // Reloads in a row with no input reaching the page in between; then it stops, so it cannot loop.
 const MAX_RELOADS = 3;
+// A page busy for longer than both waits also looks stuck; a second stuck check in a row rules it out.
+const MISSES_TO_RELOAD = 2;
 const TRIGGERS = new Set(["mouseDown", "rawKeyDown", "keyDown"]);
 
 export function installInputWatchdog(
@@ -28,6 +31,7 @@ export function installInputWatchdog(
   let checking = false;
   let lastReloadAt = 0;
   let reloads = 0;
+  let misses = 0;
   const seen = Effect.promise(() => contents.executeJavaScript(COUNTER)).pipe(Effect.map(Number));
 
   const check = Effect.gen(function* () {
@@ -37,6 +41,7 @@ export function installInputWatchdog(
     const after = yield* seen;
     if (after > before) {
       reloads = 0;
+      misses = 0;
       return;
     }
     // The input may have gone to an iframe, which the counter cannot see: probe with a move over
@@ -47,8 +52,17 @@ export function installInputWatchdog(
     const probed = yield* seen;
     if (probed > after) {
       reloads = 0;
+      misses = 0;
       return;
     }
+    misses += 1;
+    if (misses < MISSES_TO_RELOAD) {
+      yield* Effect.logWarning(
+        `[z3] input does not reach the page (counter ${probed}); ${misses}/${MISSES_TO_RELOAD} misses, no reload yet`,
+      );
+      return;
+    }
+    misses = 0;
     const now = yield* Clock.currentTimeMillis;
     const sinceReload = now - lastReloadAt;
     if (sinceReload < RELOAD_COOLDOWN_MS || reloads >= MAX_RELOADS) {
