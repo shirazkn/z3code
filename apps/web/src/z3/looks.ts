@@ -223,56 +223,26 @@ const sootHeader = (
     ctx.putImageData(img, 0, 0);
   });
 
-/** Gritty 2x clump/splat of charred black soot dots bursting off a pane seam (ringed by embers on dark). */
-const sootSplat = (name: string, dir: "left" | "right" | "up" | "down", dark: boolean) => {
+/** Compact 2x alpha mask of fine gritty stipple dots fanning cleanly off a seam. */
+const sootSplatMask = (name: string, dir: "left" | "right" | "up" | "down") => {
   const horiz = dir === "left" || dir === "right";
-  const cssW = horiz ? 13 : 36;
-  const cssH = horiz ? 36 : 13;
+  const cssW = horiz ? 6 : 20;
+  const cssH = horiz ? 20 : 6;
   return texture(name, cssW, cssH, (ctx, w, h) => {
     const img = ctx.createImageData(w, h);
     const data = img.data;
-    const put = (x: number, y: number, rgb: readonly [number, number, number], alpha: number) => {
+    const put = (x: number, y: number, alpha: number) => {
       if (x < 0 || x >= w || y < 0 || y >= h) return;
       const idx = (y * w + x) * 4;
       const a = Math.round(Math.min(1, Math.max(0, alpha)) * 255);
       if (a <= data[idx + 3]!) return;
-      data[idx] = rgb[0];
-      data[idx + 1] = rgb[1];
-      data[idx + 2] = rgb[2];
+      data[idx] = 255;
+      data[idx + 1] = 255;
+      data[idx + 2] = 255;
       data[idx + 3] = a;
     };
-    const sootRgb: readonly [number, number, number] = dark ? [3, 1, 1] : [12, 3, 2];
-    const emberRgb: readonly [number, number, number] = dark ? [242, 86, 40] : [142, 22, 12];
-    const sparkRgb: readonly [number, number, number] = [255, 194, 118];
 
-    // Step 1: Dark mode only — dense scorched ember-cinder bed so the gritty black soot clump reads clearly at 1x.
-    if (dark) {
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          const u =
-            dir === "right"
-              ? x / (w - 1)
-              : dir === "left"
-                ? 1 - x / (w - 1)
-                : dir === "down"
-                  ? y / (h - 1)
-                  : 1 - y / (h - 1);
-          const v = horiz ? (y / (h - 1)) * 2 - 1 : (x / (w - 1)) * 2 - 1;
-          const lobe = 0.66 + 0.16 * Math.sin(v * 6.8 + 1.1) + 0.1 * Math.sin(v * 14.3 - 0.7);
-          const span = 0.72 + 0.1 * Math.sin(u * 8.1 + 0.3);
-          const d = Math.hypot(u / lobe, v / span);
-          if (d < 1.32) {
-            const p = Math.pow(Math.max(0, 1 - d / 1.32), 0.95);
-            if (stippleNoise(x, y, 211) < p * 0.98) {
-              const hot = d > 0.5 && hash2(x, y, 223) < 0.36;
-              put(x, y, hot ? sparkRgb : emberRgb, hot ? 0.98 : 0.86 + p * 0.14);
-            }
-          }
-        }
-      }
-    }
-
-    // Step 2: Dense, gritty, multi-scale black soot clump & stipple splatter anchored on the seam.
+    // Tight, tapered gritty dot cluster anchored on the seam edge (u = 0) fanning cleanly outward.
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const u =
@@ -284,38 +254,30 @@ const sootSplat = (name: string, dir: "left" | "right" | "up" | "down", dark: bo
                 ? y / (h - 1)
                 : 1 - y / (h - 1);
         const v = horiz ? (y / (h - 1)) * 2 - 1 : (x / (w - 1)) * 2 - 1;
-        const lobe = 0.52 + 0.15 * Math.sin(v * 7.4 + 0.6) + 0.1 * Math.sin(v * 16.2 - 1.3);
-        const span = 0.6 + 0.11 * Math.sin(u * 9.2 + 0.5);
-        const d = Math.hypot(u / lobe, v / span);
+        const lobe = 0.44 + 0.14 * Math.sin(v * 7.2 + 0.8) + 0.08 * Math.sin(v * 15.1 - 1.1);
+        const span = 0.62 - u * 0.18;
+        const d = Math.hypot(u / lobe, v / Math.max(0.24, span));
 
-        // Coarse clumped ink dots on a jittered 2.4 dpx lattice
-        const gx = Math.floor(x / 2.4);
-        const gy = Math.floor(y / 2.4);
-        const cx = (gx + 0.2 + 0.6 * hash2(gx, gy, 227)) * 2.4;
-        const cy = (gy + 0.2 + 0.6 * hash2(gx, gy, 229)) * 2.4;
-        const dist2 = (x - cx) * (x - cx) + (y - cy) * (y - cy);
-        const dotR = d < 0.72 ? 1.45 : d < 1.08 ? 1.08 : 0.76;
-        const clumpHit = d < 1.28 && dist2 < dotR * dotR && hash2(gx, gy, 233) < 1.32 - d * 0.7;
-        const fineHit =
-          d < 1.48 && stippleNoise(x, y, 239) < Math.pow(Math.max(0, 1 - d / 1.48), 1.4) * 0.98;
+        // Thin 1-dpx root micro-crust inside the 1px border overlap so all four sides emerge purely as crisp dots.
+        if (u <= 0.1 && Math.abs(v) < 0.5 && stippleNoise(x, y, 211) < 0.88 - Math.abs(v) * 0.65) {
+          put(x, y, 1);
+          continue;
+        }
 
-        if (clumpHit || fineHit) {
-          const idx = (y * w + x) * 4;
-          const isRimCrimson = !dark && d > 0.78 && d < 1.12 && hash2(x, y, 241) < 0.12;
-          const rgb = isRimCrimson ? emberRgb : sootRgb;
-          const a = Math.round((d < 0.6 ? 1 : Math.max(0.62, 0.96 - d * 0.26)) * 255);
-          data[idx] = rgb[0];
-          data[idx + 1] = rgb[1];
-          data[idx + 2] = rgb[2];
-          data[idx + 3] = a;
+        // Crisp high-alpha gritty specks thinning rapidly outward.
+        if (d < 1.25) {
+          const p = Math.pow(Math.max(0, 1 - d / 1.25), 1.45);
+          if (stippleNoise(x, y, 239) < p * 0.92) {
+            put(x, y, d < 0.65 ? 1 : 0.88);
+          }
         }
       }
     }
 
-    // Step 3: Crisp stray satellite splatter dots spraying outward into the neighboring pane.
-    for (let i = 0; i < 28; i++) {
-      const su = 0.18 + Math.pow(hash2(i, 1, 251), 1.3) * 0.75;
-      const sv = (hash2(i, 2, 257) * 2 - 1) * (0.88 - su * 0.3);
+    // Sparse crisp satellite pinpricks spraying delicately outward (never foggy).
+    for (let i = 0; i < 14; i++) {
+      const su = 0.28 + Math.pow(hash2(i, 1, 251), 1.15) * 0.66;
+      const sv = (hash2(i, 2, 257) * 2 - 1) * (0.82 - su * 0.34);
       const px = Math.round(
         dir === "right"
           ? su * (w - 1)
@@ -330,12 +292,8 @@ const sootSplat = (name: string, dir: "left" | "right" | "up" | "down", dark: bo
             ? (1 - su) * (h - 1)
             : ((sv + 1) / 2) * (h - 1),
       );
-      const isSpark = dark && hash2(i, 3, 263) < 0.52;
-      const rgb = isSpark ? (hash2(i, 4, 269) < 0.5 ? sparkRgb : emberRgb) : sootRgb;
-      const alpha = 0.76 + hash2(i, 5, 271) * 0.24;
-      put(px, py, rgb, alpha);
-      if (hash2(i, 6, 277) < 0.5) put(px + 1, py, rgb, alpha * 0.88);
-      if (hash2(i, 7, 281) < 0.35) put(px, py + 1, rgb, alpha * 0.82);
+      put(px, py, 0.85 + hash2(i, 3, 271) * 0.15);
+      if (su < 0.55 && hash2(i, 4, 277) < 0.45) put(px + (dir === "left" ? -1 : 1), py, 0.82);
     }
 
     ctx.putImageData(img, 0, 0);
@@ -472,7 +430,23 @@ const sideHints = (
     `${root} [data-z3-move-hint="down"] { ${sides.down} }`,
   ].join(" ");
 
-// Inner polygon cutout for hollow boundary-fold notches (half-diamond, chamfered bevel).
+// Outer stroke polygon (::before) and inner mitered cutout (::after) for hollow boundary folds.
+const sideHintBefore = (
+  root: string,
+  sides: {
+    readonly left: string;
+    readonly right: string;
+    readonly up: string;
+    readonly down: string;
+  },
+) =>
+  [
+    `${root} [data-z3-move-hint="left"]::before { ${sides.left} }`,
+    `${root} [data-z3-move-hint="right"]::before { ${sides.right} }`,
+    `${root} [data-z3-move-hint="up"]::before { ${sides.up} }`,
+    `${root} [data-z3-move-hint="down"]::before { ${sides.down} }`,
+  ].join(" ");
+
 const sideHintAfter = (
   root: string,
   sides: {
@@ -543,17 +517,11 @@ const HEAD_BURN_DARK = sootHeader("burn-head-dark-v2", [16, 2, 1], [255, 176, 10
 const HEAD_BURN_LIGHT = sootHeader("burn-head-light-v2", [28, 6, 4], [255, 198, 136]);
 const ASH_DARK = matteTooth("burn-ash-dark", 180, [0, 0, 0], 0.15, 307);
 const ASH_LIGHT = matteTooth("burn-ash-light", 180, [110, 26, 16], 0.05, 311);
-const SPLAT_DARK = {
-  left: sootSplat("burn-splat-dark-l", "left", true),
-  right: sootSplat("burn-splat-dark-r", "right", true),
-  up: sootSplat("burn-splat-dark-u", "up", true),
-  down: sootSplat("burn-splat-dark-d", "down", true),
-} as const;
-const SPLAT_LIGHT = {
-  left: sootSplat("burn-splat-light-l", "left", false),
-  right: sootSplat("burn-splat-light-r", "right", false),
-  up: sootSplat("burn-splat-light-u", "up", false),
-  down: sootSplat("burn-splat-light-d", "down", false),
+const SPLAT_MASK = {
+  left: sootSplatMask("burn-splat-mask-l", "left"),
+  right: sootSplatMask("burn-splat-mask-r", "right"),
+  up: sootSplatMask("burn-splat-mask-u", "up"),
+  down: sootSplatMask("burn-splat-mask-d", "down"),
 } as const;
 
 const burn = (scope: Scope) => {
@@ -578,25 +546,15 @@ const burn = (scope: Scope) => {
     `${root}:not(.dark) [data-z3-split] [data-z3-cell][data-z3-hue][data-focused]::before { --z3-hue-line: inset 0 0 0 1px var(--z3-band); }`,
     `${root}.dark [data-z3-cell][data-focused] [data-chat-header] { background-image: ${HEAD_BURN_DARK}; background-position: 0 100%; background-repeat: repeat-x; }`,
     `${root}:not(.dark) [data-z3-cell][data-focused] [data-chat-header] { background-image: ${HEAD_BURN_LIGHT}; background-position: 0 100%; background-repeat: repeat-x; }`,
-    // Dense gritty clump/splat of charred black soot dots bursting outward from the seam into the neighboring pane.
-    `${root} [data-z3-move-hint] { --z3-hint-depth: 13px; --z3-hint-length: 36px; background-color: transparent; background-size: 100% 100%; background-repeat: no-repeat; border-radius: 0; }`,
+    // Compact gritty stipple burst (6x20px) masked onto the exact focused-border color.
+    `${root} [data-z3-move-hint] { --z3-hint-depth: 6px; --z3-hint-length: 20px; border-radius: 0; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }`,
+    `${root}.dark [data-z3-move-hint] { background-color: var(--z3-hot); }`,
+    `${root}:not(.dark) [data-z3-move-hint] { background-color: var(--z3-band); }`,
     sideHints(root, {
-      left: "margin-left: -12px;",
-      right: "margin-left: -1px;",
-      up: "margin-top: -12px;",
-      down: "margin-top: -1px;",
-    }),
-    sideHints(`${root}:not(.dark)`, {
-      left: `background-image: ${SPLAT_LIGHT.left};`,
-      right: `background-image: ${SPLAT_LIGHT.right};`,
-      up: `background-image: ${SPLAT_LIGHT.up};`,
-      down: `background-image: ${SPLAT_LIGHT.down};`,
-    }),
-    sideHints(`${root}.dark`, {
-      left: `background-image: ${SPLAT_DARK.left};`,
-      right: `background-image: ${SPLAT_DARK.right};`,
-      up: `background-image: ${SPLAT_DARK.up};`,
-      down: `background-image: ${SPLAT_DARK.down};`,
+      left: `margin-left: -5px; -webkit-mask-image: ${SPLAT_MASK.left}; mask-image: ${SPLAT_MASK.left};`,
+      right: `margin-left: 0px; -webkit-mask-image: ${SPLAT_MASK.right}; mask-image: ${SPLAT_MASK.right};`,
+      up: `margin-top: -5px; -webkit-mask-image: ${SPLAT_MASK.up}; mask-image: ${SPLAT_MASK.up};`,
+      down: `margin-top: 0px; -webkit-mask-image: ${SPLAT_MASK.down}; mask-image: ${SPLAT_MASK.down};`,
     }),
     // Charred angular active tab with an ember bottom rule and matching sharp sidebar badge.
     `${root} [data-z3-tabs] [data-active-tab] { border-radius: 2px; }`,
@@ -624,23 +582,29 @@ const glitch = (scope: Scope) => {
     // Draw a bold 2px vermilion L-bracket (64x28px, flush with the 28px header rule) meeting the 1px icy perimeter.
     `${root} [data-z3-tabs]::after { background: none; }`,
     `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused]::before { top: 0; box-shadow: none; background: linear-gradient(var(--z3-split-a), var(--z3-split-a)) 0 0 / 64px 2px no-repeat, linear-gradient(var(--z3-split-a), var(--z3-split-a)) 0 0 / 2px 28px no-repeat, linear-gradient(to right, transparent 64px, var(--z3-split-b) 64px) 0 0 / 100% 1px no-repeat, linear-gradient(to bottom, transparent 28px, var(--z3-split-b) 28px) 0 0 / 1px 100% no-repeat, linear-gradient(var(--z3-split-b), var(--z3-split-b)) 100% 0 / 1px 100% no-repeat, linear-gradient(var(--z3-split-b), var(--z3-split-b)) 0 100% / 100% 1px no-repeat; }`,
-    // Outward 45-degree chamfered alpine bevel notch (8x28px): the boundary itself folds outward into the neighbor.
-    `${root} [data-z3-move-hint] { --z3-hint-depth: 8px; --z3-hint-length: 28px; border-radius: 0; }`,
-    `${root}:not(.dark) [data-z3-move-hint][data-z3-hue] { --z3-hint: oklch(from var(--z3-raw) clamp(0.42, l * 0.85, 0.56) min(c * 1.35, 0.19) h); }`,
+    // Subtle 45-degree chamfered alpine bevel (4px outward, 16px span) in the exact 1px ice perimeter.
+    `${root} [data-z3-move-hint] { --z3-hint-depth: 6px; --z3-hint-length: 16px; background-color: transparent; border-radius: 0; }`,
+    `${root} [data-z3-move-hint]::before { content: ""; position: absolute; inset: 0; background-color: var(--z3-split-b); }`,
     `${root} [data-z3-move-hint]::after { content: ""; position: absolute; inset: 0; background-color: var(--z3-pane); }`,
     sideHints(root, {
-      left: "margin-left: -7px; clip-path: polygon(100% 0, 0 7px, 0 calc(100% - 7px), 100% 100%);",
+      left: "margin-left: -4px;",
+      right: "margin-left: -1px;",
+      up: "margin-top: -4px;",
+      down: "margin-top: -1px;",
+    }),
+    sideHintBefore(root, {
+      left: "clip-path: polygon(4.5px 0, 4px 0, 0 4px, 0 calc(100% - 4px), 4px 100%, 4.5px 100%);",
       right:
-        "margin-left: -0.5px; clip-path: polygon(0 0, 100% 7px, 100% calc(100% - 7px), 0 100%);",
-      up: "margin-top: -7px; clip-path: polygon(0 100%, 7px 0, calc(100% - 7px) 0, 100% 100%);",
-      down: "margin-top: -0.5px; clip-path: polygon(0 0, 7px 100%, calc(100% - 7px) 100%, 100% 0);",
+        "clip-path: polygon(1.5px 0, 2px 0, 100% 4px, 100% calc(100% - 4px), 2px 100%, 1.5px 100%);",
+      up: "clip-path: polygon(0 4.5px, 0 4px, 4px 0, calc(100% - 4px) 0, 100% 4px, 100% 4.5px);",
+      down: "clip-path: polygon(0 1.5px, 0 2px, 4px 100%, calc(100% - 4px) 100%, 100% 2px, 100% 1.5px);",
     }),
     sideHintAfter(root, {
-      left: "clip-path: polygon(100% 1.4px, 1.5px 7.6px, 1.5px calc(100% - 7.6px), 100% calc(100% - 1.4px));",
+      left: "clip-path: polygon(100% 0.4px, 5px 0.4px, 1px 4.4px, 1px calc(100% - 4.4px), 5px calc(100% - 0.4px), 100% calc(100% - 0.4px));",
       right:
-        "clip-path: polygon(0 1.4px, calc(100% - 1.5px) 7.6px, calc(100% - 1.5px) calc(100% - 7.6px), 0 calc(100% - 1.4px));",
-      up: "background-color: var(--z3-band); clip-path: polygon(1.4px 100%, 7.6px 1.5px, calc(100% - 7.6px) 1.5px, calc(100% - 1.4px) 100%);",
-      down: "clip-path: polygon(1.4px 0, 7.6px calc(100% - 1.5px), calc(100% - 7.6px) calc(100% - 1.5px), calc(100% - 1.4px) 0);",
+        "clip-path: polygon(0 0.4px, 1px 0.4px, calc(100% - 1.25px) 4.4px, calc(100% - 1.25px) calc(100% - 4.4px), 1px calc(100% - 0.4px), 0 calc(100% - 0.4px));",
+      up: "background-color: var(--z3-band); clip-path: polygon(0.4px 100%, 0.4px 5px, 4.4px 1px, calc(100% - 4.4px) 1px, calc(100% - 0.4px) 5px, calc(100% - 0.4px) 100%);",
+      down: "clip-path: polygon(0.4px 0, 0.4px 1px, 4.4px calc(100% - 1.25px), calc(100% - 4.4px) calc(100% - 1.25px), calc(100% - 0.4px) 1px, calc(100% - 0.4px) 0);",
     }),
     // Chipped angular active tab with a sharp vermilion hairline and tabular badge.
     `${root} [data-z3-tabs] [data-active-tab] { border-radius: 2px; }`,
@@ -661,8 +625,8 @@ const mural = (scope: Scope) => {
     ownMessageInk(scope),
     band(root),
     onBand(root),
-    `${light} { --z3-pane: color-mix(in oklab, var(--z3-raw) 6%, #faf4ee); --foreground: #161113; --z3-mural-red: #bf2922; --z3-wall-hair: #181214; --message-surface: #a8241d; --contrast-message-foreground: #fff8f6; --z3-band: #ffffff; --z3-on-band: #161113; --z3-edge: rgb(22 17 19 / 0.34); --z3-frame: rgb(22 17 19 / 0.24); --z3-spark: var(--z3-mural-red); --z3-accent: #9e1f19; --border: rgb(22 17 19 / 0.15); background-image: ${STUCCO_LIGHT}; }`,
-    `${dark} { --z3-pane: color-mix(in oklab, var(--z3-raw) 15%, #1d1216); --code-background: color-mix(in oklab, var(--z3-pane), black 34%); --z3-mural-red: #e03c34; --z3-wall-hair: #f5ebe6; --message-surface: #9e2720; --contrast-message-foreground: #fff7f5; --z3-band: #31171f; --z3-on-band: #faf2ee; --z3-edge: rgb(242 224 220 / 0.28); --z3-frame: rgb(236 218 214 / 0.24); --z3-spark: #e5524a; --z3-accent: #f29a93; --border: rgb(242 224 220 / 0.14); background-image: ${STUCCO_DARK}; }`,
+    `${light} { --z3-pane: color-mix(in oklab, var(--z3-raw) 6%, #faf4ee); --foreground: #161113; --z3-mural-red: #bf2922; --z3-wall-hair: #181214; --message-surface: #a8241d; --contrast-message-foreground: #fff8f6; --z3-band: #ffffff; --z3-on-band: #161113; --z3-edge: rgb(22 17 19 / 0.34); --z3-frame: color-mix(in oklab, #161113 30%, var(--z3-pane)); --z3-spark: var(--z3-mural-red); --z3-accent: #9e1f19; --border: rgb(22 17 19 / 0.15); background-image: ${STUCCO_LIGHT}; }`,
+    `${dark} { --z3-pane: color-mix(in oklab, var(--z3-raw) 15%, #1d1216); --code-background: color-mix(in oklab, var(--z3-pane), black 34%); --z3-mural-red: #e03c34; --z3-wall-hair: #f5ebe6; --message-surface: #9e2720; --contrast-message-foreground: #fff7f5; --z3-band: #31171f; --z3-on-band: #faf2ee; --z3-edge: rgb(242 224 220 / 0.28); --z3-frame: color-mix(in oklab, #ecdad6 30%, var(--z3-pane)); --z3-spark: #e5524a; --z3-accent: #f29a93; --border: rgb(242 224 220 / 0.14); background-image: ${STUCCO_DARK}; }`,
     // Quiet crimson hairline under the titlebar so the bold vertical tri-stripe left mural spine owns focus.
     `${root} [data-z3-cell][data-focused] [data-chat-header] { background-image: linear-gradient(to top, color-mix(in oklab, var(--z3-mural-red) 55%, transparent) 1.5px, transparent 1.5px); }`,
     // Bold 6px vertical painted mural spine (4px crimson + 2px ink/chalk) over a quiet perimeter instead of a heavy box.
@@ -671,14 +635,13 @@ const mural = (scope: Scope) => {
       "inset 4px 0 0 var(--z3-mural-red), inset 6px 0 0 var(--z3-wall-hair), inset 0 0 0 1px var(--z3-frame)",
     ),
     `${light} [data-slot="composer-shell"], ${dark} [data-slot="composer-shell"] { --chat-composer-outline: var(--z3-edge); }`,
-    // Tall sleek outward architectural arch (7x34px); on left, the 6px crimson+chalk spine itself bends outward.
-    `${root} [data-z3-move-hint] { --z3-hint-depth: 7px; --z3-hint-length: 34px; background-color: var(--z3-pane); box-sizing: border-box; border: 2px solid var(--z3-hint); }`,
-    `${root}:not(.dark) [data-z3-move-hint][data-z3-hue] { --z3-hint: oklch(from var(--z3-raw) clamp(0.36, l * 0.68, 0.48) min(c * 1.4, 0.2) h); }`,
+    // Subtle outward architectural arch matching each edge's own weight: solid crimson bead on left, 1px hairline arch elsewhere.
+    `${root} [data-z3-move-hint] { --z3-hint-depth: 5.5px; --z3-hint-length: 18px; background-color: var(--z3-pane); box-sizing: border-box; border: 1px solid var(--z3-frame); }`,
     sideHints(root, {
-      left: "width: 13px; margin-left: -7px; border: 4px solid var(--z3-mural-red); border-right-width: 0; border-radius: 9999px 0 0 9999px; box-shadow: inset 2px 0 0 var(--z3-wall-hair);",
-      right: "margin-left: -0.5px; border-left-width: 0; border-radius: 0 9999px 9999px 0;",
-      up: "margin-top: -6px; border-bottom-width: 0; border-radius: 9999px 9999px 0 0; background-color: var(--z3-band);",
-      down: "margin-top: -0.5px; border-top-width: 0; border-radius: 0 0 9999px 9999px;",
+      left: "width: 4px; height: 16px; margin-top: -8px; margin-left: -3.5px; border: 0; background-color: var(--z3-mural-red); border-radius: 4px 0 0 4px;",
+      right: "margin-left: 0px; border-left-width: 0; border-radius: 0 5.5px 5.5px 0;",
+      up: "margin-top: -4.5px; border-bottom-width: 0; border-radius: 5.5px 5.5px 0 0; background-color: var(--z3-band);",
+      down: "margin-top: 0px; border-top-width: 0; border-radius: 0 0 5.5px 5.5px;",
     }),
     // Painted vertical crimson tab bar accent + crimson sidebar tab badge echoing the mural wall stripe.
     `${root} [data-z3-tabs] [data-active-tab] { border-radius: 2px; }`,
@@ -714,13 +677,12 @@ const dotted = (scope: Scope) => {
     `${root} [data-z3-split] [data-z3-cell]:not([data-focused])::after { opacity: 0.45; }`,
     `${root} [data-z3-cell][data-focused]::after { --z3-coin: radial-gradient(circle, var(--z3-gold-line) 0 2.2px, transparent 2.7px) 0 0 / 5.5px 5.5px no-repeat; }`,
     `${root} { --z3-dot-color: color-mix(in oklab, var(--foreground) 52%, transparent); } ${root}.dark { --z3-dot-color: rgb(255 255 255 / 0.85); }`,
-    // Outward exact semicircular horizon dome (9x16px) arching across the dotted seam into the neighboring pane.
-    `${root} [data-z3-move-hint] { --z3-hint-depth: 9px; --z3-hint-length: 16px; background-color: var(--z3-pane); box-sizing: border-box; border: 1.5px solid var(--z3-hint); }`,
-    `${root}:not(.dark) [data-z3-move-hint][data-z3-hue] { --z3-hint: oklch(from var(--z3-raw) clamp(0.36, l * 0.65, 0.46) min(c * 1.45, 0.17) h); }`,
+    // Delicate semicircular brass-gold horizon dome (4.5px outward, 10px diameter) arching cleanly over the dotted seam.
+    `${root} [data-z3-move-hint] { --z3-hint-depth: 5.5px; --z3-hint-length: 10px; background-color: var(--z3-pane); box-sizing: border-box; border: 1px solid var(--z3-gold-line); }`,
     sideHints(root, {
-      left: "margin-left: -8px; border-right-width: 0; border-radius: 9999px 0 0 9999px;",
+      left: "margin-left: -4.5px; border-right-width: 0; border-radius: 9999px 0 0 9999px;",
       right: "margin-left: 0px; border-left-width: 0; border-radius: 0 9999px 9999px 0;",
-      up: "margin-top: -8px; border-bottom-width: 0; border-radius: 9999px 9999px 0 0; background-color: var(--z3-band);",
+      up: "margin-top: -4.5px; border-bottom-width: 0; border-radius: 9999px 9999px 0 0; background-color: var(--z3-band);",
       down: "margin-top: 0px; border-top-width: 0; border-radius: 0 0 9999px 9999px;",
     }),
     // Active tab with a dotted top hairline (no border layout shift) and crisp gold horizon bottom rule.
@@ -759,23 +721,28 @@ const print = (scope: Scope) => {
     // Drawn with background-image (not background-color) so contrastAudit does not read it as a full-bar veil.
     `${root} [data-z3-tabs]::before { content: ""; position: absolute; right: 10px; top: 50%; margin-top: -6px; width: 12px; height: 12px; pointer-events: none; background-image: linear-gradient(var(--z3-note), var(--z3-note)); }`,
     `${root} [data-z3-tabs] { padding-inline-end: 2.125rem; }`,
-    // Outward 45-degree hollow half-diamond notch (10.5x20px) right ON the boundary; tapered mouth neck eliminates corner stubs.
-    `${root} [data-z3-move-hint] { --z3-hint-depth: 10.5px; --z3-hint-length: 20px; border-radius: 0; background-color: var(--z3-frame); }`,
-    `${root} [data-z3-move-hint][data-z3-hue="0"] { background-color: var(--z3-note); }`,
+    // Crisp 45-degree hollow half-diamond fold (6px outward, 12px span) in the exact 1.5px silver-gelatin frame.
+    `${root} [data-z3-move-hint] { --z3-hint-depth: 8px; --z3-hint-length: 12px; background-color: transparent; border-radius: 0; }`,
+    `${root} [data-z3-move-hint]::before { content: ""; position: absolute; inset: 0; background-color: var(--z3-frame); }`,
     `${root} [data-z3-move-hint]::after { content: ""; position: absolute; inset: 0; background-color: var(--z3-pane); }`,
     sideHints(root, {
-      left: "margin-left: -8.5px; clip-path: polygon(100% 1.8px, calc(100% - 1px) 1.8px, calc(100% - 1px) 0, 0 50%, calc(100% - 1px) 100%, calc(100% - 1px) calc(100% - 1.8px), 100% calc(100% - 1.8px));",
-      right:
-        "margin-left: -1.5px; clip-path: polygon(0 1.8px, 1px 1.8px, 1px 0, 100% 50%, 1px 100%, 1px calc(100% - 1.8px), 0 calc(100% - 1.8px));",
-      up: "margin-top: -9px; clip-path: polygon(1.8px 100%, 1.8px calc(100% - 1.5px), 0 calc(100% - 1.5px), 50% 0, 100% calc(100% - 1.5px), calc(100% - 1.8px) calc(100% - 1.5px), calc(100% - 1.8px) 100%);",
-      down: "margin-top: -1.5px; clip-path: polygon(1.8px 0, 1.8px 1.5px, 0 1.5px, 50% 100%, 100% 1.5px, calc(100% - 1.8px) 1.5px, calc(100% - 1.8px) 0);",
+      left: "margin-left: -6px;",
+      right: "margin-left: -1px;",
+      up: "margin-top: -6px;",
+      down: "margin-top: -1px;",
+    }),
+    sideHintBefore(root, {
+      left: "clip-path: polygon(6.5px 0, 6px 0, 0 50%, 6px 100%, 6.5px 100%);",
+      right: "clip-path: polygon(1.5px 0, 2px 0, 100% 50%, 2px 100%, 1.5px 100%);",
+      up: "clip-path: polygon(0 6.5px, 0 6px, 50% 0, 100% 6px, 100% 6.5px);",
+      down: "clip-path: polygon(0 1.5px, 0 2px, 50% 100%, 100% 2px, 100% 1.5px);",
     }),
     sideHintAfter(root, {
-      left: "clip-path: polygon(100% 1.8px, calc(100% - 1px) 1.8px, 2px 50%, calc(100% - 1px) calc(100% - 1.8px), 100% calc(100% - 1.8px));",
+      left: "clip-path: polygon(100% 0.6px, 7.5px 0.6px, 2.1px 50%, 7.5px calc(100% - 0.6px), 100% calc(100% - 0.6px));",
       right:
-        "clip-path: polygon(0 1.8px, 1px 1.8px, calc(100% - 2px) 50%, 1px calc(100% - 1.8px), 0 calc(100% - 1.8px));",
-      up: "background-color: var(--z3-band); clip-path: polygon(1.8px 100%, 1.8px calc(100% - 1.5px), 50% 2px, calc(100% - 1.8px) calc(100% - 1.5px), calc(100% - 1.8px) 100%);",
-      down: "clip-path: polygon(1.8px 0, 1.8px 1.5px, 50% calc(100% - 2px), calc(100% - 1.8px) 1.5px, calc(100% - 1.8px) 0);",
+        "clip-path: polygon(0 0.6px, 0.5px 0.6px, calc(100% - 2.1px) 50%, 0.5px calc(100% - 0.6px), 0 calc(100% - 0.6px));",
+      up: "background-color: var(--z3-band); clip-path: polygon(0.6px 100%, 0.6px 7.5px, 50% 2.1px, calc(100% - 0.6px) 7.5px, calc(100% - 0.6px) 100%);",
+      down: "clip-path: polygon(0.6px 0, 0.6px 0.5px, 50% calc(100% - 2.1px), calc(100% - 0.6px) 0.5px, calc(100% - 0.6px) 0);",
     }),
     // Square-cut print tabs with tangerine-orange bottom rule (distinct from mural's left bar) and solid orange sidebar badge.
     `${root} [data-z3-tabs] [data-active-tab] { border-radius: 1px; }`,
@@ -801,13 +768,13 @@ const clipping = (scope: Scope) => {
     // Signature wine-crimson stamp rule cleanly anchoring the royal-plum header.
     `${root} [data-z3-cell][data-focused] [data-chat-header] { background-image: linear-gradient(to top, var(--z3-stamp) 2px, transparent 2px); }`,
     frame(root, "inset 0 0 0 1.5px var(--z3-plum)"),
-    // Outward notched swallowtail bookmark ribbons (8x26px) fused seamlessly to the plum frame as one silhouette.
-    `${root} [data-z3-move-hint] { --z3-hint-depth: 8px; --z3-hint-length: 26px; background-color: var(--z3-plum); border-radius: 0; }`,
+    // Petite outward swallowtail bookmark nib (4.5px outward, 14px span) fused cleanly to the plum frame.
+    `${root} [data-z3-move-hint] { --z3-hint-depth: 5px; --z3-hint-length: 14px; background-color: var(--z3-plum); border-radius: 0; }`,
     sideHints(root, {
-      left: "margin-left: -7.5px; clip-path: polygon(100% 0, 0 0, 46% 50%, 0 100%, 100% 100%);",
-      right: "margin-left: 0.5px; clip-path: polygon(0 0, 100% 0, 54% 50%, 100% 100%, 0 100%);",
-      up: "margin-top: -7.5px; clip-path: polygon(0 100%, 0 0, 50% 46%, 100% 0, 100% 100%);",
-      down: "margin-top: 0.5px; clip-path: polygon(0 0, 0 100%, 50% 54%, 100% 100%, 100% 0);",
+      left: "margin-left: -4.5px; clip-path: polygon(100% 0, 0 0, 42% 50%, 0 100%, 100% 100%);",
+      right: "margin-left: 0.5px; clip-path: polygon(0 0, 100% 0, 58% 50%, 100% 100%, 0 100%);",
+      up: "margin-top: -4.5px; clip-path: polygon(0 100%, 0 0, 50% 42%, 100% 0, 100% 100%);",
+      down: "margin-top: 0.5px; clip-path: polygon(0 0, 0 100%, 50% 58%, 100% 100%, 100% 0);",
     }),
     // Cleanly rounded editorial tab carrying the matching crimson stamp rule.
     `${root} [data-z3-tabs] [data-active-tab] { border-radius: 4px; }`,
@@ -829,7 +796,7 @@ const faded = (scope: Scope) => {
     seeThrough(scope),
     band(root),
     onBand(root),
-    `${dark} { --z3-pane: oklch(from var(--z3-raw) 0.265 min(c * 0.58, 0.048) h); --z3-band: oklch(from var(--z3-pane) calc(l + 0.04) c h); --z3-on-band: #e8f6f4; --z3-print: rgb(228 242 236 / 0.78); --code-background: color-mix(in oklab, var(--z3-pane), black 45%); background-image: ${BOARDS_DUST_DARK}, ${FILM}, linear-gradient(oklch(from var(--z3-raw) 0.19 min(c * 0.45, 0.038) h), transparent); background-size: auto, auto, 100% 9rem; background-repeat: repeat, repeat, no-repeat; }`,
+    `${dark} { --z3-pane: oklch(from var(--z3-raw) 0.265 min(c * 0.58, 0.048) h); --z3-band: oklch(from var(--z3-pane) calc(l + 0.04) c h); --z3-on-band: #e8f6f4; --z3-print: color-mix(in oklab, #e4f2ec 78%, var(--z3-pane)); --code-background: color-mix(in oklab, var(--z3-pane), black 45%); background-image: ${BOARDS_DUST_DARK}, ${FILM}, linear-gradient(oklch(from var(--z3-raw) 0.19 min(c * 0.45, 0.038) h), transparent); background-size: auto, auto, 100% 9rem; background-repeat: repeat, repeat, no-repeat; }`,
     `${light} { --z3-pane: oklch(from var(--z3-raw) 0.875 min(c * 0.56, 0.05) h); --z3-well: color-mix(in oklab, var(--z3-pane), #fcfcf8 66%); --code-background: var(--z3-well); --foreground: #072220; --z3-band: oklch(from var(--z3-pane) calc(l + 0.045) calc(c * 0.65) h); --z3-on-band: #072220; --z3-print: #faf6ea; --message-surface: oklch(from var(--z3-raw) 0.96 min(c * 0.25, 0.022) h); background-image: ${BOARDS_DUST_LIGHT}, ${BOARDS_GRAIN_LIGHT}, linear-gradient(transparent, rgb(248 240 222 / 0.56)); background-size: auto, auto, 100% 13rem; background-position: 0 0, 0 0, 0 100%; background-repeat: repeat, repeat, no-repeat; }`,
     // Shaded mist light veil drops luminance cleanly (~4 L*) while holding code contrast >= 3:1; scoped so mode deepens.
     `${root}:not(.dark):not([data-z3-mode]) [data-z3-split] [data-z3-cell]:not([data-focused])::before { --z3-veil: 28%; --z3-veil-color: oklch(from var(--background) calc(l - 0.14) calc(c * 0.65) h); }`,
@@ -840,14 +807,14 @@ const faded = (scope: Scope) => {
     `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused] [data-chat-header] { border-radius: 7px 7px 0 0; }`,
     `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused]::before { --z3-frame-radius: 7px; --z3-frame-top: 0 0 transparent; inset: 0; --z3-hue-line: inset 0 0 0 2px var(--z3-print); box-shadow: var(--z3-hue-line); }`,
     `${root}:not(.dark) [data-z3-split] [data-z3-cell][data-z3-hue][data-focused]::before { box-shadow: inset 0 0 0 2px var(--z3-print), inset 0 0 0 3px rgb(8 46 44 / 0.42); }`,
-    // Twin 16mm film-sprocket teeth (5.5x28px) jutting outward in the slide mount's own cream rim color as one silhouette.
-    `${root} [data-z3-move-hint] { --z3-hint-depth: 5.5px; --z3-hint-length: 28px; background-color: transparent; border-radius: 0; }`,
+    // Delicate twin micro slide-mount sprocket ticks (2.5px outward, 14px total span) in opaque mount cream.
+    `${root} [data-z3-move-hint] { --z3-hint-depth: 3.5px; --z3-hint-length: 14px; background-color: transparent; border-radius: 0; }`,
     sideHints(root, {
-      left: "margin-left: -5px; background-image: linear-gradient(to bottom, var(--z3-print) 0 9px, transparent 9px 19px, var(--z3-print) 19px 28px);",
+      left: "margin-left: -2.5px; background-image: linear-gradient(to bottom, var(--z3-print) 0 4px, transparent 4px 10px, var(--z3-print) 10px 14px);",
       right:
-        "margin-left: -0.5px; background-image: linear-gradient(to bottom, var(--z3-print) 0 9px, transparent 9px 19px, var(--z3-print) 19px 28px);",
-      up: "margin-top: -5px; background-image: linear-gradient(to right, var(--z3-print) 0 9px, transparent 9px 19px, var(--z3-print) 19px 28px);",
-      down: "margin-top: -0.5px; background-image: linear-gradient(to right, var(--z3-print) 0 9px, transparent 9px 19px, var(--z3-print) 19px 28px);",
+        "margin-left: -1px; background-image: linear-gradient(to bottom, var(--z3-print) 0 4px, transparent 4px 10px, var(--z3-print) 10px 14px);",
+      up: "margin-top: -2.5px; background-image: linear-gradient(to right, var(--z3-print) 0 4px, transparent 4px 10px, var(--z3-print) 10px 14px);",
+      down: "margin-top: -1px; background-image: linear-gradient(to right, var(--z3-print) 0 4px, transparent 4px 10px, var(--z3-print) 10px 14px);",
     }),
     // Miniature cream slide-frame active tab (inset keyline never clips against the tab strip) and vintage badge.
     `${root} [data-z3-tabs] [data-active-tab] { border-radius: 4px; }`,
@@ -877,13 +844,13 @@ const gouache = (scope: Scope) => {
       root,
       "inset 0 0 0 1px var(--z3-paint-frame), inset 0 -2px 0 color-mix(in oklab, var(--z3-paint) 65%, transparent)",
     ),
-    // Solid matte gouache pigment swell (6x22px) flowing directly out of the studio frame in its exact pigment color.
-    `${root} [data-z3-move-hint] { --z3-hint-depth: 6px; --z3-hint-length: 22px; background-color: var(--z3-paint-frame); }`,
+    // Subtle matte gouache pigment swell (3.5px outward, 14px span) flowing cleanly from the 1px studio frame.
+    `${root} [data-z3-move-hint] { --z3-hint-depth: 4px; --z3-hint-length: 14px; background-color: var(--z3-paint-frame); }`,
     sideHints(root, {
-      left: "margin-left: -5.5px; border-radius: 6px 0 0 6px;",
-      right: "margin-left: 0.5px; border-radius: 0 6px 6px 0;",
-      up: "margin-top: -5.5px; border-radius: 6px 6px 0 0;",
-      down: "margin-top: 0.5px; border-radius: 0 0 6px 6px;",
+      left: "margin-left: -3.5px; border-radius: 4px 0 0 4px;",
+      right: "margin-left: 0.5px; border-radius: 0 4px 4px 0;",
+      up: "margin-top: -3.5px; border-radius: 4px 4px 0 0;",
+      down: "margin-top: 0.5px; border-radius: 0 0 4px 4px;",
     }),
     // Warm press-card active tab with a pigment dab underline, and lead-hue sidebar tab swatch.
     `${root} [data-z3-tabs] [data-active-tab] { border-radius: 5px; }`,
@@ -919,12 +886,12 @@ const poster = (scope: Scope) => {
     `${root}:not(.dark) [data-app-sidebar] [data-sidebar="sidebar"] { box-shadow: inset -1px 0 0 rgb(7 10 0 / 0.85); }`,
     // Bold 2px solid square frame fused seamlessly to the solid titlebar.
     frame(root, "inset 0 0 0 2px var(--z3-band)"),
-    // Blunt outward 90-degree square folder-tab notch (8x24px): the 2px poster frame steps squarely into the neighbor.
-    `${root} [data-z3-move-hint] { --z3-hint-depth: 8px; --z3-hint-length: 24px; background-color: var(--z3-pane); box-sizing: border-box; border: 2px solid var(--z3-band); border-radius: 0; }`,
+    // Tight 90-degree square folder-tab step (4px outward, 16px span) in the exact 2px poster frame.
+    `${root} [data-z3-move-hint] { --z3-hint-depth: 6px; --z3-hint-length: 16px; background-color: var(--z3-pane); box-sizing: border-box; border: 2px solid var(--z3-band); border-radius: 0; }`,
     sideHints(root, {
-      left: "margin-left: -6px; border-right-width: 0; border-radius: 0;",
+      left: "margin-left: -4px; border-right-width: 0; border-radius: 0;",
       right: "margin-left: -1px; border-left-width: 0; border-radius: 0;",
-      up: "margin-top: -6px; border-bottom-width: 0; border-radius: 0; background-color: var(--z3-band);",
+      up: "margin-top: -4px; border-bottom-width: 0; border-radius: 0; background-color: var(--z3-band);",
       down: "margin-top: -1px; border-top-width: 0; border-radius: 0;",
     }),
     // Sharp rectangular active tab + consistent lowercase condensed voice on both tab strip and sidebar tab headers.
@@ -955,24 +922,27 @@ const dream = (scope: Scope) => {
     `${root} [data-z3-cell]::before { background-image: none; }`,
     `${root} [data-z3-cell]::after { content: ""; position: absolute; inset: 0; z-index: 60; pointer-events: none; box-shadow: inset 1px 1px 0 var(--z3-rim-light), inset -1px -1px 0 var(--z3-rim-shade); }`,
     `${root} { --z3-rim-light: rgb(255 255 255 / 0.42); --z3-rim-shade: rgb(23 17 31 / 0.1); } ${root}.dark { --z3-rim-light: rgb(255 255 255 / 0.1); --z3-rim-shade: rgb(0 0 0 / 0.45); }`,
-    // Crisp, luminous two-tone prismatic glass rim on all four sides (unblurred so raster stays fast).
-    `${light} { --z3-focus-ring: inset 0 0 0 1px rgb(86 74 146 / 0.62), inset 2px 2px 0 rgb(255 255 255 / 0.88), inset 0 0 0 3px rgb(138 128 206 / 0.14); }`,
-    `${dark} { --z3-focus-ring: inset 1.5px 1.5px 0 rgb(226 212 255 / 0.78), inset -1.5px -1.5px 0 rgb(255 186 128 / 0.64), inset 0 0 0 2.5px color-mix(in oklab, var(--z3-raw) 24%, transparent); --z3-well: color-mix(in oklab, var(--z3-pane), var(--foreground) 13%); --code-background: color-mix(in oklab, var(--z3-pane), black 22%); }`,
+    // Crisp uniform 1.5px two-tone prismatic glass rim (opaque-matched so notches never mismatch or double-blend).
+    `${light} { --z3-rim-tl: color-mix(in oklab, #564a92 66%, var(--z3-pane)); --z3-rim-br: color-mix(in oklab, #a86454 62%, var(--z3-pane)); --z3-focus-ring: inset 1.5px 1.5px 0 var(--z3-rim-tl), inset -1.5px -1.5px 0 var(--z3-rim-br); }`,
+    `${dark} { --z3-rim-tl: color-mix(in oklab, #e2d4ff 78%, var(--z3-pane)); --z3-rim-br: color-mix(in oklab, #ffba80 68%, var(--z3-pane)); --z3-focus-ring: inset 1.5px 1.5px 0 var(--z3-rim-tl), inset -1.5px -1.5px 0 var(--z3-rim-br); --z3-well: color-mix(in oklab, var(--z3-pane), var(--foreground) 13%); --code-background: color-mix(in oklab, var(--z3-pane), black 22%); }`,
     // Round the focused cell to match its 7px rim so square ground never pokes past the glass corner.
     `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused] { border-radius: 7px; overflow-clip-margin: 0px; }`,
     `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused]::before { --z3-frame-radius: 7px; --z3-frame-top: 0 0 transparent; inset: 0; box-shadow: var(--z3-focus-ring); }`,
     `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused]::after { box-shadow: none; }`,
     // Remove the default groove so the tab bar never stacks lines above the focused glass rim.
     `${root} [data-z3-tabs]::after { background: none; }`,
-    // Outward glowing prismatic glass lip (7.5x36px): mouth clip keeps glow strictly outward and up matches top haze.
-    `${root} [data-z3-move-hint] { --z3-hint-depth: 7.5px; --z3-hint-length: 36px; background-color: var(--z3-pane); box-sizing: border-box; border: 1.5px solid var(--z3-hint); }`,
+    // Sleek outward prismatic glass lip (3.5px outward, 18px span) matching each side's exact 1.5px bevel color & width.
+    `${root} [data-z3-move-hint] { --z3-hint-depth: 5px; --z3-hint-length: 18px; background-color: var(--z3-pane); box-sizing: border-box; border: 1.5px solid var(--z3-rim-tl); }`,
     sideHints(root, {
-      left: "margin-left: -4.5px; border-right-width: 0; border-radius: 9999px 0 0 9999px; box-shadow: -2px 0 8px color-mix(in oklab, var(--z3-hint) 68%, transparent); clip-path: inset(-14px 0 -14px -14px);",
+      left: "margin-left: -3.5px; border-right-width: 0; border-radius: 5px 0 0 5px; box-shadow: -1.5px 0 5px color-mix(in oklab, var(--z3-rim-tl) 46%, transparent); clip-path: inset(-10px 0 -10px -10px);",
       right:
-        "margin-left: -3px; border-left-width: 0; border-radius: 0 9999px 9999px 0; box-shadow: 2px 0 8px color-mix(in oklab, var(--z3-hint) 68%, transparent); clip-path: inset(-14px -14px -14px 0);",
-      up: "margin-top: -4.5px; border-bottom-width: 0; border-radius: 9999px 9999px 0 0; background-color: color-mix(in oklab, var(--z3-glow) 44%, var(--z3-pane)); box-shadow: 0 -2px 8px color-mix(in oklab, var(--z3-hint) 68%, transparent); clip-path: inset(-14px -14px 0 -14px);",
-      down: "margin-top: -3px; border-top-width: 0; border-radius: 0 0 9999px 9999px; box-shadow: 0 2px 8px color-mix(in oklab, var(--z3-hint) 68%, transparent); clip-path: inset(0 -14px -14px -14px);",
+        "margin-left: -1.5px; border-left-width: 0; border-color: var(--z3-rim-br); border-radius: 0 5px 5px 0; box-shadow: 1.5px 0 5px color-mix(in oklab, var(--z3-rim-br) 46%, transparent); clip-path: inset(-10px -10px -10px -1px);",
+      up: "margin-top: -3.5px; border-bottom-width: 0; border-radius: 5px 5px 0 0; background-color: color-mix(in oklab, var(--z3-glow) 44%, var(--z3-pane)); box-shadow: 0 -1.5px 5px color-mix(in oklab, var(--z3-rim-tl) 46%, transparent); clip-path: inset(-10px -10px 0 -10px);",
+      down: "margin-top: -1.5px; border-top-width: 0; border-color: var(--z3-rim-br); border-radius: 0 0 5px 5px; box-shadow: 0 1.5px 5px color-mix(in oklab, var(--z3-rim-br) 46%, transparent); clip-path: inset(-1px -10px -10px -10px);",
     }),
+    // Cover subpixel snapping across the mouth of right/down without letting border legs enter the pane.
+    `${root} [data-z3-move-hint="right"]::after { content: ""; position: absolute; top: 0; bottom: 0; left: -0.75px; width: 1px; background-color: var(--z3-pane); }`,
+    `${root} [data-z3-move-hint="down"]::after { content: ""; position: absolute; left: 0; right: 0; top: -0.75px; height: 1px; background-color: var(--z3-pane); }`,
     // Frosted glass-rim active tab echoing the pane glass bevel (zero live blur).
     `${root} [data-z3-tabs] [data-active-tab="true"] { background-color: rgb(142 132 208 / 0.14); box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.72), inset -1px -1px 0 rgb(72 64 128 / 0.24); }`,
     `${root}.dark [data-z3-tabs] [data-active-tab="true"] { background-color: rgb(174 168 224 / 0.18); box-shadow: inset 1px 1px 0 rgb(226 212 255 / 0.55), inset -1px -1px 0 rgb(255 186 128 / 0.4); }`,
