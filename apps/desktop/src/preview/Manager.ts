@@ -67,10 +67,12 @@ import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
 import { m } from "../i18n/messages.ts";
 import * as DesktopRendererHistory from "../telemetry/DesktopRendererHistory.ts";
 import {
+  HOST_KEY_SHORTCUT_CHANNEL,
   MENU_ACTION_CHANNEL,
   PREVIEW_ANNOTATION_VOICE_EVENT_CHANNEL,
   PREVIEW_PICTURE_IN_PICTURE_FRAME_CHANNEL,
 } from "../ipc/channels.ts";
+import { matchesHostKeyShortcut, toForwardedKeyEvent } from "../window/HostKeyShortcuts.ts";
 import * as DesktopBrowserHost from "./DesktopBrowserHost.ts";
 import * as PreviewPasskeys from "./Passkeys.ts";
 import * as BrowserSession from "./BrowserSession.ts";
@@ -1583,6 +1585,22 @@ const makeNativeOperations = Effect.fn("PreviewManager.makeOperations")(function
     const beforeInput = (event: Electron.Event, input: Electron.Input): void => {
       syncMenuShortcuts(wc, input);
       const host = wc.hostWebContents;
+      if (
+        input.type === "keyDown" &&
+        !input.isComposing &&
+        host &&
+        !host.isDestroyed() &&
+        holdsKeyboardFocus(wc) &&
+        matchesHostKeyShortcut(host, input, hostPlatform)
+      ) {
+        event.preventDefault();
+        if (input.key.toLowerCase() !== "f18") {
+          // DOM focus in the renderer cannot by itself release the guest's native keyboard focus.
+          host.focus();
+        }
+        host.send(HOST_KEY_SHORTCUT_CHANNEL, toForwardedKeyEvent(input));
+        return;
+      }
       const forwarded =
         input.type === "keyDown" &&
         !input.isComposing &&

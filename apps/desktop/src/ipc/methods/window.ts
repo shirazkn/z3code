@@ -8,6 +8,7 @@ import {
   DesktopThemeSchema,
   EDITORS,
   EditorId,
+  KeybindingShortcut,
   PickedThemeFileSchema,
   PickFolderOptionsSchema,
   PRIMARY_LOCAL_ENVIRONMENT_ID,
@@ -51,6 +52,7 @@ import { msg } from "gt-i18n";
 import * as MacPermissions from "../../permissions/MacPermissions.ts";
 import { safariPermissionCheck } from "../../preview/BrowserImport/SafariPermission.ts";
 import { m } from "../../i18n/messages.ts";
+import * as HostKeyShortcuts from "../../window/HostKeyShortcuts.ts";
 import * as IpcChannels from "../channels.ts";
 import * as DesktopIpc from "../DesktopIpc.ts";
 import {
@@ -516,6 +518,44 @@ export const revealWindow = DesktopIpc.makeIpcMethod({
       return;
     }
     yield* electronWindow.reveal(window.value);
+  }),
+});
+
+export const focusMainFrame = DesktopIpc.makeIpcMethod({
+  channel: IpcChannels.FOCUS_MAIN_FRAME_CHANNEL,
+  payload: Schema.Undefined,
+  result: Schema.Void,
+  handler: Effect.fn("desktop.ipc.window.focusMainFrame")(function* (_input, event) {
+    const electronWindow = yield* ElectronWindow.ElectronWindow;
+    const main = yield* electronWindow.main;
+    if (
+      event === undefined ||
+      Option.isNone(main) ||
+      main.value.isDestroyed() ||
+      main.value.webContents.id !== event.sender.id
+    ) {
+      return;
+    }
+    main.value.webContents.focus();
+  }),
+});
+
+export const setHostKeyShortcuts = DesktopIpc.makeIpcMethod({
+  channel: IpcChannels.SET_HOST_KEY_SHORTCUTS_CHANNEL,
+  payload: Schema.Array(KeybindingShortcut),
+  result: Schema.Void,
+  handler: Effect.fn("desktop.ipc.window.setHostKeyShortcuts")(function* (shortcuts, event) {
+    const electronWindow = yield* ElectronWindow.ElectronWindow;
+    const main = yield* electronWindow.main;
+    if (
+      event === undefined ||
+      Option.isNone(main) ||
+      main.value.isDestroyed() ||
+      main.value.webContents.id !== event.sender.id
+    ) {
+      return;
+    }
+    HostKeyShortcuts.setHostKeyShortcuts(main.value.webContents, shortcuts);
   }),
 });
 

@@ -41,6 +41,16 @@ export type QuitShortcutHintEvent =
   | { readonly state: "down"; readonly mode: Exclude<QuitConfirmationMode, "direct"> }
   | { readonly state: "up" };
 
+export interface DesktopForwardedKeyEvent {
+  readonly key: string;
+  readonly code: string;
+  readonly metaKey: boolean;
+  readonly ctrlKey: boolean;
+  readonly shiftKey: boolean;
+  readonly altKey: boolean;
+  readonly repeat: boolean;
+}
+
 export interface ContextMenuItemSchemaType {
   readonly id: string;
   readonly label: string;
@@ -1126,6 +1136,12 @@ export interface DesktopBridge {
    * only the main process can spend a notification click's activation token.
    */
   revealWindow: () => Promise<void>;
+  /** Returns native keyboard focus to the host main frame after leaving an iframe or webview. */
+  focusMainFrame?: () => Promise<void>;
+  /** Registers host key shortcuts that Electron forwards out of subframes and preview webviews. */
+  setHostKeyShortcuts?: (shortcuts: ReadonlyArray<KeybindingShortcut>) => Promise<void>;
+  /** Fires when Electron forwards a registered host key shortcut out of a subframe or webview. */
+  onHostKeyShortcut?: (listener: (event: DesktopForwardedKeyEvent) => void) => () => void;
   /**
    * The OS locale as a BCP-47 tag, which the renderer cannot read for itself:
    * the packaged app ships only the `en-US` Chromium locale pak, so

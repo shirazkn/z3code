@@ -24,6 +24,10 @@ export function useFocusComposerOnThreadOpen(
           if (document.activeElement?.matches("[data-sidebar-row] input, [data-z3-tabs] input"))
             return;
           if (root.matches(":active")) return;
+          // Deferred pane deactivation may not have cancelled this frame yet; never yank focus
+          // back to an unfocused pane, or out of an embed/control already focused inside this one.
+          if (root.closest("[data-z3-cell]:not([data-focused])") !== null) return;
+          if (document.activeElement !== null && root.contains(document.activeElement)) return;
           focusComposer();
         });
       },

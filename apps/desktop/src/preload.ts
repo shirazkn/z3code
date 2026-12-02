@@ -1,5 +1,6 @@
 import type {
   DesktopBridge,
+  DesktopForwardedKeyEvent,
   DesktopPreviewAnnotationVoiceEvent,
   DesktopPreviewFindResultEvent,
   DesktopPreviewOpenLinkEvent,
@@ -28,6 +29,20 @@ function isSnapShotEvent(value: unknown): value is DesktopSnapShotEvent {
     typeof type === "string" &&
     SNAP_SHOT_EVENT_TYPES.has(type) &&
     (id === undefined || typeof id === "string")
+  );
+}
+
+function isForwardedKeyEvent(value: unknown): value is DesktopForwardedKeyEvent {
+  if (typeof value !== "object" || value === null) return false;
+  const candidate = value as Record<string, unknown>;
+  return (
+    typeof candidate.key === "string" &&
+    typeof candidate.code === "string" &&
+    typeof candidate.metaKey === "boolean" &&
+    typeof candidate.ctrlKey === "boolean" &&
+    typeof candidate.shiftKey === "boolean" &&
+    typeof candidate.altKey === "boolean" &&
+    typeof candidate.repeat === "boolean"
   );
 }
 
@@ -138,6 +153,19 @@ contextBridge.exposeInMainWorld("desktopBridge", {
     return () => ipcRenderer.removeListener(IpcChannels.TRACKPAD_SCROLL_END_CHANNEL, handler);
   },
   revealWindow: () => ipcRenderer.invoke(IpcChannels.REVEAL_WINDOW_CHANNEL),
+  focusMainFrame: () => ipcRenderer.invoke(IpcChannels.FOCUS_MAIN_FRAME_CHANNEL),
+  setHostKeyShortcuts: (shortcuts) =>
+    ipcRenderer.invoke(IpcChannels.SET_HOST_KEY_SHORTCUTS_CHANNEL, shortcuts),
+  onHostKeyShortcut: (listener) => {
+    const wrappedListener = (_event: Electron.IpcRendererEvent, payload: unknown) => {
+      if (!isForwardedKeyEvent(payload)) return;
+      listener(payload);
+    };
+    ipcRenderer.on(IpcChannels.HOST_KEY_SHORTCUT_CHANNEL, wrappedListener);
+    return () => {
+      ipcRenderer.removeListener(IpcChannels.HOST_KEY_SHORTCUT_CHANNEL, wrappedListener);
+    };
+  },
   getPrimaryPasteEnabled: () => primaryPasteEnabled,
   getSystemLocale: () => {
     const result = ipcRenderer.sendSync(IpcChannels.GET_SYSTEM_LOCALE_CHANNEL);

@@ -1,7 +1,7 @@
 import { compileResolvedKeybindingsConfig } from "@t3tools/shared/keybindings";
 import { describe, expect, it } from "vite-plus/test";
 
-import { remapStockKeys, resolveKey, type Mode, type Resolution } from "./keymap";
+import { embedShortcuts, remapStockKeys, resolveKey, type Mode, type Resolution } from "./keymap";
 
 const MAC = "MacIntel";
 
@@ -98,5 +98,23 @@ describe("remapStockKeys", () => {
     expect(picker!.shortcut).toMatchObject({ key: "p", modKey: true, altKey: true });
     expect(picker!.whenAst).toEqual(config[0]!.whenAst);
     expect(palette).toBe(config[1]);
+  });
+});
+
+describe("embedShortcuts", () => {
+  it("lists normal, unlocked, mode, and lock chords and narrows to F18 while locked", () => {
+    const mac = embedShortcuts(MAC, false);
+    expect(mac.some((s) => s.key === "home" && !s.metaKey && !s.ctrlKey)).toBe(true);
+    expect(mac.some((s) => s.key === "end" && !s.metaKey && !s.ctrlKey)).toBe(true);
+    expect(mac.some((s) => s.key === "[" && s.modKey && s.shiftKey)).toBe(true);
+    expect(mac.some((s) => s.key === "[" && s.ctrlKey && !s.modKey)).toBe(true);
+    expect(mac.some((s) => s.key === "1" && s.modKey)).toBe(true);
+    expect(mac.some((s) => s.key === "p" && s.modKey)).toBe(true);
+    expect(mac.some((s) => s.key === "f18")).toBe(true);
+    const linux = embedShortcuts("Linux x86_64", false);
+    expect(linux.some((s) => s.key === "[" && s.ctrlKey && !s.modKey)).toBe(false);
+    expect(embedShortcuts(MAC, true)).toEqual([
+      { key: "f18", metaKey: false, ctrlKey: false, shiftKey: false, altKey: false, modKey: false },
+    ]);
   });
 });

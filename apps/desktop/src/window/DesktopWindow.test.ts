@@ -47,9 +47,10 @@ import * as ElectronMenu from "../electron/ElectronMenu.ts";
 import * as ElectronShell from "../electron/ElectronShell.ts";
 import * as ElectronTheme from "../electron/ElectronTheme.ts";
 import * as ElectronWindow from "../electron/ElectronWindow.ts";
-import { SNAP_SHOT_EVENT_CHANNEL } from "../ipc/channels.ts";
+import { HOST_KEY_SHORTCUT_CHANNEL, SNAP_SHOT_EVENT_CHANNEL } from "../ipc/channels.ts";
 import * as DesktopServerExposure from "../backend/DesktopServerExposure.ts";
 import * as DesktopWindow from "./DesktopWindow.ts";
+import * as HostKeyShortcuts from "./HostKeyShortcuts.ts";
 import {
   PASSKEY_BRIDGE_ARGUMENT,
   PRIMARY_PASTE_DISABLED_ARGUMENT,
@@ -738,6 +739,79 @@ describe("DesktopWindow", () => {
         assert.isFalse(fakeWindow.setIgnoreMenuShortcuts.mock.lastCall?.[0]);
       }).pipe(Effect.provide(layer));
     }),
+  );
+
+  it.effect(
+    "forwards registered host key shortcuts from subframes and leaves main-frame keys alone",
+    () =>
+      Effect.gen(function* () {
+        const fakeWindow = makeFakeBrowserWindow();
+        const createCount = yield* Ref.make(0);
+        const mainWindow = yield* Ref.make<Option.Option<Electron.BrowserWindow>>(Option.none());
+        const layer = layerTest({
+          window: fakeWindow.window,
+          createCount,
+          mainWindow,
+        });
+
+        yield* Effect.gen(function* () {
+          const desktopWindow = yield* DesktopWindow.DesktopWindow;
+          yield* desktopWindow.handleBackendReady(new URL("http://127.0.0.1:3773"));
+
+          const beforeInput = fakeWindow.webContentsListeners.get("before-input-event");
+          if (!beforeInput) {
+            return yield* Effect.die("before-input-event listener was not registered");
+          }
+
+          HostKeyShortcuts.setHostKeyShortcuts(fakeWindow.window.webContents, [
+            {
+              key: "home",
+              metaKey: false,
+              ctrlKey: false,
+              shiftKey: false,
+              altKey: false,
+              modKey: false,
+            },
+          ]);
+
+          let prevented = false;
+          const event = { preventDefault: () => (prevented = true) };
+          const home = {
+            type: "keyDown",
+            isAutoRepeat: false,
+            isComposing: false,
+            key: "Home",
+            code: "Home",
+            meta: false,
+            control: false,
+            alt: false,
+            shift: false,
+          };
+
+          // Main frame focused (parent === null): renderer handles it directly.
+          Object.assign(fakeWindow.window.webContents, { focusedFrame: { parent: null } });
+          beforeInput(event, home);
+          assert.isFalse(prevented);
+          assert.strictEqual(fakeWindow.send.mock.calls.length, 0);
+
+          // Subframe (iframe) focused: main intercepts and forwards to the host renderer.
+          Object.assign(fakeWindow.window.webContents, { focusedFrame: { parent: {} } });
+          beforeInput(event, home);
+          assert.isTrue(prevented);
+          assert.deepEqual(fakeWindow.send.mock.lastCall, [
+            HOST_KEY_SHORTCUT_CHANNEL,
+            {
+              key: "Home",
+              code: "Home",
+              metaKey: false,
+              ctrlKey: false,
+              shiftKey: false,
+              altKey: false,
+              repeat: false,
+            },
+          ]);
+        }).pipe(Effect.provide(layer));
+      }),
   );
 
   it.effect("ignores input that arrives after the window is destroyed", () =>

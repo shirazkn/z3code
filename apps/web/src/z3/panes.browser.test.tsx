@@ -1,9 +1,11 @@
 import "~/index.css";
 
 import { createMemoryHistory } from "@tanstack/react-router";
-import { MessageId, RunId, TurnItemId } from "@t3tools/contracts";
+import { MessageId, RunId, TurnItemId, WS_METHODS } from "@t3tools/contracts";
 import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
+import { injectHtmlRenderBootstrap } from "@t3tools/shared/htmlRender";
 import type * as Context from "effect/Context";
+import * as Effect from "effect/Effect";
 import { expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
@@ -15,6 +17,7 @@ import { __setClientSettingsForTests } from "~/hooks/useSettings";
 import { getRouter } from "~/router";
 import {
   ENVIRONMENT_ID,
+  answerRpc,
   dispatchedCommands,
   installFakeEnvironment,
   threadWithHistory,
@@ -22,7 +25,7 @@ import {
   type FakeThread,
 } from "../../test/fakeEnvironment";
 import { render } from "../../test/render";
-import { activeTab, createLayout, createLeaf, createTab, leaves } from "./layout";
+import { activeTab, createLayout, createLeaf, createTab, leaves, splitPane } from "./layout";
 import { useZ3Store } from "./store";
 import { adoptZ3Theme } from "./theme";
 import { readThemePreference, setAppearanceMode, setTheme } from "~/hooks/useTheme";
@@ -321,4 +324,132 @@ it("Esc queues the unread steers as one message, then interrupts the run and let
     },
     { type: "run.interrupt", runId, holdQueue: false },
   ]);
+});
+
+it("clicking an html_render embed keeps pane and tab shortcuts working", async () => {
+  const left = threadWithHistory("z3-embed-left", 1);
+  const rightBase = threadWithHistory("z3-embed-right", 1);
+  const tabTwo = threadWithHistory("z3-embed-tab2", 1);
+  const templateItem = rightBase.items[0]!;
+  const right: FakeThread = {
+    ...rightBase,
+    items: [
+      ...rightBase.items,
+      {
+        id: TurnItemId.make("embed-tool"),
+        threadId: rightBase.id,
+        runId: rightBase.runs[0]!.id,
+        nodeId: null,
+        providerThreadId: null,
+        providerTurnId: null,
+        nativeItemRef: null,
+        parentItemId: null,
+        ordinal: 10,
+        status: "completed" as const,
+        title: null,
+        startedAt: templateItem.startedAt,
+        completedAt: templateItem.completedAt,
+        updatedAt: templateItem.updatedAt,
+        type: "dynamic_tool",
+        toolName: "mcp__t3-code__html_render",
+        input: { title: "Brief", height: 240 },
+        output: {
+          structuredContent: {
+            htmlRender: { attachmentId: "embed-brief.html", title: "Brief", height: 240 },
+          },
+          content: [],
+        },
+      },
+    ],
+  };
+  const html = injectHtmlRenderBootstrap(
+    `<!doctype html><html><body style="margin:0;padding:12px"><div style="height:220px"><button id="embed-btn">Click embed</button></div></body></html>`,
+  );
+  const blobUrl = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+  using _url = { [Symbol.dispose]: () => URL.revokeObjectURL(blobUrl) };
+  using _environment = setup([left, right, tabTwo]);
+  using _assets = answerRpc(WS_METHODS.assetsCreateUrl, () =>
+    Effect.succeed({
+      relativeUrl: blobUrl,
+      expiresAt: 4_102_444_800_000,
+    }),
+  );
+
+  const firstLeaf = createLeaf({
+    kind: "server",
+    threadRef: { environmentId: ENVIRONMENT_ID, threadId: left.id },
+  });
+  const secondLeaf = createLeaf({
+    kind: "server",
+    threadRef: { environmentId: ENVIRONMENT_ID, threadId: right.id },
+  });
+  const tab1 = splitPane(createTab(firstLeaf), firstLeaf.id, "right", secondLeaf);
+  const tab2 = createTab(
+    createLeaf({
+      kind: "server",
+      threadRef: { environmentId: ENVIRONMENT_ID, threadId: tabTwo.id },
+    }),
+  );
+  useZ3Store.setState({
+    layout: { tabs: [tab1, tab2], activeTabId: tab1.id, lastTabId: null },
+  });
+
+  await page.viewport(1600, 800);
+  const { router, screen } = await openThread(right);
+  await using _screen = screen;
+
+  const iframe = screen.getByTitle("Brief");
+  await expect.element(iframe).toBeVisible();
+  const iframeEl = iframe.element() as HTMLIFrameElement;
+  await vi.waitFor(() => expect(iframeEl.style.colorScheme).not.toBe(""));
+  const mod = /mac/i.test(navigator.platform) ? "Meta" : "Control";
+
+  // 1. Focus inside the embed: Home (Globe+Left) moves to the left pane and out of the iframe.
+  await userEvent.click(iframe, { position: { x: 40, y: 24 } });
+  expect(document.activeElement).toBe(iframeEl);
+  await press("{Home}");
+  await vi.waitFor(() => expect(focusedIndex()).toBe(0));
+  expect(document.activeElement).not.toBe(iframeEl);
+
+  // 2. Clicking the embed in the now-passive right pane activates the right pane.
+  await userEvent.click(iframe, { position: { x: 40, y: 24 } });
+  await vi.waitFor(() => expect(focusedIndex()).toBe(1));
+  expect(document.activeElement).toBe(iframeEl);
+
+  // 3. Tab switching (mod+Shift+], mod+1) works while focused inside the embed.
+  await press(`{${mod}>}{Shift>}]{/Shift}{/${mod}}`);
+  await vi.waitFor(() => expect(useZ3Store.getState().layout.activeTabId).toBe(tab2.id));
+  await press(`{${mod}>}1{/${mod}}`);
+  await vi.waitFor(() => expect(useZ3Store.getState().layout.activeTabId).toBe(tab1.id));
+
+  // 4. Entering Pane mode from inside the embed releases iframe focus so the next key acts.
+  await userEvent.click(iframe, { position: { x: 40, y: 24 } });
+  expect(document.activeElement).toBe(iframeEl);
+  await press(`{${mod}>}p{/${mod}}`);
+  await vi.waitFor(() => expect(mode()).toBe("pane"));
+  expect(document.activeElement).not.toBe(iframeEl);
+  await press("h");
+  await vi.waitFor(() => expect(focusedIndex()).toBe(0));
+  await press("{Escape}");
+  expect(mode()).toBe("normal");
+
+  // 5. Clicking outside the embed onto another pane or the prompt box blurs the iframe immediately.
+  await userEvent.click(iframe, { position: { x: 40, y: 24 } });
+  expect(document.activeElement).toBe(iframeEl);
+  await vi.waitFor(() => expect(router.state.location.pathname).toContain(right.id));
+  const leftHeader = cells()[0]!.querySelector<HTMLElement>("[data-chat-header]")!;
+  await userEvent.click(leftHeader, { position: { x: 12, y: 12 } });
+  expect(document.activeElement).not.toBe(iframeEl);
+  expect(focusedIndex()).toBe(0);
+  await press("{End}");
+  await vi.waitFor(() => expect(focusedIndex()).toBe(1));
+  expect(useZ3Store.getState().layout.activeTabId).toBe(tab1.id);
+
+  await userEvent.click(iframe, { position: { x: 40, y: 24 } });
+  expect(document.activeElement).toBe(iframeEl);
+  const rightComposer = cells()[1]!.querySelector<HTMLElement>('[data-testid="composer-editor"]')!;
+  await userEvent.click(rightComposer);
+  expect(document.activeElement).toBe(rightComposer);
+  await press("{Home}");
+  await vi.waitFor(() => expect(focusedIndex()).toBe(0));
 });

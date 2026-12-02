@@ -1,12 +1,17 @@
+import type { DesktopForwardedKeyEvent } from "@t3tools/contracts";
 import { flushSync } from "react-dom";
 
-import { isHostActive, runAction } from "./actions";
+import { focusPaneById, isHostActive, runAction } from "./actions";
+import {
+  hasEmbedFocus,
+  isEmbeddedFrame,
+  markEmbedFocused,
+  OWN_KEYS,
+  releaseEmbedFocus,
+} from "./embedFocus";
 import { setFirstKeyHandler } from "./firstKeyListener";
 import { resolveKey, type Resolution } from "./keymap";
 import { setMode, useZ3Store } from "./store";
-
-// Dialogs, menus, lists and the terminal keep their keys (Home, End, Escape, mode keys).
-const OWN_KEYS = '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], .xterm';
 
 // A held key must not repeat these.
 const ONCE = new Set(["newPane", "newTab", "closePane", "closeTab", "breakPane"]);
@@ -35,6 +40,7 @@ function onKeyDown(event: KeyboardEvent): void {
     return;
   if (resolution.kind === "bind") {
     const { action, next } = resolution.bind;
+    const fromEmbed = isEmbeddedFrame(document.activeElement) || hasEmbedFocus();
     if (action !== undefined && event.repeat && ONCE.has(action.do)) {
       // Swallowed below.
     } else if (action !== undefined) {
@@ -46,12 +52,52 @@ function onKeyDown(event: KeyboardEvent): void {
       if (next !== undefined) setMode(next);
       // A plain normal-mode key with nothing to act on keeps its stock meaning.
       if (!acted && !resolution.swallow) return;
+      if (fromEmbed && (isEmbeddedFrame(document.activeElement) || hasEmbedFocus())) {
+        releaseEmbedFocus();
+      }
     } else if (next !== undefined && !event.repeat) {
       setMode(next);
+      // Entering a modal mode from an embed must pull focus back so the next key reaches z3.
+      if (fromEmbed && next !== "normal" && next !== "locked") releaseEmbedFocus();
     }
   }
   event.preventDefault();
   event.stopImmediatePropagation();
 }
 
+export function dispatchForwardedHostKey(key: DesktopForwardedKeyEvent): void {
+  const target = document.activeElement instanceof Element ? document.activeElement : window;
+  target.dispatchEvent(new KeyboardEvent("keydown", { ...key, bubbles: true, cancelable: true }));
+}
+
 setFirstKeyHandler(onKeyDown);
+
+if (typeof window !== "undefined") {
+  const onEmbedFocus = () => {
+    if (!isHostActive()) return;
+    const active = document.activeElement;
+    if (!isEmbeddedFrame(active)) return;
+    markEmbedFocused();
+    // Clicking an iframe in a passive pane never fires pointerdown in the host document.
+    if (document.hasFocus()) {
+      const leafId = active.closest<HTMLElement>("[data-z3-cell]:not([data-focused])")?.dataset
+        .z3Cell;
+      if (leafId) focusPaneById(leafId);
+    }
+  };
+  window.addEventListener("blur", onEmbedFocus);
+  window.addEventListener("focusin", onEmbedFocus, true);
+  window.addEventListener(
+    "pointerdown",
+    (event) => {
+      // Ignore synthetic pointerdowns (e.g. HostedBrowserWebview's popup-dismiss replay).
+      if (!event.isTrusted || !isHostActive()) return;
+      const active = document.activeElement;
+      const activeIsEmbed = isEmbeddedFrame(active);
+      if (!activeIsEmbed && !hasEmbedFocus()) return;
+      if (activeIsEmbed && event.target === active) return;
+      releaseEmbedFocus();
+    },
+    true,
+  );
+}

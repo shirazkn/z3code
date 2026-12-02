@@ -30,6 +30,7 @@ import * as ElectronShell from "../electron/ElectronShell.ts";
 import * as ElectronTheme from "../electron/ElectronTheme.ts";
 import * as ElectronWindow from "../electron/ElectronWindow.ts";
 import {
+  HOST_KEY_SHORTCUT_CHANNEL,
   MENU_ACTION_CHANNEL,
   QUIT_SHORTCUT_CHANNEL,
   SNAP_SHOT_EVENT_CHANNEL,
@@ -49,6 +50,7 @@ import * as ElectronApp from "../electron/ElectronApp.ts";
 import { m } from "../i18n/messages.ts";
 import * as DesktopRendererHistory from "../telemetry/DesktopRendererHistory.ts";
 import { makeQuitShortcutHandler } from "./QuitHold.ts";
+import { matchesHostKeyShortcut, toForwardedKeyEvent } from "./HostKeyShortcuts.ts";
 import { copyContextMenuImage } from "./ContextMenuImage.ts";
 import { installMainWindowRemoteRequestHeaderPolicy } from "./RemoteRequestHeaders.ts";
 
@@ -841,6 +843,16 @@ export const make = Effect.gen(function* () {
     window.webContents.on("before-input-event", (event, input) => {
       quitShortcutHandler(event, input);
       if (window.isDestroyed()) return;
+      if (
+        input.type === "keyDown" &&
+        !input.isComposing &&
+        window.webContents.focusedFrame?.parent != null &&
+        matchesHostKeyShortcut(window.webContents, input, environment.platform)
+      ) {
+        event.preventDefault();
+        window.webContents.send(HOST_KEY_SHORTCUT_CHANNEL, toForwardedKeyEvent(input));
+        return;
+      }
       // Cmd/Ctrl+W reaches the renderer; DevTools uses the native menu shortcut.
       window.webContents.setIgnoreMenuShortcuts(
         (environment.platform === "darwin" ? input.meta : input.control) &&

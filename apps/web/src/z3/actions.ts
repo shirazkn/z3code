@@ -8,6 +8,7 @@ import { composerDraftHasUserContent, useComposerDraftStore } from "../composerD
 import { createNewThreadHandler } from "../hooks/useHandleNewThread";
 import { readProjects, readThreadShell } from "../state/entities";
 import { buildThreadRouteParams, type ThreadRouteTarget } from "../threadRoutes";
+import { isEmbeddedFrame, syncDesktopEmbedShortcuts } from "./embedFocus";
 import type { Action } from "./keymap";
 import {
   activeTab,
@@ -41,15 +42,21 @@ import {
   updateTab,
   activateTab,
 } from "./layout";
-import { setMode, useZ3Store } from "./store";
+import { useZ3Store } from "./store";
 
 let host: { readonly router: AnyRouter } | null = null;
 
 /** The pane host registers while it shows the thread view; keys act only then. */
 export function registerHost(router: AnyRouter | null): void {
-  host = router === null ? null : { router };
-  document.documentElement.toggleAttribute("data-z3-panes", router !== null);
-  if (router === null && useZ3Store.getState().mode !== "locked") setMode("normal");
+  const active = router !== null;
+  host = active ? { router } : null;
+  document.documentElement.toggleAttribute("data-z3-panes", active);
+  const { mode, hostActive } = useZ3Store.getState();
+  const nextMode = !active && mode !== "locked" ? "normal" : mode;
+  if (hostActive !== active || nextMode !== mode) {
+    useZ3Store.setState({ hostActive: active, mode: nextMode });
+  }
+  syncDesktopEmbedShortcuts(active, nextMode === "locked");
 }
 
 type Settle = (threadRef: ScopedThreadRef) => Promise<boolean>;
@@ -435,7 +442,8 @@ export function focusPaneInTab(tabId: string, leafId: string): void {
 /** With no pane to move to, a pane key still brings DOM focus back into the focused pane. */
 function returnFocusToPane(): boolean {
   const cell = document.querySelector("[data-z3-grid] [data-z3-cell][data-focused]");
-  if (cell === null || cell.contains(document.activeElement)) return false;
+  const active = document.activeElement;
+  if (cell === null || (cell.contains(active) && !isEmbeddedFrame(active))) return false;
   useZ3Store.setState({ focusRequest: activeTab(useZ3Store.getState().layout).focusedPaneId });
   return true;
 }

@@ -51,6 +51,9 @@ import { useOpenChangeRequestLink } from "~/lib/openPullRequestLink";
 import { readLocalApi } from "~/localApi";
 import { cn } from "~/lib/utils";
 import { primaryServerKeybindingsAtom, serverEnvironment } from "~/state/server";
+import { OWN_KEYS } from "~/z3/embedFocus";
+import { embedShortcuts } from "~/z3/keymap";
+import { useZ3Store } from "~/z3/store";
 
 /**
  * The page reports the keys, and a page script can report any key it likes,
@@ -328,6 +331,9 @@ export function HtmlRenderDocument(props: {
   const environmentKeybindings = useAtomValue(
     serverEnvironment.configValueAtom(props.threadRef?.environmentId ?? null),
   )?.keybindings;
+  const z3EmbedMode = useZ3Store((state) =>
+    !state.hostActive ? "off" : state.mode === "locked" ? "locked" : "normal",
+  );
   // Replay only Cmd/Ctrl chords exclusive to allowed commands regardless of when; live resolution could
   // otherwise type in the composer.
   const mac = isMacPlatform(navigator.platform);
@@ -351,28 +357,49 @@ export function HtmlRenderDocument(props: {
     }
   }
   const shortcuts = [...shortcutsByKey.values()];
+  const z3Shortcuts =
+    z3EmbedMode === "off"
+      ? []
+      : embedShortcuts(navigator.platform, z3EmbedMode === "locked").map(resolve);
   const postShortcuts = () => {
-    frameRef.current?.contentWindow?.postMessage(
-      htmlRenderShortcutsMessage(shortcuts, blocked),
+    const frame = frameRef.current;
+    if (frame === null) return;
+    if (z3Shortcuts.length === 0 || frame.closest(OWN_KEYS) !== null) {
+      frame.contentWindow?.postMessage(htmlRenderShortcutsMessage(shortcuts, blocked), "*");
+      return;
+    }
+    const z3Keys = new Set(
+      z3Shortcuts.map((shortcut) => shortcutConflictKey({ ...shortcut, modKey: false })),
+    );
+    const merged = new Map<string, HtmlRenderShortcut>();
+    for (const shortcut of [...shortcuts, ...z3Shortcuts]) {
+      merged.set(shortcutConflictKey({ ...shortcut, modKey: false }), shortcut);
+    }
+    const filteredBlocked = blocked.filter(
+      (shortcut) => !z3Keys.has(shortcutConflictKey({ ...shortcut, modKey: false })),
+    );
+    frame.contentWindow?.postMessage(
+      htmlRenderShortcutsMessage([...merged.values()], filteredBlocked),
       "*",
     );
   };
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- posts allowed and blocked shortcuts to the sandboxed iframe's window
-  useEffect(postShortcuts, [blocked, shortcuts]);
+  useEffect(postShortcuts, [blocked, shortcuts, z3Shortcuts]);
   // Pages can forge key/code pairs; reject pairs matching other bindings and require named keys to match the
   // shortcut.
   const isShortcut = useEffectEvent(
-    (key: NonNullable<ReturnType<typeof readHtmlRenderKeyDown>>) => {
+    (frame: HTMLIFrameElement, key: NonNullable<ReturnType<typeof readHtmlRenderKeyDown>>) => {
       const matches = (shortcut: HtmlRenderShortcut) =>
         matchesKeybindingShortcut(key, { ...shortcut, modKey: false }, navigator.platform);
+      const namedKeyOk = (list: ReadonlyArray<HtmlRenderShortcut>) =>
+        key.key.length === 1 ||
+        key.key === "Dead" ||
+        list.some((shortcut) => shortcut.key === normalizeEventKey(key.key));
       const allowed = shortcuts.filter(matches);
-      return (
-        allowed.length > 0 &&
-        !blocked.some(matches) &&
-        (key.key.length === 1 ||
-          key.key === "Dead" ||
-          allowed.some((shortcut) => shortcut.key === normalizeEventKey(key.key)))
-      );
+      if (allowed.length > 0 && !blocked.some(matches) && namedKeyOk(allowed)) return true;
+      if (z3Shortcuts.length === 0 || frame.closest(OWN_KEYS) !== null) return false;
+      const z3Allowed = z3Shortcuts.filter(matches);
+      return z3Allowed.length > 0 && namedKeyOk(z3Allowed);
     },
   );
   const openChangeRequestLink = useOpenChangeRequestLink(props.threadRef);
@@ -424,7 +451,7 @@ export function HtmlRenderDocument(props: {
     }
     const key = readHtmlRenderKeyDown(event.data);
     if (key !== undefined) {
-      if (isShortcut(key)) {
+      if (isShortcut(frame, key)) {
         frame.dispatchEvent(
           new KeyboardEvent("keydown", { ...key, bubbles: true, cancelable: true }),
         );

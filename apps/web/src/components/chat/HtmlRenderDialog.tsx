@@ -6,9 +6,10 @@ import {
 } from "@t3tools/shared/htmlRender";
 import { useGT } from "gt-react";
 import { MinusIcon, PlusIcon, XIcon } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { observeResize } from "~/lib/observeResize";
+import { suspendEmbedShortcuts } from "~/z3/embedFocus";
 
 import { HtmlRenderDocument } from "../files/BrowserDocumentFrame";
 import { Button } from "../ui/button";
@@ -21,6 +22,8 @@ export function HtmlRenderDialog(props: {
   readonly onClose: () => void;
 }) {
   const gt = useGT();
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- suspends Electron subframe z3 forwarding while this modal dialog owns the embed
+  useEffect(() => suspendEmbedShortcuts(), []);
   const { title } = props.htmlRender;
   const [zoom, setZoom] = useState(1);
   const closeButtonRef = useRef<HTMLButtonElement>(null);

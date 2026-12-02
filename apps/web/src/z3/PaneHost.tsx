@@ -14,7 +14,8 @@ import { ComposerHandleContext, useComposerHandleContext } from "../composerHand
 import { cn } from "../lib/utils";
 import type { ThreadRouteTarget } from "../threadRoutes";
 import { dropPaneTarget, focusPaneById, locationOf, registerHost } from "./actions";
-import "./keys";
+import { hasEmbedFocus, isEmbeddedFrame, releaseEmbedFocus } from "./embedFocus";
+import { dispatchForwardedHostKey } from "./keys";
 import {
   activeTab,
   type Direction,
@@ -72,7 +73,11 @@ export function PaneHost({
   useEffect(() => {
     if (background) return;
     registerHost(router);
-    return () => registerHost(null);
+    const unsubscribe = window.desktopBridge?.onHostKeyShortcut?.(dispatchForwardedHostKey);
+    return () => {
+      unsubscribe?.();
+      registerHost(null);
+    };
   }, [background, router]);
 
   const tab = activeTab(layout);
@@ -276,6 +281,7 @@ function PaneCell({
     // Not the app-wide composer handle: until the deferred render it is the last pane's.
     const editor = cell.current?.querySelector<HTMLElement>('[data-testid="composer-editor"]');
     if (editor == null) return;
+    if (isEmbeddedFrame(document.activeElement) || hasEmbedFocus()) releaseEmbedFocus();
     editor.focus({ preventScroll: true });
     const selection = getSelection();
     selection?.selectAllChildren(editor);

@@ -362,6 +362,25 @@ function sameShortcut(a: KeybindingShortcut, b: KeybindingShortcut): boolean {
   );
 }
 
+/**
+ * Shortcuts z3 handles from normal mode (plus mode entry and lock). Embeds forward these so
+ * navigation, tabs, and modes keep working while focus is inside an iframe or webview.
+ */
+export function embedShortcuts(
+  platform: string,
+  locked: boolean,
+): ReadonlyArray<KeybindingShortcut> {
+  if (locked) return [shortcut(LOCK_KEY)];
+  const mac = /mac/i.test(platform);
+  const keys = [
+    LOCK_KEY,
+    ...MODE_KEYS.map(([, key]) => key),
+    ...KEYMAP.normal.flatMap((entry) => (mac || entry.macOnly !== true ? entry.keys : [])),
+    ...UNLOCKED.flatMap((entry) => (mac || entry.macOnly !== true ? entry.keys : [])),
+  ];
+  return keys.map(shortcut);
+}
+
 /** Moves each stock command off a chord that a mode key takes (`MOVED_STOCK_KEYS`). */
 export function remapStockKeys(config: ResolvedKeybindingsConfig): ResolvedKeybindingsConfig {
   return config.map((rule) => {

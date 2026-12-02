@@ -118,7 +118,9 @@ The audit sees only elements. Check pseudo-element frames, such as a pane's focu
   - `components/chat/MessagesTimeline.tsx`: `data-chat-empty` on the empty-thread hint, which panes hide; `TimelineReadyContext` once the list has laid out.
   - `components/chat/ThreadVisitWatermark.tsx`: a thread out of sight is not visited.
   - `components/RightPanelTabs.tsx`, `components/chat/timelineViewport.ts`: window-level keys stand down for a background thread.
-  - `components/chat/useFocusComposerOnThreadOpen.ts`: focus stays in a tab's rename field, and out of the way of a drag that selects text.
+  - `components/chat/useFocusComposerOnThreadOpen.ts`: focus stays in a tab's rename field, out of the way of a drag that selects text, out of unfocused panes, and out of an embed already focused in the pane.
+  - `components/files/BrowserDocumentFrame.tsx`, `components/chat/HtmlRenderDialog.tsx`: `HtmlRenderDocument` forwards z3's shortcuts out of sandboxed embeds (outside modal dialogs), and `HtmlRenderDialog` suspends Electron subframe forwarding while open.
+  - `packages/contracts/src/ipc.ts`, `apps/desktop/src/{ipc,preload.ts,window/HostKeyShortcuts.ts,window/DesktopWindow.ts,preview/Manager.ts}`: Electron returns native keyboard focus to the host main frame when leaving an embed and forwards z3's shortcuts out of subframes and preview webviews.
   - `components/chat/useProviderWorkspaceSnapshotRefresh.ts`: a key in one composer does not re-render the others.
   - `components/chat/TimelineWorkGroupRows.tsx`: the working row label (`Z3Working`).
   - `main.tsx`: `z3/firstKeyListener` loads first, so a mode sees every key before stock listeners.

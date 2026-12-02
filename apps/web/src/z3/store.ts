@@ -7,6 +7,7 @@ import {
   type DraftId,
   useComposerDraftStore,
 } from "../composerDraftStore";
+import { syncDesktopEmbedShortcuts } from "./embedFocus";
 import type { Mode } from "./keymap";
 import {
   createLayout,
@@ -25,6 +26,8 @@ interface Z3State {
   /** Key of the route target the layout last followed; null until the first thread route. */
   readonly routeKey: string | null;
   readonly mode: Mode;
+  /** True while `PaneHost` is mounted and active on screen. */
+  readonly hostActive: boolean;
   /** A key moved focus here; the pane host focuses its composer once it mounts. */
   readonly focusRequest: string | null;
 }
@@ -35,6 +38,7 @@ export const useZ3Store = create<Z3State>()(
       layout: paintLeaves(createLayout(null)),
       routeKey: null,
       mode: "normal",
+      hostActive: false,
       focusRequest: null,
     }),
     {
@@ -125,5 +129,8 @@ useZ3Store.subscribe((state, previous) => {
   if (state.mode !== previous.mode) {
     const active = state.mode !== "normal" && state.mode !== "locked";
     document.documentElement.toggleAttribute("data-z3-mode", active);
+  }
+  if (state.mode !== previous.mode || state.hostActive !== previous.hostActive) {
+    syncDesktopEmbedShortcuts(state.hostActive, state.mode === "locked");
   }
 });

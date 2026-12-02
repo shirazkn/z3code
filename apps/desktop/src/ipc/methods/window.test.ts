@@ -37,14 +37,17 @@ import * as ElectronWindow from "../../electron/ElectronWindow.ts";
 import * as IpcChannels from "../channels.ts";
 import * as DesktopIpc from "../DesktopIpc.ts";
 import {
+  focusMainFrame,
   getLocalEnvironmentBootstraps,
   installRelayTelemetryEnabled,
   pickProjectFavicon,
   probeRemoteEditors,
   readMedia,
+  setHostKeyShortcuts,
   syncHtmlFullscreen,
   toLocalBackendPath,
 } from "./window.ts";
+import * as HostKeyShortcuts from "../../window/HostKeyShortcuts.ts";
 
 const readyWslConfig: DesktopBackendManager.DesktopBackendStartConfig = {
   executablePath: "wsl.exe",
@@ -549,6 +552,74 @@ describe("syncHtmlFullscreen", () => {
       assert.isFalse(window.isFullScreen());
     }).pipe(Effect.provide(layer));
   });
+});
+
+describe("focusMainFrame and setHostKeyShortcuts", () => {
+  it.effect(
+    "focuses the main webContents and stores host key shortcuts only for the main sender",
+    () => {
+      const focus = vi.fn();
+      const webContents = { id: 1, focus } as unknown as Electron.WebContents;
+      const window = {
+        webContents,
+        isDestroyed: () => false,
+      } as unknown as Electron.BrowserWindow;
+      const layer = Layer.mock(ElectronWindow.ElectronWindow)({ main: Effect.succeedSome(window) });
+      return Effect.gen(function* () {
+        yield* focusMainFrame.handler(undefined, { sender: { id: 99 } });
+        assert.strictEqual(focus.mock.calls.length, 0);
+
+        yield* focusMainFrame.handler(undefined, { sender: { id: 1 } });
+        assert.strictEqual(focus.mock.calls.length, 1);
+
+        const home = {
+          key: "home",
+          metaKey: false,
+          ctrlKey: false,
+          shiftKey: false,
+          altKey: false,
+          modKey: false,
+        };
+        yield* setHostKeyShortcuts.handler([home], { sender: { id: 99 } });
+        assert.isFalse(
+          HostKeyShortcuts.matchesHostKeyShortcut(
+            webContents,
+            {
+              type: "keyDown",
+              key: "Home",
+              code: "Home",
+              meta: false,
+              control: false,
+              shift: false,
+              alt: false,
+              isAutoRepeat: false,
+              isComposing: false,
+            } as Electron.Input,
+            "darwin",
+          ),
+        );
+
+        yield* setHostKeyShortcuts.handler([home], { sender: { id: 1 } });
+        assert.isTrue(
+          HostKeyShortcuts.matchesHostKeyShortcut(
+            webContents,
+            {
+              type: "keyDown",
+              key: "Home",
+              code: "Home",
+              meta: false,
+              control: false,
+              shift: false,
+              alt: false,
+              isAutoRepeat: false,
+              isComposing: false,
+            } as Electron.Input,
+            "darwin",
+          ),
+        );
+      }).pipe(Effect.provide(layer));
+    },
+  );
 });
 
 it.effect.skipIf(HostProcess.Platform.defaultValue() === "win32")(

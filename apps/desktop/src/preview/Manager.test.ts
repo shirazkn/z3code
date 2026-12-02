@@ -29,6 +29,8 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
 import * as DesktopRendererHistory from "../telemetry/DesktopRendererHistory.ts";
 import * as ElectronWindow from "../electron/ElectronWindow.ts";
+import { HOST_KEY_SHORTCUT_CHANNEL } from "../ipc/channels.ts";
+import * as HostKeyShortcuts from "../window/HostKeyShortcuts.ts";
 import * as BrowserSession from "./BrowserSession.ts";
 import * as DesktopBrowserHost from "./DesktopBrowserHost.ts";
 import * as PreviewManager from "./Manager.ts";
@@ -784,6 +786,78 @@ describe("PreviewManager", () => {
             expect(send).toHaveBeenCalledTimes(expected ? 1 : 0);
           }),
         platform,
+      ),
+  );
+
+  effectIt.effect(
+    "forwards registered host key shortcuts from a focused preview and returns host focus",
+    () =>
+      withManager(
+        (manager) =>
+          Effect.gen(function* () {
+            const preview = makeFaviconWebContents();
+            const send = vi.fn();
+            const focus = vi.fn();
+            const host = {
+              isDestroyed: () => false,
+              send,
+              focus,
+            } as unknown as Electron.WebContents;
+            Object.assign(preview.webContents, { hostWebContents: host });
+            fromId.mockReturnValue(preview.webContents);
+            yield* manager.createTab("tab_host_keys");
+            yield* manager.registerWebview("tab_host_keys", 42);
+            HostKeyShortcuts.setHostKeyShortcuts(host, [
+              parseKeybindingShortcut("home")!,
+              parseKeybindingShortcut("f18")!,
+            ]);
+
+            const preventDefault = vi.fn();
+            preview.listeners.get("before-input-event")!(
+              { preventDefault } as never,
+              {
+                type: "keyDown",
+                key: "Home",
+                code: "Home",
+                meta: false,
+                control: false,
+                shift: false,
+                alt: false,
+                isAutoRepeat: false,
+                isComposing: false,
+              } as never,
+            );
+            expect(preventDefault).toHaveBeenCalledTimes(1);
+            expect(focus).toHaveBeenCalledTimes(1);
+            expect(send).toHaveBeenCalledWith(HOST_KEY_SHORTCUT_CHANNEL, {
+              key: "Home",
+              code: "Home",
+              metaKey: false,
+              ctrlKey: false,
+              shiftKey: false,
+              altKey: false,
+              repeat: false,
+            });
+
+            // Locking with F18 forwards the toggle without stealing focus away from the page.
+            preview.listeners.get("before-input-event")!(
+              { preventDefault } as never,
+              {
+                type: "keyDown",
+                key: "F18",
+                code: "F18",
+                meta: false,
+                control: false,
+                shift: false,
+                alt: false,
+                isAutoRepeat: false,
+                isComposing: false,
+              } as never,
+            );
+            expect(preventDefault).toHaveBeenCalledTimes(2);
+            expect(focus).toHaveBeenCalledTimes(1);
+          }),
+        "darwin",
       ),
   );
 
