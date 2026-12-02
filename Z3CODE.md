@@ -10,6 +10,8 @@ scripts/z3/install-mac.sh
 
 It builds `z3code.app` from this checkout, copies it to `/Applications`, signs it ad hoc and opens it. It needs Node 26, pnpm 12 and Rust. Pair a remote T3 server (`0.1.13`) with `t3 pair` there, then Add environment in the app. While it runs, the app sets its Dock icon to the light or the dark z3 icon, as its appearance (System by default) asks; Finder and Launchpad always show the dark one.
 
+To inspect a live app (for example, one that stops taking input), put a port in `~/.z3code/debug-port` and restart the app: it serves the Chrome DevTools Protocol on `127.0.0.1:<port>`, open to any local process. Delete the file and restart to turn it off.
+
 ## Workspace
 
 - A tab holds a tiling of panes; a pane shows one thread. A thread is open in at most one pane. A click on a thread in a tab goes to its pane. A click on any other thread opens a menu of the tabs and New tab; Enter on its row opens it in the focused pane.

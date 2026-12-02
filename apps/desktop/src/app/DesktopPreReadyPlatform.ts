@@ -19,6 +19,7 @@ import {
   replacedVersionedAppImagePath,
 } from "./DesktopLinuxUrlHandler.ts";
 import * as ElectronProtocol from "../electron/ElectronProtocol.ts";
+import { enableDebugPortFromFile } from "../z3/debugPort.ts";
 
 export interface DesktopPreReadyCommandLineReader {
   readonly hasSwitch: (switchName: string) => boolean;
@@ -68,6 +69,18 @@ export const make = Effect.gen(function* () {
   const platform = yield* HostProcess.Platform;
   const homeDirectory = yield* HostProcess.HomeDirectory;
   const linuxDesktopEntryConfig = yield* LinuxDesktopEntryConfig;
+  const debugPort = enableDebugPortFromFile({
+    env: process.env,
+    homeDirectory,
+    joinPath: NodePath.join,
+    readFileString: (path) => NodeFS.readFileSync(path, "utf8"),
+    commandLine: Electron.app.commandLine,
+  });
+  if (debugPort !== null) {
+    yield* debugPort.level === "info"
+      ? Effect.logInfo(debugPort.message)
+      : Effect.logWarning(debugPort.message);
+  }
   return yield* Effect.sync((): DesktopPreReadyElectronOptions["Service"] => {
     const linuxPasswordStoreCommandLine =
       platform === "linux"
