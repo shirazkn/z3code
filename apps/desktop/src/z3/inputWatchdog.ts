@@ -18,6 +18,7 @@ const SETTLE = "1 second";
 const RELOAD_COOLDOWN_MS = 30_000;
 // Reloads in a row with no input reaching the page in between; then it stops, so it cannot loop.
 const MAX_RELOADS = 3;
+const TRIGGERS = new Set(["mouseDown", "rawKeyDown", "keyDown"]);
 
 export function installInputWatchdog(
   window: Electron.BrowserWindow,
@@ -80,7 +81,7 @@ export function installInputWatchdog(
     );
   });
   contents.on("input-event", (_event, input) => {
-    if (checking || (input.type !== "mouseDown" && input.type !== "rawKeyDown")) return;
+    if (checking || !TRIGGERS.has(input.type)) return;
     checking = true;
     runFork(check);
   });
