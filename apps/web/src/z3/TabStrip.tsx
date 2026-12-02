@@ -21,18 +21,21 @@ const MODE_NAME: Partial<Record<Mode, string>> = {
   session: "Session",
 };
 
-function TabRenameInput({ tab, placeholder }: { tab: Tab; placeholder: string }) {
+function TabRenameInput({ placeholder }: { placeholder: string }) {
   const composer = useComposerHandleContext();
   return (
     <input
       aria-label="Tab name"
       autoFocus
-      defaultValue={tab.name ?? ""}
+      defaultValue=""
       placeholder={placeholder}
-      className="mx-4 w-28 min-w-0 rounded-full bg-background px-2 outline-none ring-1 ring-ring ring-inset"
+      className="mx-4 w-28 min-w-0 rounded-full bg-background px-2 text-(color:--foreground) caret-(color:--foreground) outline-none ring-1 ring-ring ring-inset placeholder:text-(color:--foreground) placeholder:opacity-45 selection:bg-primary selection:text-primary-foreground"
       onKeyDown={(event) => {
-        if (event.key === "Enter") renameActiveTab(event.currentTarget.value);
+        if (event.nativeEvent.isComposing) return;
         if (event.key !== "Enter" && event.key !== "Escape") return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.key === "Enter") renameActiveTab(event.currentTarget.value);
         setMode("normal");
         composer?.current?.focusAtEnd();
       }}
@@ -74,7 +77,7 @@ function TabItem({ tab, index, active }: { tab: Tab; index: number; active: bool
         <XIcon className="size-3" />
       </button>
       {renaming ? (
-        <TabRenameInput tab={tab} placeholder={label} />
+        <TabRenameInput key={tab.id} placeholder={label} />
       ) : (
         <button
           type="button"

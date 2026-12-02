@@ -24,6 +24,8 @@ import {
 import { render } from "../../test/render";
 import { activeTab, createLayout, createLeaf, createTab, leaves } from "./layout";
 import { useZ3Store } from "./store";
+import { adoptZ3Theme } from "./theme";
+import { readThemePreference, setAppearanceMode, setTheme } from "~/hooks/useTheme";
 
 // The socket is faked; see test/appScenarios.renders.tsx.
 vi.mock("../../../../packages/client-runtime/src/connection/driver.ts", async (importOriginal) => {
@@ -198,6 +200,65 @@ it("tabs show in the strip, and a thread lives in one pane: opening it again jum
   // By exact name: the sidebar's rows also name the tab.
   await userEvent.click(page.getByRole("button", { name: "Tab 2", exact: true }));
   await vi.waitFor(() => expect(router.state.location.pathname).toContain("/draft/"));
+});
+
+it("tab rename starts cleared, reverts on Escape, and stays readable in inverted-tab themes", async () => {
+  const thread = threadWithHistory("z3-rename", 1);
+  using _environment = setup([thread]);
+  await page.viewport(1600, 800);
+  const { screen } = await openThread(thread);
+  await using _screen = screen;
+
+  adoptZ3Theme();
+  const prevTheme = readThemePreference();
+  using _restoreTheme = {
+    [Symbol.dispose]: () => {
+      setTheme(prevTheme);
+    },
+  };
+  const stripTabs = () => [...document.querySelectorAll("[data-z3-tabs] [data-active-tab]")];
+
+  // Rename Tab 1 -> "prep"
+  await press("{Control>}t{/Control}r");
+  const firstInput = page.getByRole("textbox", { name: "Tab name" });
+  await expect.element(firstInput).toHaveFocus();
+  expect((firstInput.element() as HTMLInputElement).value).toBe("");
+  await press("prep{Enter}");
+  await vi.waitFor(() => expect(stripTabs().map((tab) => tab.textContent)).toEqual(["prep"]));
+  expect(mode()).toBe("normal");
+
+  // Starting a rename again clears the pre-existing name immediately; Esc reverts to "prep"
+  const windowEscapes: boolean[] = [];
+  const onWindowKey = (event: KeyboardEvent) => {
+    if (event.key === "Escape") windowEscapes.push(event.defaultPrevented);
+  };
+  window.addEventListener("keydown", onWindowKey);
+  using _removeKey = { [Symbol.dispose]: () => window.removeEventListener("keydown", onWindowKey) };
+
+  setAppearanceMode("light");
+  setTheme("gelato");
+  await press("{Control>}t{/Control}r");
+  const secondInput = page.getByRole("textbox", { name: "Tab name" });
+  await expect.element(secondInput).toHaveFocus();
+  expect((secondInput.element() as HTMLInputElement).value).toBe("");
+  for (const [themeId, appearance] of [
+    ["gelato", "light"],
+    ["gelato", "dark"],
+    ["brat", "light"],
+    ["brat", "dark"],
+  ] as const) {
+    setAppearanceMode(appearance);
+    setTheme(themeId);
+    const style = getComputedStyle(secondInput.element());
+    const tabStyle = getComputedStyle(stripTabs()[0]!);
+    expect(style.color, `${themeId} ${appearance}`).not.toBe(style.backgroundColor);
+    expect(style.color, `${themeId} ${appearance}`).not.toBe(tabStyle.color);
+  }
+
+  await press("partial{Escape}");
+  await vi.waitFor(() => expect(mode()).toBe("normal"));
+  expect(stripTabs().map((tab) => tab.textContent)).toEqual(["prep"]);
+  expect(windowEscapes).toEqual([]);
 });
 
 it("Esc queues the unread steers as one message, then interrupts the run and lets the queue go on", async () => {
