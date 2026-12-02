@@ -53,6 +53,7 @@ import { makeQuitShortcutHandler } from "./QuitHold.ts";
 import { matchesHostKeyShortcut, toForwardedKeyEvent } from "./HostKeyShortcuts.ts";
 import { copyContextMenuImage } from "./ContextMenuImage.ts";
 import { installMainWindowRemoteRequestHeaderPolicy } from "./RemoteRequestHeaders.ts";
+import { installInputWatchdog } from "../z3/inputWatchdog.ts";
 
 const TITLEBAR_HEIGHT = 40;
 
@@ -867,6 +868,9 @@ export const make = Effect.gen(function* () {
         event.preventDefault();
       }
     });
+    if (environment.platform === "darwin") {
+      installInputWatchdog(window, runFork);
+    }
     window.webContents.on("input-event", (_event, input) => {
       if (window.isDestroyed()) return;
       if (input.type === "gestureScrollBegin") {
