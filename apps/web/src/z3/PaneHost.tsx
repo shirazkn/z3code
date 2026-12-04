@@ -18,14 +18,12 @@ import { hasEmbedFocus, isEmbeddedFrame, releaseEmbedFocus } from "./embedFocus"
 import { dispatchForwardedHostKey } from "./keys";
 import {
   activeTab,
-  type Direction,
   focusedLeaf,
   followRoute,
   keepRecent,
   leaves,
   type Leaf,
   nearestTabs,
-  neighbor,
   type Rect,
   rects,
   stableOrder,
@@ -33,6 +31,7 @@ import {
   targetKey,
 } from "./layout";
 import { PaneArtifact } from "./PaneArtifact";
+import { PaneFrame } from "./PaneFrame";
 import { SettleBridge } from "./SettleBridge";
 import { useZ3Store } from "./store";
 import { TabStrip } from "./TabStrip";
@@ -139,6 +138,7 @@ function TabGrid({
   rank: number;
   background: boolean;
 }) {
+  const gridRef = useRef<HTMLDivElement>(null);
   const cells = useStableOrder(leaves(tab.root));
   const all = rects(tab.root);
   const multi = cells.length > 1;
@@ -146,6 +146,7 @@ function TabGrid({
   if (active && !seen) setSeen(true);
   return (
     <div
+      ref={gridRef}
       data-z3-grid={active ? "" : undefined}
       data-z3-split={multi || undefined}
       // Content-visibility alone hides a seen tab from paint, focus and find; an inherited style
@@ -178,67 +179,13 @@ function TabGrid({
         );
       })}
       {/* Its own box: a sibling that comes and goes restyles the cells' :last-child matches. */}
-      <div
-        className="contents"
-        data-z3-hints
-        data-z3-hue={
-          active && multi && !tab.fullscreen
-            ? cells.find((leaf) => leaf.id === tab.focusedPaneId)?.hue
-            : undefined
-        }
-      >
-        {active && multi && !tab.fullscreen ? (
-          <MoveHints tab={tab} cells={cells} all={all} />
+      <div className="contents">
+        {multi && !tab.fullscreen ? (
+          <PaneFrame gridRef={gridRef} tab={tab} cells={cells} all={all} active={active} />
         ) : null}
       </div>
     </div>
   );
-}
-
-const DIRECTIONS: ReadonlyArray<Direction> = ["left", "right", "up", "down"];
-
-/**
- * On each side of the focused pane with a neighbor, draws a boundary move mark at the midpoint of
- * the shared edge (inward sliver in z3/flat, outward boundary notch/splat in palette looks): where
- * a focus move that way (`neighbor`, the keys' pick) lands.
- */
-function MoveHints({
-  tab,
-  cells,
-  all,
-}: {
-  tab: Tab;
-  cells: ReadonlyArray<Leaf>;
-  all: Map<string, Rect>;
-}) {
-  const from = all.get(tab.focusedPaneId);
-  if (from === undefined) return null;
-  return DIRECTIONS.map((direction) => {
-    const id = neighbor(tab, tab.focusedPaneId, direction);
-    const to = id === null ? undefined : all.get(id);
-    if (to === undefined) return null;
-    const across = direction === "left" || direction === "right";
-    const mid = across
-      ? (Math.max(from.top, to.top) + Math.min(from.top + from.height, to.top + to.height)) / 2
-      : (Math.max(from.left, to.left) + Math.min(from.left + from.width, to.left + to.width)) / 2;
-    const edge =
-      direction === "left"
-        ? from.left
-        : direction === "right"
-          ? from.left + from.width
-          : direction === "up"
-            ? from.top
-            : from.top + from.height;
-    return (
-      <div
-        key={direction}
-        aria-hidden
-        data-z3-move-hint={direction}
-        data-z3-hue={cells.find((leaf) => leaf.id === id)?.hue}
-        style={across ? { left: pct(edge), top: pct(mid) } : { left: pct(mid), top: pct(edge) }}
-      />
-    );
-  });
 }
 
 function PaneCell({
@@ -297,8 +244,6 @@ function PaneCell({
       data-multi={multi || undefined}
       data-z3-inner-left={(!hidden && rect.left > 0) || undefined}
       data-z3-inner-top={(!hidden && rect.top > 0) || undefined}
-      data-z3-outer-right={(!hidden && rect.left + rect.width > 0.999) || undefined}
-      data-z3-outer-bottom={(!hidden && rect.top + rect.height > 0.999) || undefined}
       className={cn(
         "absolute flex min-h-0 min-w-0 flex-col overflow-hidden",
         hidden && "[clip-path:inset(50%)]",

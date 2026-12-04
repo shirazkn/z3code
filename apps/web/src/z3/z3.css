@@ -49,6 +49,11 @@ body {
   height: var(--z3-bar);
 }
 
+/* Keep each tab's inner button and focus ring concentric with themed tab shapes. */
+[data-z3-tabs] [data-active-tab] > button {
+  border-radius: inherit;
+}
+
 /* Dark themes: the chat area's background drops to true black at its top and bottom edges, the
    tab bar's top included. The panes' own backgrounds give way, so one fade spans every pane. */
 .dark [data-z3-host] {
@@ -93,26 +98,14 @@ html[data-theme-id="ember"].dark [data-z3-host] {
   background-image: none;
 }
 
-/* The rule under the tab bar is a groove: a shadow line over a line of the background's own hue,
-   lighter; short of both ends. */
+/* One crisp 1px hairline under the tab bar; a focused top-row pane's frame replaces it cleanly. */
 [data-z3-tabs]::after {
   content: "";
   position: absolute;
-  inset: auto 0.75rem 0;
-  height: 2px;
+  inset: auto 0 0;
+  height: 1px;
   pointer-events: none;
-  background: linear-gradient(
-    color-mix(in oklab, var(--color-foreground) 20%, transparent) 50%,
-    oklch(from var(--color-background) calc(l + 0.025) c h) 50%
-  );
-  mask-image: linear-gradient(to right, transparent, black 1.5rem calc(100% - 1.5rem), transparent);
-}
-
-.dark [data-z3-tabs]::after {
-  background: linear-gradient(
-    color-mix(in oklab, var(--color-background), black 55%) 50%,
-    oklch(from var(--color-background) calc(l + 0.13) calc(c + 0.015) h) 50%
-  );
+  background: var(--z3-line);
 }
 
 /* Panel buttons sit clear of the rule: 20px in the 28px title bar. */
@@ -185,112 +178,29 @@ html[data-theme-id="ember"].dark [data-z3-host] {
     linear-gradient(var(--z3-line), var(--z3-line)) 0 0 / var(--z3-left) 100% no-repeat,
     linear-gradient(var(--z3-line), var(--z3-line)) var(--z3-left) 0 / 100%
       calc(var(--z3-inner-top, 0) * 1px) no-repeat;
-  box-shadow: var(--z3-hue-line, 0 0 transparent);
-  border-radius: var(--z3-frame-radius, 0);
 }
 
-/* A plain macOS 26 window rounds its corners at 16px; a pane's frame at a window corner follows.
-   Only the frame rounds: the window clips the ground, whatever its radius. */
-[data-native-window-controls] [data-z3-cell][data-z3-outer-bottom][data-z3-outer-right]::before,
-[data-native-window-controls] [data-z3-cell][data-z3-outer-bottom][data-z3-outer-right]::after {
-  border-end-end-radius: 16px;
-}
-
-[data-native-window-controls][data-sidebar-state="collapsed"]
-  [data-z3-cell][data-z3-outer-bottom]:not([data-z3-inner-left])::before,
-[data-native-window-controls][data-sidebar-state="collapsed"]
-  [data-z3-cell][data-z3-outer-bottom]:not([data-z3-inner-left])::after {
-  border-end-start-radius: 16px;
-}
-
-/* The focused pane in a split: a hairline frame of the focus color over the dividers and the rule
-   under the tab bar, so a seam is one line. Its 1px of ground covers what it stands on. */
-[data-z3-cell] {
-  overflow: clip;
-  overflow-clip-margin: 2px;
-}
-
+/* The focused pane's boundary, edge indicators, and macOS window corners are drawn in one
+   unified SVG frame (`PaneFrame.tsx`), so the focused cell drops its own inner divider. */
 [data-z3-split] [data-z3-cell][data-focused] {
   z-index: 1;
 }
 
 [data-z3-split] [data-z3-cell][data-focused]::before {
-  --z3-hue-line: inset 0 0 0 0.5px var(--ring);
   background: none;
-  box-shadow:
-    var(--z3-hue-line),
-    inset 0 0 0 1px var(--background),
-    var(--z3-frame-top, 0 0 transparent);
-}
-
-[data-z3-split] [data-z3-cell][data-focused]:not([data-z3-outer-right])::before {
-  right: -1px;
-}
-
-[data-z3-split] [data-z3-cell][data-focused]:not([data-z3-outer-bottom])::before {
-  bottom: -1px;
-}
-
-[data-z3-split] [data-z3-cell][data-focused]:not([data-z3-inner-top])::before {
-  --z3-frame-top: inset 0 2px 0 var(--z3-band, var(--background));
-  top: -2px;
 }
 
 [data-chat-header] [data-slot="project-monogram"] svg {
   color: var(--z3-band-mark, revert-layer);
 }
 
-/* Move hints (PaneHost.tsx): default 4x32px inward sliver for z3 and flat (palette looks in
-   looks.ts override these into outward boundary notches/marks extending into the neighbor).
-   Margins are used because a translate blurs the edge; right and bottom follow the 1px frame overhang. */
-[data-z3-move-hint] {
-  --z3-hint-depth: 4px;
-  --z3-hint-length: 32px;
-  --z3-hint-past: 1px;
-  position: absolute;
-  z-index: 2;
-  pointer-events: none;
-  background-color: var(--z3-hint, var(--ring));
-}
-
+/* Neighbor-colored inward pill hue for `z3` and `flat` inside `PaneFrame.tsx`. */
 [data-z3-move-hint][data-z3-hue] {
   --z3-hint: oklch(from var(--z3-raw) clamp(0.5, l, 0.66) min(c * 1.5, 0.2) h);
 }
 
 .dark [data-z3-move-hint][data-z3-hue] {
   --z3-hint: oklch(from var(--z3-raw) clamp(0.7, l * 1.15, 0.84) min(c * 1.5, 0.2) h);
-}
-
-[data-z3-move-hint="left"],
-[data-z3-move-hint="right"] {
-  width: var(--z3-hint-depth);
-  height: var(--z3-hint-length);
-  margin-top: calc(var(--z3-hint-length) / -2);
-}
-
-[data-z3-move-hint="up"],
-[data-z3-move-hint="down"] {
-  width: var(--z3-hint-length);
-  height: var(--z3-hint-depth);
-  margin-left: calc(var(--z3-hint-length) / -2);
-}
-
-[data-z3-move-hint="left"] {
-  border-radius: 0 3px 3px 0;
-}
-
-[data-z3-move-hint="right"] {
-  margin-left: calc(var(--z3-hint-past) - var(--z3-hint-depth));
-  border-radius: 3px 0 0 3px;
-}
-
-[data-z3-move-hint="up"] {
-  border-radius: 0 0 3px 3px;
-}
-
-[data-z3-move-hint="down"] {
-  margin-top: calc(var(--z3-hint-past) - var(--z3-hint-depth));
-  border-radius: 3px 3px 0 0;
 }
 
 [data-z3-cell][data-z3-inner-left]::before {
@@ -754,9 +664,9 @@ html:not(.dark) [data-slot="project-monogram"] text {
   color: #464646 !important;
 }
 
-/* The selected sidebar row is tinted; its amber status label ("Approval") darkens to hold 4.5:1. */
-html[data-theme-id]:not(.dark) [data-sidebar="sidebar"] [data-sidebar-row][aria-current="page"] {
-  --warning-foreground: color-mix(in oklab, var(--app-theme-warning-foreground) 80%, black);
+/* On light sidebars the amber status label ("Approval") darkens to hold 4.5:1 on every row. */
+html[data-theme-id]:not(.dark) [data-sidebar="sidebar"] [data-sidebar-row] {
+  --warning-foreground: color-mix(in oklab, var(--app-theme-warning-foreground) 76%, black);
 }
 
 /* Sidebar muted text must hold 4.5:1 on hovered and selected rows too, so it takes a quarter of

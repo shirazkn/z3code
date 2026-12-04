@@ -386,7 +386,6 @@ export function paletteCss(theme: PaletteTheme): string {
   const cellOrHints = `:is([data-z3-cell], [data-z3-hints])[data-z3-hue]`;
   const light = `${root}:not(.dark) ${cellOrHints}`;
   const dark = `${root}.dark ${cellOrHints}`;
-  const defaultFrameWidth = theme.look === "flat" ? "0.5px" : "1px";
   return [
     `${root} { --z3-shade: ${theme.light.shade}; --z3-composer-drop: 0px; }`,
     `${root}.dark { --z3-shade: ${theme.dark.shade}; }`,
@@ -401,10 +400,11 @@ export function paletteCss(theme: PaletteTheme): string {
     `${root} [data-z3-cell] .diff-render-surface { --code-background: inherit; }`,
     // On black the accent and the vivid edge go light.
     `${dark} { --z3-accent: oklch(from var(--z3-pop) max(l, 0.74) min(c * 1.1, 0.16) h); --z3-vivid: oklch(from var(--z3-pop) clamp(0.7, l * 1.1, 0.84) min(c * 1.1, 0.16) h); --z3-spark: oklch(from var(--z3-pop) 0.72 min(c * 1.15, 0.16) h); }`,
-    `${root} [data-z3-split] [data-z3-cell][data-z3-hue][data-focused]::before { --z3-hue-line: inset 0 0 0 ${defaultFrameWidth} var(--z3-vivid); }`,
-    LOOKS[theme.look]({ root, light, dark }),
-    // The prompt box is a light sheet on the pane's color.
+    // The prompt box follows the pane's own palette: a light sheet in light mode, a step off the
+    // pane's own ground in dark mode (looks may refine or paint an opaque surface over it).
     `${light} [data-slot="composer-shell"] { --chat-composer-glass-surface: var(--z3-paper); }`,
+    `${dark} [data-slot="composer-shell"] { --chat-composer-glass-surface: color-mix(in oklab, var(--z3-pane), var(--foreground) 5%); }`,
+    LOOKS[theme.look]({ root, light, dark }),
     // The prompt box is the host, or its main surface under a banner; a banner casts no shadow.
     `${root} [data-slot="composer-host"]:not(:has([data-composer-banner-surface="attached"])), ${root} [data-chat-composer-main-surface] { --tw-shadow: var(--z3-composer-drop-x, 0px) var(--z3-composer-drop) 0 0 var(--z3-shade); }`,
     ...(theme.look === "flat"
