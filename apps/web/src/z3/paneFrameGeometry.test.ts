@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { FRAME_SPECS, buildFramePaths, computeFrameGeometry, frameSpecFor } from "./paneFrame";
+import {
+  FRAME_SPECS,
+  buildFramePaths,
+  computeFrameGeometry,
+  frameSpecFor,
+} from "./paneFrameGeometry";
 
 describe("paneFrame geometry", () => {
   it("covers the 1px tab-bar rule and 1px neighbor seams with exact headerBottom tracking", () => {

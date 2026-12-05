@@ -8,7 +8,7 @@ import {
   frameSpecFor,
   type EdgeNeighbor,
   type FrameGeometry,
-} from "./paneFrame";
+} from "./paneFrameGeometry";
 
 const DIRECTIONS: ReadonlyArray<Direction> = ["left", "right", "up", "down"];
 
