@@ -14,7 +14,15 @@ import { resolveKey, type Resolution } from "./keymap";
 import { setMode, useZ3Store } from "./store";
 
 // A held key must not repeat these.
-const ONCE = new Set(["newPane", "newTab", "closePane", "closeTab", "breakPane"]);
+const ONCE = new Set([
+  "newPane",
+  "newTab",
+  "closePane",
+  "closeTab",
+  "settleTab",
+  "stashTab",
+  "breakPane",
+]);
 
 const GLOBE_TAB: Readonly<Record<string, 1 | -1>> = { BracketLeft: -1, BracketRight: 1 };
 

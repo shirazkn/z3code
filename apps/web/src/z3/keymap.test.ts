@@ -72,6 +72,11 @@ describe("resolveKey", () => {
     expect(x.kind === "bind" && x.bind.action).toEqual({ do: "settlePane" });
     const s = resolve("pane", "s");
     expect(s.kind === "bind" && s.bind.action).toEqual({ do: "closePane" });
+    // Tab mode does the same for every pane of the tab.
+    const tabX = resolve("tab", "x");
+    expect(tabX.kind === "bind" && tabX.bind.action).toEqual({ do: "settleTab" });
+    const tabS = resolve("tab", "s");
+    expect(tabS.kind === "bind" && tabS.bind.action).toEqual({ do: "stashTab" });
   });
 
   it("moves the border with h and Shift+H alike in resize mode", () => {

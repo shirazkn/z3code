@@ -15,6 +15,7 @@ import {
   addTab,
   breakPane,
   closePane,
+  closePanes,
   closeTab,
   createLeaf,
   createTab,
@@ -287,6 +288,28 @@ export function runAction(action: Action): boolean {
       commit(next);
       return true;
     }
+    case "settleTab": {
+      const settleThread = settle;
+      if (settleThread === null) {
+        console.warn("[z3] settle is not registered; the tab stays", tab.id);
+        return false;
+      }
+      // Each pane closes once its thread settles; an empty pane or an unsent draft has none.
+      void Promise.all(
+        leaves(tab.root).map(async (leaf) =>
+          leaf.target?.kind !== "server" || (await settleThread(leaf.target.threadRef))
+            ? leaf.id
+            : null,
+        ),
+      ).then((ids) => {
+        const settled = new Set(ids.filter((id) => id !== null));
+        if (settled.size > 0) commit(closePanes(useZ3Store.getState().layout, tab.id, settled));
+      });
+      return true;
+    }
+    case "stashTab":
+      commit(closePanes(layout, tab.id, new Set(leaves(tab.root).map((leaf) => leaf.id))));
+      return true;
     case "stepTab":
       if (layout.tabs.length < 2) return false;
       commit(stepTab(layout, action.step));

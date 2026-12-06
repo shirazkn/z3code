@@ -29,6 +29,8 @@ export type Action =
   | { readonly do: "renamePane" }
   | { readonly do: "newTab" }
   | { readonly do: "closeTab" }
+  | { readonly do: "settleTab" }
+  | { readonly do: "stashTab" }
   | { readonly do: "stepTab"; readonly step: 1 | -1 }
   | { readonly do: "goToTab"; readonly index: number }
   | { readonly do: "lastTab" }
@@ -125,7 +127,9 @@ const KEYMAP: Readonly<Record<Exclude<Mode, "renameTab">, ReadonlyArray<Bind>>> 
     bind(["h", "arrowleft", "arrowup", "k"], { do: "stepTab", step: -1 }),
     bind(["l", "arrowright", "arrowdown", "j"], { do: "stepTab", step: 1 }),
     bind("n", { do: "newTab" }, "normal"),
-    bind("x", { do: "closeTab" }, "normal"),
+    // As in pane mode, for every pane of the tab: x settles the threads, s only closes the panes.
+    bind("x", { do: "settleTab" }, "normal"),
+    bind("s", { do: "stashTab" }, "normal"),
     bind("r", undefined, "renameTab"),
     bind("b", { do: "breakPane", to: "new" }, "normal"),
     bind("[", { do: "breakPane", to: "left" }, "normal"),
@@ -288,7 +292,8 @@ export const MODE_HINTS: Readonly<
   tab: [
     ["←→", "switch"],
     ["n", "new tab"],
-    ["x", "close"],
+    ["x", "settle all"],
+    ["s", "stash all"],
     ["r", "rename"],
     ["1–9", "go to"],
     ["⇥", "last"],
@@ -330,7 +335,8 @@ export const MODE_BAR: Readonly<
   ],
   tab: [
     ["n", "new"],
-    ["x", "close"],
+    ["x", "settle"],
+    ["s", "stash"],
     ["r", "rename"],
     ["1–9", "go"],
     ["b", "break"],

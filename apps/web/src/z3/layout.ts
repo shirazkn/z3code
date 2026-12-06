@@ -672,14 +672,28 @@ export function placeTarget(
 /** Closes the pane that shows `key`. Its tab closes with its last pane; the last tab keeps one empty pane. */
 export function removeTarget(layout: Layout, key: string): Layout {
   const shown = findTarget(layout, key);
-  if (shown === null) return layout;
-  const tab = layout.tabs.find((candidate) => candidate.id === shown.tabId)!;
-  const remaining = closePane(tab, shown.leafId);
-  if (remaining !== null) return updateTab(layout, tab.id, () => remaining);
-  return (
-    (layout.tabs.length > 1 ? closeTab(layout, tab.id) : null) ??
-    mapLeaves(layout, (leaf) => (leaf.id === shown.leafId ? { ...leaf, target: null } : leaf))
-  );
+  return shown === null ? layout : closePanes(layout, shown.tabId, new Set([shown.leafId]));
+}
+
+/** Closes these panes of a tab. With none left the tab closes; the only tab keeps one empty pane. */
+export function closePanes(layout: Layout, tabId: string, leafIds: ReadonlySet<string>): Layout {
+  const tab = layout.tabs.find((candidate) => candidate.id === tabId);
+  if (tab === undefined) return layout;
+  let rest: Tab | null = tab;
+  for (const id of leafIds) rest = rest === null ? null : closePane(rest, id);
+  const remaining = rest;
+  if (remaining !== null) return updateTab(layout, tabId, () => remaining);
+  const closed = layout.tabs.length > 1 ? closeTab(layout, tabId) : null;
+  if (closed !== null) return closed;
+  const all = leaves(tab.root);
+  const kept = all.find((leaf) => leaf.id === tab.focusedPaneId) ?? all[0]!;
+  return updateTab(layout, tabId, () => ({
+    ...tab,
+    root: { ...kept, target: null },
+    focusedPaneId: kept.id,
+    lastPaneId: null,
+    fullscreen: false,
+  }));
 }
 
 /** A thread shows in one pane: the focused pane keeps a repeated target, then the first pane. */

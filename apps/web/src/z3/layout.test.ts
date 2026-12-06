@@ -6,6 +6,7 @@ import {
   addTab,
   breakPane,
   closePane,
+  closePanes,
   closeTab,
   createLayout,
   createLeaf,
@@ -277,6 +278,25 @@ describe("removeTarget", () => {
     expect(last.tabs).toHaveLength(1);
     expect(targets(last.tabs[0]!)).toEqual([null]);
     expect(isLayout(last)).toBe(true);
+  });
+});
+
+describe("closePanes", () => {
+  it("closes the given panes, then the tab, and leaves the only tab one empty pane", () => {
+    const { tab, left, top, bottom } = threePanes();
+    const solo = createTab(createLeaf(draft("solo")));
+    const layout: Layout = { tabs: [solo, tab], activeTabId: tab.id, lastTabId: solo.id };
+    const fewer = closePanes(layout, tab.id, new Set([top, bottom]));
+    expect(leaves(fewer.tabs[1]!.root).map((l) => l.id)).toEqual([left]);
+    expect(fewer.tabs[1]!.focusedPaneId).toBe(left);
+    const closed = closePanes(layout, tab.id, new Set([left, top, bottom]));
+    expect(closed.tabs.map((t) => t.id)).toEqual([solo.id]);
+    expect(closed.activeTabId).toBe(solo.id);
+    const only: Layout = { tabs: [tab], activeTabId: tab.id, lastTabId: null };
+    const emptied = closePanes(only, tab.id, new Set([left, top, bottom]));
+    expect(targets(emptied.tabs[0]!)).toEqual([null]);
+    expect(emptied.tabs[0]!.focusedPaneId).toBe(bottom);
+    expect(isLayout(emptied)).toBe(true);
   });
 });
 
