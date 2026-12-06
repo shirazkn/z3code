@@ -1656,6 +1656,64 @@ describe("deriveMessagesTimelineRows", () => {
     ]);
   });
 
+  it("keeps steer answers visible even when trailing work and a side-note follow in the same run", () => {
+    const runId = RunId.make("steered-reply-run");
+    const time = (second: number) => new Date(Date.UTC(2026, 0, 1, 0, 0, second)).toISOString();
+    const message = (
+      id: string,
+      second: number,
+      role: "user" | "assistant",
+      inputIntent?: "turn_start" | "steer",
+    ): TimelineEntry => ({
+      kind: "message",
+      id,
+      createdAt: time(second),
+      message: {
+        id: MessageId.make(id),
+        role,
+        text: id,
+        runId,
+        ...(inputIntent ? { inputIntent } : {}),
+        createdAt: time(second),
+        updatedAt: time(second),
+        streaming: false,
+      },
+    });
+    const work = (id: string, second: number): TimelineEntry => ({
+      kind: "work",
+      id,
+      createdAt: time(second),
+      entry: { id, createdAt: time(second), runId, label: "Ran command", tone: "tool" },
+    });
+
+    const collapsed = deriveMessagesTimelineRows({
+      timelineEntries: [
+        message("prompt", 0, "user", "turn_start"),
+        work("w0", 2),
+        message("before-steer", 5, "assistant"),
+        message("steer-1", 10, "user", "steer"),
+        work("w1", 12),
+        message("steer-answer", 20, "assistant"),
+        work("w2-bg-wakeup", 25),
+        message("side-note", 30, "assistant"),
+      ],
+      isWorking: false,
+      expandedRunIds: new Set(),
+      turnDiffSummaries: [],
+      supportsConversationRollback: false,
+    });
+
+    const segmentKey = RunId.make(`${runId}:steer:steer-1`);
+    expect(collapsed.map((row) => row.id)).toEqual([
+      "prompt",
+      `turn-fold:${runId}`,
+      "steer-1",
+      `turn-fold:${segmentKey}`,
+      "steer-answer",
+      "side-note",
+    ]);
+  });
+
   it("stacks back-to-back steers as one burst with a single steer label", () => {
     const runId = RunId.make("double-steer-run");
     const time = (second: number) => new Date(Date.UTC(2026, 0, 1, 0, 0, second)).toISOString();

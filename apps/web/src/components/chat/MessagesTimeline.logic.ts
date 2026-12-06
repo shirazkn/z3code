@@ -1103,6 +1103,7 @@ function deriveTurnFolds(input: {
   }
   const groupsByRunId = new Map<RunId, TurnGroup>();
   const runlessFailedKeys = new Set<RunId>();
+  const steeredRunIds = new Set<RunId>();
 
   // Key runless responses per prompt to prevent V2 runs unfolding imported turns.
   let runlessKey: RunId | null = null;
@@ -1121,6 +1122,7 @@ function deriveTurnFolds(input: {
     }
     if (entry.kind === "message" && timelineEntryIsSteer(entry)) {
       const steerRunId = entry.message.runId ?? responseKey;
+      if (steerRunId !== null) steeredRunIds.add(steerRunId);
       const group = steerRunId === null ? undefined : groupsByRunId.get(steerRunId);
       if (group !== undefined && group.entries.length > 0) {
         // Back-to-back steers split once, after the last of them.
@@ -1184,11 +1186,28 @@ function deriveTurnFolds(input: {
     const terminalEntryIndex = group.terminalEntry
       ? group.entries.findIndex((entry) => entry.id === group.terminalEntry?.id)
       : group.entries.length;
+    // Keep non-commentary replies after a steer visible so answers before later steers or trailing wakeups never fold.
+    const firstSteerStartIndex = group.steerSegments[0]?.startIndex;
+    const isSteeredRun = steeredRunIds.has(runId);
     // Folded dividers lose their place in the turn, so only the latest stays visible.
     const visibleCompactionId = group.entries.findLast(timelineEntryIsCompaction)?.id;
     for (const [index, entry] of group.entries.entries()) {
       if (entry.id === group.terminalEntry?.id) {
         continue;
+      }
+      if (
+        isSteeredRun &&
+        entry.kind === "message" &&
+        entry.message.role === "assistant" &&
+        (firstSteerStartIndex === undefined || index >= firstSteerStartIndex)
+      ) {
+        const phase =
+          entry.projectedItem?.item.type === "assistant_message"
+            ? entry.projectedItem.item.phase
+            : undefined;
+        if (phase === undefined || phase === "final_answer") {
+          continue;
+        }
       }
       const isCompaction = timelineEntryIsCompaction(entry);
       const isFoldableTrailingActivity =
@@ -1265,6 +1284,8 @@ function deriveTurnFolds(input: {
     // so each segment opens on its own.
     const segmentHiddenIds = (entries: ReadonlyArray<TimelineEntry>) =>
       new Set(entries.flatMap((entry) => (hiddenEntryIds.has(entry.id) ? [entry.id] : [])));
+    const entryIsCreatedThread = (entry: TimelineEntry) =>
+      entry.kind === "event" && entry.projectedItem.item.type === "thread_created";
     const firstSegment = group.entries.slice(0, group.steerSegments[0]?.startIndex);
     foldsByAnchorEntryId.set(group.anchorEntryId, {
       runId,
@@ -1276,8 +1297,11 @@ function deriveTurnFolds(input: {
     });
     for (const [index, { startIndex, steer }] of group.steerSegments.entries()) {
       const entries = group.entries.slice(startIndex, group.steerSegments[index + 1]?.startIndex);
-      const anchorEntry = entries[0];
-      if (anchorEntry === undefined || !hidesNonCompactionWork(entries)) continue;
+      if (!hidesNonCompactionWork(entries) && !entries.some(entryIsCreatedThread)) continue;
+      const anchorEntry = entries.find(
+        (entry) => hiddenEntryIds.has(entry.id) || entryIsCreatedThread(entry),
+      );
+      if (anchorEntry === undefined) continue;
       const segmentMs = computeElapsedMs(
         steer.createdAt,
         entries

@@ -11,6 +11,7 @@ import {
   type ScheduledTaskId,
   type ServerProviderSkill,
   ThreadId,
+  type TurnItemId,
 } from "@t3tools/contracts";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { resolveUserMessagePresentation } from "@t3tools/client-runtime/user-message";
@@ -21,7 +22,7 @@ import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
 import { replaceComposerContextReferences } from "@t3tools/shared/composerContextReferences";
 import { memo, use, useState, type ReactNode } from "react";
-import { Z3SteerWait } from "../../z3/SteerWait";
+import { useSteerWaiting, Z3SteerWait } from "../../z3/SteerWait";
 import {
   createMessageAttachmentPreviewProjector,
   selectMessageImageResources,
@@ -323,6 +324,9 @@ function AutomationMessageRow({ row }: { row: Extract<TimelineRow, { kind: "mess
           intent={row.message.inputIntent}
           unread={row.projectedItem?.item.status === "pending"}
           runId={row.message.runId}
+          steerItemId={
+            row.projectedItem?.item.type === "user_message" ? row.projectedItem.item.id : undefined
+          }
         />
       ) : null}
       <div
@@ -927,6 +931,9 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
           intent={row.message.inputIntent}
           unread={row.projectedItem?.item.status === "pending"}
           runId={row.message.runId}
+          steerItemId={
+            row.projectedItem?.item.type === "user_message" ? row.projectedItem.item.id : undefined
+          }
         />
       ) : null}
       {mediaAboveText ? (
@@ -1144,13 +1151,17 @@ function UserMessageIntentMarker({
   intent,
   unread,
   runId,
+  steerItemId,
 }: {
   readonly intent: "steer" | "promoted_queued_to_steer";
   readonly unread: boolean;
   readonly runId: RunId | null | undefined;
+  readonly steerItemId?: TurnItemId | undefined;
 }) {
   const gt = useGT();
   const { threadRef } = use(TimelineRowCtx);
+  const waiting = useSteerWaiting(threadRef, runId, steerItemId);
+  const isUnread = unread || waiting;
   return (
     <SharedTooltipTrigger
       render={
@@ -1160,7 +1171,7 @@ function UserMessageIntentMarker({
         />
       }
       label={
-        unread
+        isUnread
           ? gt(
               "Waiting for the agent to read this. It reads steers between steps, after a running command finishes.",
             )
@@ -1170,7 +1181,7 @@ function UserMessageIntentMarker({
       }
     >
       <Redo2Icon aria-hidden="true" className="size-3" />
-      {unread ? (
+      {isUnread ? (
         <Z3SteerWait threadRef={threadRef} runId={runId} />
       ) : (
         gt("Steer", { $context: "noun, a message that steers the running turn" })

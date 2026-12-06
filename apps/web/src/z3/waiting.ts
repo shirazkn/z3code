@@ -7,12 +7,50 @@ import type {
   OrchestrationV2Run,
   OrchestrationV2TurnItem,
   RunId,
+  TurnItemId,
 } from "@t3tools/contracts";
 
 type UserMessage = Extract<OrchestrationV2TurnItem, { readonly type: "user_message" }>;
 
 const isSteer = (item: UserMessage) =>
   item.inputIntent === "steer" || item.inputIntent === "promoted_queued_to_steer";
+
+type TurnItemShape = Pick<OrchestrationV2TurnItem, "type" | "runId" | "ordinal">;
+
+// Items emitted by the provider once it has started acting on a turn or steer.
+const isProviderActivityItem = (item: Pick<OrchestrationV2TurnItem, "type">) =>
+  item.type !== "user_message" &&
+  item.type !== "system_notice" &&
+  item.type !== "run_interrupt_request" &&
+  item.type !== "run_interrupt_result" &&
+  item.type !== "checkpoint";
+
+const hasLaterProviderActivity = (
+  items: ReadonlyArray<TurnItemShape>,
+  runId: RunId,
+  ordinal: number,
+) =>
+  items.some(
+    (item) => item.runId === runId && item.ordinal > ordinal && isProviderActivityItem(item),
+  );
+
+/** True when a steer on an active run is still unread (explicitly pending, or ACP-acked with no step yet). */
+export function isSteerWaiting(
+  projection: ThreadStructure,
+  runId: RunId,
+  steerId: TurnItemId,
+): boolean {
+  const activeRun = resolveActiveThreadRun(projection);
+  if (activeRun === null || activeRun.id !== runId) return false;
+  const steer = projection.turnItems.find(
+    (item): item is UserMessage =>
+      item.id === steerId && item.type === "user_message" && item.runId === runId && isSteer(item),
+  );
+  if (steer === undefined) return false;
+  if (steer.status === "pending") return true;
+  if (steer.status !== "completed") return false;
+  return !hasLaterProviderActivity(projection.turnItems, runId, steer.ordinal);
+}
 
 /** What waits for the thread's running turn: steers the agent has not read, and queued messages. */
 export function waitingMessages(projection: ThreadStructure): {
@@ -28,8 +66,10 @@ export function waitingMessages(projection: ThreadStructure): {
       (item): item is UserMessage =>
         item.type === "user_message" &&
         item.runId === run.id &&
-        item.status === "pending" &&
-        isSteer(item),
+        isSteer(item) &&
+        (item.status === "pending" ||
+          (item.status === "completed" &&
+            !hasLaterProviderActivity(projection.turnItems, run.id, item.ordinal))),
     ),
     queued: projection.runs.some((other) => other.status === "queued" && other.queueHeld !== true),
   };
@@ -67,17 +107,25 @@ export function joinSteers(
   };
 }
 
-/** Drops the steers that Stop cancelled and a later message carries, with their "Resend it" notices. */
+/** Drops the steers that Stop cancelled (or ACP left unacted on) and a later message carries, with notices. */
 export function withoutResentSteers(
   rows: ReadonlyArray<OrchestrationV2ProjectedTurnItem>,
 ): ReadonlyArray<OrchestrationV2ProjectedTurnItem> {
-  const messages = rows.flatMap(({ item }) => (item.type === "user_message" ? [item] : []));
-  const resent = messages.filter(
-    (item, index) =>
-      item.status === "cancelled" &&
-      isSteer(item) &&
-      messages.slice(index + 1).some((later) => !isSteer(later) && later.text.includes(item.text)),
-  );
+  const allItems = rows.map(({ item }) => item);
+  const messages = allItems.filter((item): item is UserMessage => item.type === "user_message");
+  const resent = messages.filter((item, index) => {
+    if (!isSteer(item)) return false;
+    const unacted =
+      item.status === "cancelled" ||
+      (item.status === "completed" &&
+        item.runId != null &&
+        typeof item.ordinal === "number" &&
+        !hasLaterProviderActivity(allItems, item.runId, item.ordinal));
+    if (!unacted) return false;
+    return messages
+      .slice(index + 1)
+      .some((later) => !isSteer(later) && later.text.includes(item.text));
+  });
   if (resent.length === 0) return rows;
   const ids = new Set<string>(resent.map((item) => item.id));
   return rows.filter(

@@ -1,9 +1,20 @@
 import { resolveActiveThreadRun } from "@t3tools/client-runtime/state/thread-workflows";
-import type { RunId, ScopedThreadRef } from "@t3tools/contracts";
+import type { RunId, ScopedThreadRef, TurnItemId } from "@t3tools/contracts";
 
 import { useQuietThreadProjection } from "../state/entities";
 import { elapsed, runningCommand } from "./QueueWait";
-import { isStopping } from "./waiting";
+import { isSteerWaiting, isStopping } from "./waiting";
+
+/** True when a steer on the active run has not been picked up yet (pending or ACP-acked with no step). */
+export function useSteerWaiting(
+  threadRef: ScopedThreadRef | null,
+  runId: RunId | null | undefined,
+  steerId: TurnItemId | undefined,
+): boolean {
+  const projection = useQuietThreadProjection(threadRef)?.projection;
+  if (projection === undefined || runId == null || steerId === undefined) return false;
+  return isSteerWaiting(projection, runId, steerId);
+}
 
 /** Says what an unread steer waits for, and that Esc sends it now. */
 export function Z3SteerWait({
