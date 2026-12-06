@@ -6,7 +6,7 @@ import {
   type HtmlRenderReference,
 } from "@t3tools/shared/htmlRender";
 import { T, useGT, Var } from "gt-react";
-import { Maximize2Icon } from "lucide-react";
+import { Maximize2Icon, RotateCcwIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { useAssetUrlRefresh } from "~/assets/assetUrls";
@@ -71,7 +71,22 @@ export function HtmlRenderFrame(props: {
   const src = loaded?.src ?? null;
   const failed = loaded === null && assetUrl._tag === "Failure";
   const refresh = useAssetUrlRefresh(props.environmentId, resource);
+  const [reloadNonce, setReloadNonce] = useState(0);
   const [expandedSrc, setExpandedSrc] = useState<string | null>(null);
+  const resolveFreshSrc = async (): Promise<string | null> => {
+    if (loaded !== null && loaded.expiresAt - Date.now() > MIN_URL_LIFE_MS) return loaded.src;
+    const url = await refresh().catch(() => null);
+    if (url === null) {
+      toastManager.add({
+        type: "error",
+        title: gt("Page unavailable"),
+        description: gt("Reconnect to the environment and try again."),
+      });
+      return null;
+    }
+    setLoaded({ src: url, expiresAt: Date.now() + MIN_URL_LIFE_MS });
+    return url;
+  };
   const { onFullscreenChange } = props;
   // Tied to the viewer's lifetime: unmounting while expanded must still release
   // the timeline's follow pin, which a close handler alone never reaches.
@@ -88,6 +103,7 @@ export function HtmlRenderFrame(props: {
       {src !== null ? (
         <>
           <HtmlRenderDocument
+            key={reloadNonce}
             src={src}
             title={title}
             threadRef={props.threadRef}
@@ -99,37 +115,50 @@ export function HtmlRenderFrame(props: {
             }}
             onFullscreenChange={onFullscreenChange}
           />
-          <div className="absolute end-2 top-2 flex gap-1 opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/html-render:opacity-100 pointer-coarse:opacity-100">
-            <SharedTooltipTrigger
-              render={
-                <Button
-                  aria-label={gt("Open full screen")}
-                  size="icon-xs"
-                  variant="glass"
-                  onClick={async () => {
-                    const url =
-                      loaded !== null && loaded.expiresAt - Date.now() > MIN_URL_LIFE_MS
-                        ? src
-                        : await refresh().catch(() => null);
-                    if (url !== null) setExpandedSrc(url);
-                    else
-                      toastManager.add({
-                        type: "error",
-                        title: gt("Page unavailable"),
-                        description: gt("Reconnect to the environment and try again."),
-                      });
-                  }}
-                />
-              }
-              label={
-                <>
-                  <T>Open full screen</T>
-                </>
-              }
-              side="left"
-            >
-              <Maximize2Icon className="size-3.5" />
-            </SharedTooltipTrigger>
+          {/* Sticky overlay keeps reset/fullscreen reachable when scrolled inside tall embeds. */}
+          <div className="pointer-events-none absolute inset-0 p-2">
+            <div className="sticky top-2 flex justify-end">
+              <div className="pointer-events-auto flex gap-1 opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/html-render:opacity-100 pointer-coarse:opacity-100">
+                <SharedTooltipTrigger
+                  render={
+                    <Button
+                      aria-label={gt("Reload")}
+                      size="icon-xs"
+                      variant="glass"
+                      onClick={async () => {
+                        const url = await resolveFreshSrc();
+                        if (url !== null) setReloadNonce((nonce) => nonce + 1);
+                      }}
+                    />
+                  }
+                  label={gt("Reload")}
+                  side="bottom"
+                >
+                  <RotateCcwIcon className="size-3.5" />
+                </SharedTooltipTrigger>
+                <SharedTooltipTrigger
+                  render={
+                    <Button
+                      aria-label={gt("Open full screen")}
+                      size="icon-xs"
+                      variant="glass"
+                      onClick={async () => {
+                        const url = await resolveFreshSrc();
+                        if (url !== null) setExpandedSrc(url);
+                      }}
+                    />
+                  }
+                  label={
+                    <>
+                      <T>Open full screen</T>
+                    </>
+                  }
+                  side="bottom"
+                >
+                  <Maximize2Icon className="size-3.5" />
+                </SharedTooltipTrigger>
+              </div>
+            </div>
           </div>
           {expandedSrc !== null ? (
             <HtmlRenderDialog

@@ -80,4 +80,21 @@ describe("HtmlRenderFrame", () => {
     await using second = await render(frame());
     expect(frameHeight(second)).toBe("1500px");
   });
+
+  it("remounts the embed iframe when Reload is clicked", async () => {
+    setup();
+    await using screen = await render(
+      <HtmlRenderFrame
+        environmentId={EnvironmentId.make("environment")}
+        htmlRender={{ attachmentId: "reloadable", title: "Stuck Embed", height: 240 }}
+        threadRef={undefined}
+      />,
+    );
+
+    const firstIframe = screen.getByTitle("Stuck Embed").element();
+    await userEvent.click(screen.getByRole("button", { name: "Reload" }));
+    await vi.waitFor(() => {
+      expect(screen.getByTitle("Stuck Embed").element()).not.toBe(firstIframe);
+    });
+  });
 });
