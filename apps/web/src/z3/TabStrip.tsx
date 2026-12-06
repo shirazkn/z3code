@@ -61,7 +61,7 @@ function TabItem({ tab, index, active }: { tab: Tab; index: number; active: bool
       data-z3-hue={leaves(tab.root)[0]?.hue}
       {...tabDropProps(tab.id)}
       className={cn(
-        "group/tab relative flex h-5 min-w-14 max-w-40 shrink items-center rounded-full",
+        "group/tab relative flex h-4.5 min-w-14 max-w-40 shrink items-center rounded-full",
         isElectron && "[-webkit-app-region:no-drag]",
         active
           ? "bg-foreground/10 text-foreground"
@@ -71,7 +71,7 @@ function TabItem({ tab, index, active }: { tab: Tab; index: number; active: bool
       <button
         type="button"
         aria-label={`Close ${label}`}
-        className="absolute start-0 hidden size-5 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-foreground/10 hover:text-foreground focus-visible:flex group-hover/tab:flex"
+        className="absolute start-0 hidden size-4.5 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-foreground/10 hover:text-foreground focus-visible:flex group-hover/tab:flex"
         onClick={() => closeTabById(tab.id)}
       >
         <XIcon className="size-3" />
@@ -130,7 +130,7 @@ export function TabStrip({ layout }: { layout: Layout }) {
     <div
       data-z3-tabs
       className={cn(
-        "relative flex shrink-0 items-center gap-1 pe-3 ps-2 text-2xs",
+        "relative flex shrink-0 items-center gap-1 pe-3 text-2xs",
         isElectron && "drag-region",
         COLLAPSED_SIDEBAR_TITLEBAR_INSET_CLASS,
       )}
@@ -145,7 +145,7 @@ export function TabStrip({ layout }: { layout: Layout }) {
         aria-label="New tab"
         {...tabDropProps("new")}
         className={cn(
-          "flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
+          "flex size-4.5 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
           isElectron && "[-webkit-app-region:no-drag]",
         )}
         onClick={() => runAction({ do: "newTab" })}

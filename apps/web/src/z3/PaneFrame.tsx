@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, useSyncExternalStore, type RefObject } from "react";
+import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 
 import { observeResize } from "~/lib/observeResize";
 import { type Direction, type Leaf, neighbor, type Rect, type Tab } from "./layout";
@@ -75,9 +75,6 @@ function measureFrame(
   const cellWidth = cr ? cr.width : fromFrac!.width * gr.width;
   const cellHeight = cr ? cr.height : fromFrac!.height * gr.height;
 
-  const headerEl = cellEl?.querySelector<HTMLElement>("[data-chat-header]");
-  const headerHeight = headerEl ? headerEl.getBoundingClientRect().height : 28;
-
   const wrapper = grid.closest<HTMLElement>('[data-slot="sidebar-wrapper"]');
   const nativeWindowControls = wrapper?.hasAttribute("data-native-window-controls") ?? false;
   const sidebarCollapsed = wrapper?.getAttribute("data-sidebar-state") === "collapsed";
@@ -112,7 +109,6 @@ function measureFrame(
     cellHeight,
     gridWidth: gr.width,
     gridHeight: gr.height,
-    headerHeight,
     nativeWindowControls,
     sidebarCollapsed,
     expandOuterLeft,
@@ -128,7 +124,6 @@ function sameGeometry(a: FrameGeometry | null, b: FrameGeometry | null): boolean
     Math.abs(a.top - b.top) > 0.05 ||
     Math.abs(a.width - b.width) > 0.05 ||
     Math.abs(a.height - b.height) > 0.05 ||
-    Math.abs(a.headerBottom - b.headerBottom) > 0.05 ||
     a.radiusBR !== b.radiusBR ||
     a.radiusBL !== b.radiusBL
   ) {
@@ -144,16 +139,17 @@ function sameGeometry(a: FrameGeometry | null, b: FrameGeometry | null): boolean
 }
 
 /**
- * Unified SVG frame owning the focused pane boundary, edge indicators, header accents, and macOS corners.
+ * Unified SVG frame owning the focused pane boundary, edge indicators, and macOS corners.
  */
 export function PaneFrame({
-  gridRef,
+  grid,
   tab,
   cells,
   all,
   active,
 }: {
-  gridRef: RefObject<HTMLDivElement | null>;
+  /** State, not a ref: a parent's ref attaches after this child's layout effects on mount. */
+  grid: HTMLDivElement | null;
   tab: Tab;
   cells: ReadonlyArray<Leaf>;
   all: Map<string, Rect>;
@@ -167,11 +163,9 @@ export function PaneFrame({
 
   const [geom, setGeom] = useState<FrameGeometry | null>(null);
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- measures laid-out DOM cell & header pixel rects synchronously before paint
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- measures laid-out DOM cell pixel rects synchronously before paint
   useLayoutEffect(() => {
-    if (!active) return;
-    const grid = gridRef.current;
-    if (!grid) return;
+    if (!active || !grid) return;
 
     const sync = () => {
       const next = measureFrame(grid, tab, cells, all, expandOuterLeft);
@@ -185,8 +179,6 @@ export function PaneFrame({
       `[data-z3-cell="${CSS.escape(tab.focusedPaneId)}"]`,
     );
     if (cellEl) observed.push(cellEl);
-    const headerEl = cellEl?.querySelector<HTMLElement>("[data-chat-header]");
-    if (headerEl) observed.push(headerEl);
     const stopResize = observeResize(observed, sync);
 
     const wrapper = grid.closest<HTMLElement>('[data-slot="sidebar-wrapper"]');
@@ -203,7 +195,7 @@ export function PaneFrame({
       stopResize();
       mo?.disconnect();
     };
-  }, [active, all, cells, expandOuterLeft, gridRef, tab]);
+  }, [active, all, cells, expandOuterLeft, grid, tab]);
 
   if (!geom || geom.width < 4 || geom.height < 4) return null;
 
@@ -229,7 +221,7 @@ export function PaneFrame({
           overflow: "visible",
         }}
       >
-        {/* 1. Interior pockets / open-doorway seam erasers in the exact frame coordinate space. */}
+        {/* 1. The pocket behind each fold, in the frame's own coordinate space. */}
         {paths.marks.map((mark) =>
           mark.fillPath ? (
             <path
@@ -240,7 +232,7 @@ export function PaneFrame({
           ) : null,
         )}
 
-        {/* 2. Continuous focused pane boundary (and two-tone rim when present). */}
+        {/* 2. Continuous focused pane boundary, folds included. */}
         {paths.perimeterPath ? (
           <path
             d={paths.perimeterPath}
@@ -248,98 +240,20 @@ export function PaneFrame({
             stroke={spec.stroke}
             strokeWidth={spec.strokeWidth}
             strokeLinejoin={paths.lineJoin}
-            strokeLinecap={paths.lineCap}
-          />
-        ) : null}
-        {paths.secondaryPerimeterPath && spec.accent ? (
-          <path
-            d={paths.secondaryPerimeterPath}
-            fill="none"
-            stroke={spec.accent}
-            strokeWidth={spec.strokeWidth}
-            strokeLinejoin={paths.lineJoin}
-            strokeLinecap={paths.lineCap}
           />
         ) : null}
 
-        {/* 3. Concentric vertical mural spine (`figure8`). */}
-        {paths.spineOuterPath && spec.accent ? (
-          <path
-            d={paths.spineOuterPath}
-            fill="none"
-            stroke={spec.accent}
-            strokeWidth={3.5}
-            strokeLinejoin="round"
-            strokeLinecap="butt"
-          />
-        ) : null}
-        {paths.spineInnerPath && spec.secondary ? (
-          <path
-            d={paths.spineInnerPath}
-            fill="none"
-            stroke={spec.secondary}
-            strokeWidth={1.5}
-            strokeLinejoin="round"
-            strokeLinecap="butt"
-          />
-        ) : null}
-
-        {/* 4. Header/corner accents anchored directly to exact `headerBottom` (`kida`, `vanisher`). */}
-        {paths.cornerAccentPath && spec.accent ? (
-          <path
-            d={paths.cornerAccentPath}
-            fill="none"
-            stroke={spec.accent}
-            strokeWidth={paths.cornerAccentWidth ?? spec.strokeWidth}
-            strokeLinejoin="miter"
-            strokeLinecap="butt"
-          />
-        ) : null}
-
-        {/* 5. Per-edge overlays (inward pills, vernier sight bars, specular crests, ember/bristle specks). */}
-        {paths.marks.map((mark) => {
-          const isGlassBR =
-            spec.mark === "glass" && (mark.direction === "right" || mark.direction === "down");
-          const accentStroke =
-            spec.mark === "glass"
-              ? isGlassBR
-                ? (spec.accent ?? spec.stroke)
-                : spec.stroke
-              : (spec.accent ?? spec.stroke);
-          const dotFill = spec.stroke;
-          return (
-            <g
-              key={`mark-${mark.direction}`}
-              data-z3-move-hint={mark.direction}
-              data-z3-hue={spec.mark === "inward-pill" ? mark.hue : undefined}
-            >
-              {/* Invisible hit/bounds anchor for marks whose geometry lives in the perimeter path. */}
-              {mark.fillPath ? <path d={mark.fillPath} fill="none" /> : null}
-              {mark.pillPath ? <path d={mark.pillPath} fill="var(--z3-hint, var(--ring))" /> : null}
-              {mark.accentPath ? (
-                <path
-                  d={mark.accentPath}
-                  fill="none"
-                  stroke={accentStroke}
-                  strokeWidth={mark.accentWidth ?? spec.strokeWidth}
-                  strokeOpacity={mark.accentOpacity ?? 1}
-                  strokeLinecap={mark.accentCap ?? "round"}
-                  strokeLinejoin="round"
-                />
-              ) : null}
-              {mark.dots?.map((dot) => (
-                <circle
-                  key={`${dot.cx}-${dot.cy}-${dot.r}`}
-                  cx={dot.cx}
-                  cy={dot.cy}
-                  r={dot.r}
-                  fill={dotFill}
-                  fillOpacity={dot.opacity}
-                />
-              ))}
-            </g>
-          );
-        })}
+        {/* 3. Per-edge move hints: the default spec's inward pills, or an anchor for a fold. */}
+        {paths.marks.map((mark) => (
+          <g
+            key={`mark-${mark.direction}`}
+            data-z3-move-hint={mark.direction}
+            data-z3-hue={spec.mark === "inward-pill" ? mark.hue : undefined}
+          >
+            {mark.fillPath ? <path d={mark.fillPath} fill="none" /> : null}
+            {mark.pillPath ? <path d={mark.pillPath} fill="var(--z3-hint, var(--ring))" /> : null}
+          </g>
+        ))}
       </svg>
     </div>
   );

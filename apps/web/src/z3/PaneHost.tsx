@@ -138,7 +138,7 @@ function TabGrid({
   rank: number;
   background: boolean;
 }) {
-  const gridRef = useRef<HTMLDivElement>(null);
+  const [grid, setGrid] = useState<HTMLDivElement | null>(null);
   const cells = useStableOrder(leaves(tab.root));
   const all = rects(tab.root);
   const multi = cells.length > 1;
@@ -146,7 +146,7 @@ function TabGrid({
   if (active && !seen) setSeen(true);
   return (
     <div
-      ref={gridRef}
+      ref={setGrid}
       data-z3-grid={active ? "" : undefined}
       data-z3-split={multi || undefined}
       // Content-visibility alone hides a seen tab from paint, focus and find; an inherited style
@@ -181,7 +181,7 @@ function TabGrid({
       {/* Its own box: a sibling that comes and goes restyles the cells' :last-child matches. */}
       <div className="contents">
         {multi && !tab.fullscreen ? (
-          <PaneFrame gridRef={gridRef} tab={tab} cells={cells} all={all} active={active} />
+          <PaneFrame grid={grid} tab={tab} cells={cells} all={all} active={active} />
         ) : null}
       </div>
     </div>

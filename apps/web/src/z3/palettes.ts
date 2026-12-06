@@ -11,8 +11,6 @@ interface PaletteVariant {
   /** The window's and the sidebar's own ground, where they are not a step off `bg`. */
   readonly ground?: string;
   readonly side?: string;
-  /** The color of the hard, unblurred shadows. */
-  readonly shade: string;
 }
 
 export interface PaletteTheme {
@@ -39,7 +37,6 @@ const KIDA: PaletteTheme = {
     neutralHover: "#c2d2e0",
     onNeutral: "#06090d",
     selection: "#172430",
-    shade: "#000000",
   },
   light: {
     bg: "#edf2f6",
@@ -49,7 +46,6 @@ const KIDA: PaletteTheme = {
     neutralHover: "#253442",
     onNeutral: "#f6f9fb",
     selection: "#d3dde6",
-    shade: "rgb(17 26 35 / 0.3)",
   },
 };
 
@@ -67,7 +63,6 @@ const FIGURE8: PaletteTheme = {
     neutralHover: "#dcd0ce",
     onNeutral: "#0d090b",
     selection: "#341e21",
-    shade: "#000000",
   },
   light: {
     bg: "#faf4ef",
@@ -77,44 +72,41 @@ const FIGURE8: PaletteTheme = {
     neutralHover: "#221719",
     onNeutral: "#fcf8f5",
     selection: "#ead4cf",
-    shade: "rgb(22 17 19 / 0.25)",
   },
 };
 
-// Deep oceanic cobalt navy, aged sea-chart parchment, and one brass-gold coin.
+// Slate navy, silver chart lines, parchment and one brass-gold sun.
 const VANISHER: PaletteTheme = {
   id: "vanisher",
   label: "vanisher",
-  look: "dotted",
-  hues: ["#4668a0", "#95a8c8", "#6d84b2", "#d6b268"],
+  look: "chart",
+  hues: ["#4668a0", "#95a8c8", "#6d84b2", "#cdaf73"],
   dark: {
-    bg: "#040914",
-    side: "#071021",
-    fg: "#eaf0f9",
-    neutral: "#9fb3d4",
-    neutralHover: "#c4d4ee",
-    onNeutral: "#071020",
-    selection: "#182a4a",
-    shade: "#000000",
+    bg: "#050913",
+    side: "#090e1a",
+    fg: "#e8ecf3",
+    neutral: "#a3acbd",
+    neutralHover: "#c6cdd9",
+    onNeutral: "#0a0f1b",
+    selection: "#1e2a40",
   },
   light: {
-    bg: "#edf1f8",
-    side: "#ebe2ce",
-    fg: "#111c30",
-    neutral: "#34486e",
-    neutralHover: "#213152",
-    onNeutral: "#f7f9fd",
-    selection: "#d2dced",
-    shade: "rgb(17 28 48 / 0.3)",
+    bg: "#f4f2eb",
+    side: "#ebe7dc",
+    fg: "#141b29",
+    neutral: "#2c374f",
+    neutralHover: "#1b2435",
+    onNeutral: "#f7f5ef",
+    selection: "#e2dbc9",
   },
 };
 
-// One acid green at four tight strengths close enough to read as one flat sheet.
+// One acid green in every pane: a single flat sheet.
 const BRAT: PaletteTheme = {
   id: "brat",
   label: "brat",
   look: "poster",
-  hues: ["#8ace00", "#97d81c", "#7ec100", "#a2df34"],
+  hues: ["#8ace00", "#8ace00", "#8ace00", "#8ace00"],
   dark: {
     bg: "#040601",
     side: "#070a02",
@@ -123,7 +115,6 @@ const BRAT: PaletteTheme = {
     neutralHover: "#8cc814",
     onNeutral: "#060800",
     selection: "#213300",
-    shade: "#000000",
   },
   light: {
     bg: "#eef7d8",
@@ -134,7 +125,6 @@ const BRAT: PaletteTheme = {
     neutralHover: "#000000",
     onNeutral: "#97d81c",
     selection: "#c5ec74",
-    shade: "#070a00",
   },
 };
 
@@ -145,28 +135,26 @@ const MDVLN: PaletteTheme = {
   look: "print",
   hues: ["#ed7739", "#b8b8b8", "#8a8a8a", "#d6d6d6"],
   dark: {
-    bg: "#040405",
-    side: "#08080a",
-    fg: "#f4f4f7",
-    neutral: "#b6b6be",
-    neutralHover: "#d8d8df",
-    onNeutral: "#08080a",
-    selection: "#2a2a30",
-    shade: "#000000",
+    bg: "#050505",
+    side: "#090909",
+    fg: "#f4f4f4",
+    neutral: "#b8b8b8",
+    neutralHover: "#d9d9d9",
+    onNeutral: "#090909",
+    selection: "#2c2c2c",
   },
   light: {
-    bg: "#f4f4f6",
-    side: "#e5e5e8",
-    fg: "#0e0e11",
-    neutral: "#303035",
-    neutralHover: "#141417",
-    onNeutral: "#f8f8fa",
-    selection: "#d4d4d9",
-    shade: "rgb(14 14 17 / 0.25)",
+    bg: "#f4f4f4",
+    side: "#e6e6e6",
+    fg: "#111111",
+    neutral: "#333333",
+    neutralHover: "#151515",
+    onNeutral: "#f8f8f8",
+    selection: "#d6d6d6",
   },
 };
 
-// Deep oxblood and charred soot, with glowing ember sparks on dark or warm ash paper.
+// A vivid red field and a white-hot sun: red lines and glow over black, or on sunlit paper.
 const PHOENIX: PaletteTheme = {
   id: "phoenix",
   label: "phoenix",
@@ -180,18 +168,16 @@ const PHOENIX: PaletteTheme = {
     neutralHover: "#edb09a",
     onNeutral: "#0f0201",
     selection: "#420b07",
-    shade: "#000000",
   },
   light: {
-    bg: "#faf1ea",
-    ground: "#efe0d6",
-    side: "#ead8cc",
-    fg: "#1a0402",
+    bg: "#faf6ef",
+    ground: "#f1eadf",
+    side: "#ede4d8",
+    fg: "#170403",
     neutral: "#5c110a",
     neutralHover: "#380704",
     onNeutral: "#fff2e8",
-    selection: "#f5cdbc",
-    shade: "rgb(26 4 2 / 0.35)",
+    selection: "#f3d2c8",
   },
 };
 
@@ -209,7 +195,6 @@ const VEGAS: PaletteTheme = {
     neutralHover: "#c2bbea",
     onNeutral: "#0b0616",
     selection: "#211940",
-    shade: "#000000",
   },
   light: {
     bg: "#f3f1fa",
@@ -219,35 +204,32 @@ const VEGAS: PaletteTheme = {
     neutralHover: "#332f60",
     onNeutral: "#faf9fe",
     selection: "#dcd8f2",
-    shade: "rgb(21 18 42 / 0.3)",
   },
 };
 
-// Nocturnal plum, indigo, wine, and botanical pine on archival press stock.
+// Jewel inks (indigo, wine, pine, plum) on black and newsprint press stock.
 const MOONLIGHT: PaletteTheme = {
   id: "moonlight",
   label: "moonlight",
   look: "clipping",
   hues: ["#3a5a94", "#b0325b", "#38724b", "#775096"],
   dark: {
-    bg: "#06050e",
-    side: "#0c0918",
+    bg: "#050609",
+    side: "#090a0e",
     fg: "#f0eadd",
-    neutral: "#b2a4ca",
-    neutralHover: "#cfc3e3",
-    onNeutral: "#0b0816",
-    selection: "#251c3d",
-    shade: "#000000",
+    neutral: "#bcc4bd",
+    neutralHover: "#e7e8e7",
+    onNeutral: "#050609",
+    selection: "#20365f",
   },
   light: {
-    bg: "#ececf2",
-    side: "#e2e2ec",
+    bg: "#f2f3f1",
+    side: "#e7e8e7",
     fg: "#13121a",
     neutral: "#493963",
     neutralHover: "#332549",
     onNeutral: "#f6f5fa",
     selection: "#d5d2e6",
-    shade: "rgb(19 18 26 / 0.25)",
   },
 };
 
@@ -265,7 +247,6 @@ const BOARDS: PaletteTheme = {
     neutralHover: "#9ed0cc",
     onNeutral: "#041616",
     selection: "#133a39",
-    shade: "#000000",
   },
   light: {
     bg: "#eaf4f1",
@@ -276,7 +257,6 @@ const BOARDS: PaletteTheme = {
     neutralHover: "#133b39",
     onNeutral: "#f4fbf9",
     selection: "#b0d9d4",
-    shade: "rgb(7 34 32 / 0.28)",
   },
 };
 
@@ -293,7 +273,6 @@ const GELATO: PaletteTheme = {
     neutralHover: "#d4c7bc",
     onNeutral: "#0d0a08",
     selection: "#241d18",
-    shade: "#000000",
   },
   light: {
     bg: "#f7f3ee",
@@ -302,25 +281,23 @@ const GELATO: PaletteTheme = {
     neutralHover: "#3d352f",
     onNeutral: "#fbf8f4",
     selection: "#e8ddd2",
-    shade: "#1c1712",
   },
 };
 
-// Lilac blossom, leaf, sand and cool slate gouache on warm studio linen.
+// Lilac blossom, leaf, sand and slate-blue gouache on paper, by a garden at dusk.
 const LOUIE: PaletteTheme = {
   id: "louie",
   label: "louie",
   look: "gouache",
   hues: ["#a79ec8", "#8aa83a", "#cbab78", "#638da1"],
   dark: {
-    bg: "#0b0905",
-    side: "#110e08",
-    fg: "#f0eadc",
-    neutral: "#b8b09c",
-    neutralHover: "#d4cdb9",
-    onNeutral: "#110e08",
-    selection: "#2e271b",
-    shade: "#000000",
+    bg: "#080a07",
+    side: "#0c0f0b",
+    fg: "#efede5",
+    neutral: "#b3b6a6",
+    neutralHover: "#d0d3c4",
+    onNeutral: "#0c0f0b",
+    selection: "#262b22",
   },
   light: {
     bg: "#f3efe5",
@@ -330,7 +307,6 @@ const LOUIE: PaletteTheme = {
     neutralHover: "#353327",
     onNeutral: "#faf9f4",
     selection: "#e0dccb",
-    shade: "rgb(24 24 15 / 0.28)",
   },
 };
 
@@ -352,9 +328,9 @@ export function paletteOf(themeId: string): ReadonlyArray<string> | null {
   return PALETTE_THEMES.find((theme) => theme.id === themeId)?.hues ?? null;
 }
 
-// A pane's colors. Fills, tints and lines take `--z3-pop`, the true color with more chroma;
-// `--z3-accent` is the same hue at a lightness text can use. Scoped to the theme: a `var()`
-// of a missing hue would blank these variables in every other theme.
+// A pane's colors: fills and lines take `--z3-pop`, the true color with more chroma; `--z3-accent`
+// takes its hue at a lightness text can use. Scoped to the theme: a `var()` of a missing hue blanks
+// these in every other theme. No `oklch(from color-mix(…))`: Chrome drops hues under 0.02 chroma.
 const ON = (color: string) => `oklch(from ${color} clamp(0, (0.58 - l) * 999, 1) 0 0)`;
 const PANE_RULES = `
   --z3-pop: oklch(from var(--z3-raw) l min(c * 1.3, 0.3) h);
@@ -377,18 +353,20 @@ const PANE_RULES = `
   --background: var(--z3-pane);
   --app-chrome-background: var(--z3-pane);
   --toolbar-background: var(--z3-pane);
-  --message-surface: oklch(from color-mix(in oklab, var(--z3-pop) 22%, var(--z3-pane)) l min(c, 0.05) h);
+  --message-surface: color-mix(in oklab, oklch(from var(--z3-pop) l min(c, 0.2) h) 22%, var(--z3-pane));
   background-color: var(--z3-pane);`;
+
+const FLAT_LOOKS: ReadonlySet<Look> = new Set(["flat", "poster", "print"]);
 
 /** The theme's CSS: its colors, each pane's colors (`data-z3-hue`, PaneHost.tsx) and its look. */
 export function paletteCss(theme: PaletteTheme): string {
   const root = `html[data-theme-id="${theme.id}"]`;
-  const cellOrHints = `:is([data-z3-cell], [data-z3-hints])[data-z3-hue]`;
+  const flat = FLAT_LOOKS.has(theme.look);
+  // The active tab takes its lead pane's colors, so it can wear that pane's title bar.
+  const cellOrHints = `:is([data-z3-cell], [data-z3-hints], [data-z3-tabs] [data-active-tab="true"])[data-z3-hue]`;
   const light = `${root}:not(.dark) ${cellOrHints}`;
   const dark = `${root}.dark ${cellOrHints}`;
   return [
-    `${root} { --z3-shade: ${theme.light.shade}; --z3-composer-drop: 0px; }`,
-    `${root}.dark { --z3-shade: ${theme.dark.shade}; }`,
     ...theme.hues.map((hue, slot) => `${root} [data-z3-hue="${slot}"] { --z3-raw: ${hue}; }`),
     `${root} ${cellOrHints} {${PANE_RULES} }`,
     // Code and cards sit a shade off the pane's own ground, so they take its color: lighter in light
@@ -405,16 +383,20 @@ export function paletteCss(theme: PaletteTheme): string {
     `${light} [data-slot="composer-shell"] { --chat-composer-glass-surface: var(--z3-paper); }`,
     `${dark} [data-slot="composer-shell"] { --chat-composer-glass-surface: color-mix(in oklab, var(--z3-pane), var(--foreground) 5%); }`,
     LOOKS[theme.look]({ root, light, dark }),
-    // The prompt box is the host, or its main surface under a banner; a banner casts no shadow.
-    `${root} [data-slot="composer-host"]:not(:has([data-composer-banner-surface="attached"])), ${root} [data-chat-composer-main-surface] { --tw-shadow: var(--z3-composer-drop-x, 0px) var(--z3-composer-drop) 0 0 var(--z3-shade); }`,
-    ...(theme.look === "flat"
+    // The prompt box (the host, or its main surface under a banner) casts the look's shadow, if any.
+    `${root} [data-slot="composer-host"]:not(:has([data-composer-banner-surface="attached"])), ${root} [data-chat-composer-main-surface] { --tw-shadow: var(--z3-composer-shadow, 0 0 #0000); }`,
+    // The active tab is a small copy of the focused title bar: its fill, its text and its frame. It is a
+    // pill; a look whose tab carries a rule or a ring squares it, so the rule stays straight.
+    `${root}:not(.dark) [data-z3-tabs] [data-active-tab="true"][data-z3-hue], ${root}.dark [data-z3-tabs] [data-active-tab="true"][data-z3-hue] { background-color: var(--z3-tab-fill, var(--z3-band)); background-image: none; color: var(--z3-tab-ink, var(--z3-on-band)); --contrast-foreground: var(--z3-tab-ink, var(--z3-on-band)); --muted-foreground: color-mix(in oklab, var(--z3-tab-ink, var(--z3-on-band)) 78%, var(--z3-tab-fill, var(--z3-band))); --contrast-muted-foreground: var(--muted-foreground); box-shadow: var(--z3-tab-edge, none); }`,
+    `${root} [data-z3-tabs] [data-active-tab] { border-radius: var(--z3-tab-radius, 9999px); }`,
+    ...(flat
       ? []
       : [
           // Inactive composers drop their shadow and soften their outline so only the focused prompt leads.
           `${root} [data-z3-split] [data-z3-cell]:not([data-focused]) :is([data-slot="composer-host"], [data-chat-composer-main-surface]) { box-shadow: none; }`,
           `${root} [data-z3-split] [data-z3-cell]:not([data-focused]) :is([data-slot="composer-host"], [data-chat-composer-main-surface])::after { border-color: color-mix(in oklab, var(--foreground) 12%, transparent); }`,
         ]),
-    // The dark tab bar takes the sidebar's own ground with a quiet top vignette (flat/poster stay crisp).
-    `${root}.dark [data-z3-host] { background-color: ${theme.look === "flat" ? "oklch(from var(--sidebar) calc(l * 0.8) c h)" : "var(--sidebar)"}; background-image: ${theme.look === "flat" || theme.look === "poster" ? "none" : "linear-gradient(to bottom, rgb(0 0 0 / 0.32), transparent var(--z3-bar))"}; background-size: auto; }`,
+    // The dark tab bar takes the sidebar's own ground with a quiet top vignette; flat looks stay crisp.
+    `${root}.dark [data-z3-host] { background-color: ${theme.look === "flat" ? "oklch(from var(--sidebar) calc(l * 0.8) c h)" : "var(--sidebar)"}; background-image: ${flat ? "none" : "linear-gradient(to bottom, rgb(0 0 0 / 0.32), transparent var(--z3-bar))"}; background-size: auto; }`,
   ].join(" ");
 }

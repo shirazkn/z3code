@@ -8,7 +8,7 @@ import {
 } from "./paneFrameGeometry";
 
 describe("paneFrame geometry", () => {
-  it("covers the 1px tab-bar rule and 1px neighbor seams with exact headerBottom tracking", () => {
+  it("covers the 1px tab-bar rule and 1px neighbor seams", () => {
     const topLeft = computeFrameGeometry({
       cellLeft: 0,
       cellTop: 0,
@@ -16,7 +16,6 @@ describe("paneFrame geometry", () => {
       cellHeight: 416,
       gridWidth: 1104,
       gridHeight: 832,
-      headerHeight: 28,
       nativeWindowControls: true,
       sidebarCollapsed: false,
       expandOuterLeft: false,
@@ -30,8 +29,6 @@ describe("paneFrame geometry", () => {
       top: -1,
       width: 553,
       height: 418,
-      headerTop: 1,
-      headerBottom: 29,
       radiusBR: 0,
       radiusBL: 0,
     });
@@ -45,7 +42,6 @@ describe("paneFrame geometry", () => {
       cellHeight: 416,
       gridWidth: 1104,
       gridHeight: 832,
-      headerHeight: 28,
       nativeWindowControls: true,
       sidebarCollapsed: false,
       expandOuterLeft: false,
@@ -59,8 +55,6 @@ describe("paneFrame geometry", () => {
       top: 416,
       width: 552,
       height: 416,
-      headerTop: 0,
-      headerBottom: 28,
       radiusBR: 16,
       radiusBL: 0,
     });
@@ -76,7 +70,6 @@ describe("paneFrame geometry", () => {
       cellHeight: 416,
       gridWidth: 1104,
       gridHeight: 832,
-      headerHeight: 28,
       nativeWindowControls: true,
       sidebarCollapsed: true,
       expandOuterLeft: true,
@@ -92,7 +85,7 @@ describe("paneFrame geometry", () => {
     });
   });
 
-  it("generates valid paths for every theme spec and anchors kida L-bracket to exact headerBottom", () => {
+  it("generates valid paths for every theme spec", () => {
     const geom = computeFrameGeometry({
       cellLeft: 0,
       cellTop: 0,
@@ -100,7 +93,6 @@ describe("paneFrame geometry", () => {
       cellHeight: 416,
       gridWidth: 1104,
       gridHeight: 832,
-      headerHeight: 28,
       nativeWindowControls: true,
       sidebarCollapsed: false,
       expandOuterLeft: false,
@@ -115,27 +107,11 @@ describe("paneFrame geometry", () => {
     for (const id of ["z3", ...Object.keys(FRAME_SPECS)]) {
       const spec = frameSpecFor(id);
       const rendered = buildFramePaths(geom, spec);
-      expect(rendered.perimeterPath.length, id).toBeGreaterThan(10);
+      // One closed line: every fold stays inside the border path.
+      expect(rendered.perimeterPath.match(/M /g)?.length, id).toBe(1);
+      expect(rendered.perimeterPath.endsWith("Z"), id).toBe(true);
       expect(rendered.marks.length, id).toBe(4);
     }
-
-    const kida = buildFramePaths(geom, frameSpecFor("kida"));
-    expect(kida.cornerAccentPath).toBe("M 1 29 L 1 1 L 64 1");
-    expect(kida.cornerAccentWidth).toBe(2);
-
-    const boards = buildFramePaths(geom, frameSpecFor("boards"));
-    expect(boards.lineCap).toBe("round");
-    // Open doorways produce 4 disconnected subpaths (one between each adjacent doorway) and never close with Z.
-    expect(boards.perimeterPath.split(" M ").length).toBe(4);
-    expect(boards.perimeterPath).not.toContain("Z");
-
-    const vanisher = buildFramePaths(geom, frameSpecFor("vanisher"));
-    expect(vanisher.perimeterPath.split(" M ").length).toBe(4);
-    expect(vanisher.perimeterPath).not.toContain("Z");
-
-    const phoenix = buildFramePaths(geom, frameSpecFor("phoenix"));
-    expect(phoenix.perimeterPath.split(" M ").length).toBe(4);
-    expect(phoenix.perimeterPath).not.toContain("Z");
   });
 
   it("omits edge marks cleanly when a pane edge is too short to fit without hitting corners", () => {
@@ -146,7 +122,6 @@ describe("paneFrame geometry", () => {
       cellHeight: 12,
       gridWidth: 100,
       gridHeight: 100,
-      headerHeight: 28,
       nativeWindowControls: false,
       sidebarCollapsed: false,
       expandOuterLeft: false,
