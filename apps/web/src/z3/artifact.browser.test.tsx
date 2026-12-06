@@ -2,7 +2,9 @@ import "~/index.css";
 
 import { createMemoryHistory } from "@tanstack/react-router";
 import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
+import { WS_METHODS } from "@t3tools/contracts";
 import type * as Context from "effect/Context";
+import * as Effect from "effect/Effect";
 import { expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
@@ -11,9 +13,11 @@ import { useComposerDraftStore } from "~/composerDraftStore";
 // The route loads ChatView lazily; importing it keeps its first transform out of the test.
 import "~/components/ChatView";
 import { __setClientSettingsForTests, getClientSettings } from "~/hooks/useSettings";
+import { useRightPanelStore } from "~/rightPanelStore";
 import { getRouter } from "~/router";
 import {
   ENVIRONMENT_ID,
+  answerRpc,
   assistantItem,
   installFakeEnvironment,
   threadWithHistory,
@@ -22,6 +26,7 @@ import {
 } from "../../test/fakeEnvironment";
 import { render } from "../../test/render";
 import { createLayout } from "./layout";
+import { resetArtifactHomeCacheForTests } from "./PaneArtifact";
 import { useZ3Store } from "./store";
 
 // The socket is faked; see test/appScenarios.renders.tsx.
@@ -117,4 +122,73 @@ it("a pane whose thread published an artifact shows a button; Alt-click opens it
   await router.navigate({ to: `/${ENVIRONMENT_ID}/${plain.id}` });
   await expect.element(page.getByText("Answer 0 for z3-plain.")).toBeVisible();
   await expect.element(button).not.toBeInTheDocument();
+});
+
+it("shows the artifact popover file browser for ~/.cache/t3-artifacts/<threadId> and opens files in the right panel", async () => {
+  resetArtifactHomeCacheForTests();
+  const thread = threadWithHistory("z3-shared-artifacts", 1);
+  const probePath = `~/.cache/t3-artifacts/${thread.id}`;
+  const artifactDir = `/home/testuser/.cache/t3-artifacts/${thread.id}`;
+  using _environment = setup([thread]);
+  using _browse = answerRpc(WS_METHODS.filesystemBrowse, () =>
+    Effect.succeed({
+      parentPath: "/home/testuser",
+      entries: [],
+    }),
+  );
+  using _meta = answerRpc(WS_METHODS.filesystemGetMetadata, (input: { paths: string[] }) =>
+    Effect.succeed({
+      entries: input.paths.map((candidate) =>
+        candidate === probePath ? { kind: "directory" as const } : null,
+      ),
+    }),
+  );
+  using _list = answerRpc(
+    WS_METHODS.projectsListEntries,
+    (input: { cwd: string; directoryPath?: string }) => {
+      if (input.cwd !== artifactDir) return Effect.succeed({ entries: [], truncated: false });
+      if (input.directoryPath === "charts") {
+        return Effect.succeed({
+          entries: [{ path: "charts/latency.html", kind: "file" as const }],
+          truncated: false,
+        });
+      }
+      return Effect.succeed({
+        entries: [
+          { path: "summary.md", kind: "file" as const },
+          { path: "charts", kind: "directory" as const },
+        ],
+        truncated: false,
+      });
+    },
+  );
+  using openFile = vi.spyOn(useRightPanelStore.getState(), "openFile");
+
+  await page.viewport(1600, 800);
+  const { screen } = await openThread(thread);
+  await using _screen = screen;
+
+  const button = page.getByRole("button", { name: "Open thread artifacts" });
+  await expect.element(button).toBeVisible();
+  await userEvent.click(button);
+
+  await expect.element(page.getByRole("button", { name: "charts" })).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "summary.md" })).toBeVisible();
+
+  await userEvent.click(page.getByRole("button", { name: "charts" }));
+  const nested = page.getByRole("button", { name: "latency.html" });
+  await expect.element(nested).toBeVisible();
+  await userEvent.click(nested);
+
+  expect(openFile).toHaveBeenCalledWith(
+    { environmentId: ENVIRONMENT_ID, threadId: thread.id },
+    `${artifactDir}/charts/latency.html`,
+  );
+
+  await userEvent.click(button);
+  await userEvent.click(page.getByRole("button", { name: "Open artifacts folder in panel" }));
+  expect(openFile).toHaveBeenCalledWith(
+    { environmentId: ENVIRONMENT_ID, threadId: thread.id },
+    artifactDir,
+  );
 });
