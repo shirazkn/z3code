@@ -1804,6 +1804,87 @@ describe("DesktopWindow", () => {
   );
 
   it.effect(
+    "offers Copy Path for media with a local data-path and Copy Video URL for remote videos",
+    () =>
+      Effect.gen(function* () {
+        const fakeWindow = makeFakeBrowserWindow();
+        const createCount = yield* Ref.make(0);
+        const mainWindow = yield* Ref.make<Option.Option<Electron.BrowserWindow>>(Option.none());
+        const menus = yield* Queue.unbounded<ElectronMenu.ElectronMenuTemplateInput>();
+        const copied = yield* Queue.unbounded<string>();
+        const layer = layerTest({
+          window: fakeWindow.window,
+          createCount,
+          mainWindow,
+          onPopupTemplate: (input) => Queue.offer(menus, input).pipe(Effect.asVoid),
+          onCopyText: (text) => Queue.offer(copied, text).pipe(Effect.asVoid),
+        });
+
+        yield* Effect.gen(function* () {
+          const desktopWindow = yield* DesktopWindow.DesktopWindow;
+          yield* desktopWindow.handleBackendReady(new URL("http://127.0.0.1:3773"));
+
+          const contextMenu = fakeWindow.webContentsListeners.get("context-menu");
+          if (!contextMenu) {
+            return yield* Effect.die("context-menu listener was not registered");
+          }
+
+          // 1. Embedded data-URI video tagged with data-path offers Copy Path.
+          contextMenu(
+            { preventDefault: vi.fn() },
+            {
+              linkURL: "",
+              misspelledWord: "",
+              dictionarySuggestions: [],
+              mediaType: "video",
+              srcURL: "data:video/mp4;base64,AAAA",
+              frame: {
+                isDestroyed: () => false,
+                executeJavaScript: vi.fn(async () => "/tmp/videos/chest.mp4"),
+              },
+              editFlags: { canCut: false, canCopy: false, canPaste: false, canSelectAll: true },
+            },
+          );
+          const pathMenu = yield* Queue.take(menus);
+          const copyPath = pathMenu.template.find((item) => item.label === "Copy Path");
+          assert.isDefined(copyPath);
+          copyPath?.click?.(
+            {} as Electron.MenuItem,
+            fakeWindow.window,
+            {} as Electron.KeyboardEvent,
+          );
+          assert.equal(yield* Queue.take(copied), "/tmp/videos/chest.mp4");
+
+          // 2. Remote https video without a local path offers Copy Video URL.
+          contextMenu(
+            { preventDefault: vi.fn() },
+            {
+              linkURL: "",
+              misspelledWord: "",
+              dictionarySuggestions: [],
+              mediaType: "video",
+              srcURL: "https://example.com/demo.mp4",
+              frame: {
+                isDestroyed: () => false,
+                executeJavaScript: vi.fn(async () => null),
+              },
+              editFlags: { canCut: false, canCopy: false, canPaste: false, canSelectAll: true },
+            },
+          );
+          const urlMenu = yield* Queue.take(menus);
+          const copyUrl = urlMenu.template.find((item) => item.label === "Copy Video URL");
+          assert.isDefined(copyUrl);
+          copyUrl?.click?.(
+            {} as Electron.MenuItem,
+            fakeWindow.window,
+            {} as Electron.KeyboardEvent,
+          );
+          assert.equal(yield* Queue.take(copied), "https://example.com/demo.mp4");
+        }).pipe(Effect.provide(layer));
+      }),
+  );
+
+  it.effect(
     "retries opening the real main on activate when a failed post-readiness open left only the splash",
     () =>
       Effect.gen(function* () {

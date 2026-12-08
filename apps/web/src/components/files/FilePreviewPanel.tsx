@@ -96,6 +96,7 @@ import { useAtomQueryRunner } from "~/state/use-atom-query-runner";
 import { AttachmentFilePreview } from "./AttachmentFilePreview";
 import { AudioPreview } from "./AudioPreview";
 import { BrowserDocumentFrame, isPdfPreviewFile } from "./BrowserDocumentFrame";
+import { usePreparedHtmlFilePreview } from "~/z3/usePreparedHtmlFilePreview";
 import { DelimitedTablePreview } from "./DelimitedTablePreview";
 import { PreviewImage } from "./PreviewImage";
 import FileBrowserPanel from "./FileBrowserPanel";
@@ -328,6 +329,23 @@ export function WorkspaceBrowserPreview(props: {
     revision === null
       ? ""
       : `${url?.includes("?") ? "&" : "?"}${fileRevision !== undefined ? "file" : "workspace"}-revision=${encodeURIComponent(revision)}`;
+  const documentId = `${props.environmentId}:${resource._tag}:${props.threadRef.threadId}:${props.absolutePath}`;
+  const documentKey = `${documentId}:${revision}${pdf ? "" : `:${frame?.renewAt}`}`;
+  const previewUrl = url === null ? null : `${url}${revisionSuffix}`;
+  const outsideWorkspace =
+    mediaFileReference(props.absolutePath, props.workspaceRoot).relativePath === undefined;
+  const preparedHtml = usePreparedHtmlFilePreview({
+    enabled: !pdf && assetUrl._tag === "Success",
+    environmentId: props.environmentId,
+    threadRef: props.threadRef,
+    draft: props.draft,
+    workspaceRoot: props.workspaceRoot,
+    absolutePath: props.absolutePath,
+    outsideWorkspace,
+    url: previewUrl,
+    documentId,
+    documentKey,
+  });
 
   if (assetUrl._tag === "Failure") {
     return (
@@ -338,7 +356,9 @@ export function WorkspaceBrowserPreview(props: {
   }
   if (
     assetUrl._tag !== "Success" ||
-    (pdf && assetUrl.fileRevision === undefined && assetUrl.waiting)
+    previewUrl === null ||
+    (pdf && assetUrl.fileRevision === undefined && assetUrl.waiting) ||
+    (!pdf && preparedHtml.kind === "loading")
   ) {
     return (
       <div className="flex min-h-0 flex-1 items-center justify-center text-muted-foreground">
@@ -346,11 +366,11 @@ export function WorkspaceBrowserPreview(props: {
       </div>
     );
   }
-  const documentId = `${props.environmentId}:${resource._tag}:${props.threadRef.threadId}:${props.absolutePath}`;
   return (
     <BrowserDocumentFrame
-      src={`${url}${revisionSuffix}`}
-      documentKey={`${documentId}:${revision}${pdf ? "" : `:${frame?.renewAt}`}`}
+      src={previewUrl}
+      srcDoc={preparedHtml.kind === "prepared" ? preparedHtml.srcDoc : undefined}
+      documentKey={preparedHtml.kind === "prepared" ? preparedHtml.documentKey : documentKey}
       documentId={documentId}
       title={props.title}
       pdf={pdf}

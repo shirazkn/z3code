@@ -1,17 +1,20 @@
 import {
   FILE_PREVIEW_SCROLL_SCRIPT,
+  htmlRenderTheme,
   injectHtmlRenderBootstrap,
   readFilePreviewScroll,
 } from "@t3tools/shared/htmlRender";
+import { T3_CODE_LIGHT_THEME_COLORS } from "@t3tools/shared/themePalettes";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { page } from "vite-plus/test/browser";
+import { page, userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
 import { render } from "../../../test/render";
 
 import { BrowserDocumentFrame, HtmlRenderDocument } from "./BrowserDocumentFrame";
+import { injectHtmlFilePreviewBootstrap } from "~/z3/htmlFilePreview";
 
 const links = vi.hoisted(() => ({
   openLink: vi.fn(async () => undefined),
@@ -451,5 +454,137 @@ describe("BrowserDocumentFrame", () => {
       reports.filter((report) => report.source === shown).map((report) => report.y),
       "the next revision was uncovered before it took the reader's position",
     ).toContain(1200);
+  });
+
+  it("renders prepared srcDoc pages with active theme tokens, native image zoom, and scroll restoration", async () => {
+    const swatch = (color: string) =>
+      `data:image/svg+xml,${encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50"><rect width="80" height="50" fill="${color}"/></svg>`,
+      )}`;
+    const initialTheme = htmlRenderTheme(T3_CODE_LIGHT_THEME_COLORS, "light");
+    const page1 = injectHtmlFilePreviewBootstrap(
+      `<!doctype html><html><head><style>
+        html, body { color: var(--foreground, #e6edf3); }
+        .card { background: var(--card, #14181e); height: 2400px; }
+      </style></head><body>
+        <div class="card"><img alt="Chart" src="${swatch("teal")}"></div>
+        <script>
+          addEventListener("load", () => {
+            parent.postMessage({
+              type: "colors",
+              fg: getComputedStyle(document.body).color,
+              card: getComputedStyle(document.querySelector(".card")).backgroundColor,
+            }, "*");
+          });
+          addEventListener("message", (event) => {
+            if (event.data?.type === "scroll-down") scrollTo(0, 900);
+          });
+        </script>
+      </body></html>`,
+      initialTheme,
+    );
+    const page2 = injectHtmlFilePreviewBootstrap(
+      `<!doctype html><html><body><div style="height: 2400px">updated</div></body></html>`,
+      initialTheme,
+    );
+    const colors = vi.fn();
+    const scrollReports: Array<{ source: MessageEventSource | null; y: number }> = [];
+    const onMessage = (event: MessageEvent) => {
+      if (event.data?.type === "colors") colors(event.data);
+      const scroll = readFilePreviewScroll(event.data);
+      if (scroll !== undefined) scrollReports.push({ source: event.source, y: scroll.y });
+    };
+    window.addEventListener("message", onMessage);
+    using _listener = { [Symbol.dispose]: () => window.removeEventListener("message", onMessage) };
+
+    const frame = (revision: string, srcDoc: string) => (
+      <div className="flex h-75 w-100 flex-col">
+        <BrowserDocumentFrame
+          src="https://example.invalid/report.html"
+          srcDoc={srcDoc}
+          title="Artifact"
+          pdf={false}
+          documentKey={`artifact:${revision}`}
+          documentId="artifact"
+        />
+      </div>
+    );
+    await using screen = await render(frame("1", page1));
+
+    await vi.waitFor(() => expect(colors).toHaveBeenCalled());
+    // Theme CSS variables resolved instead of falling back to the hardcoded dark-mode fallback.
+    expect(colors.mock.lastCall?.[0]).not.toEqual({
+      type: "colors",
+      fg: "rgb(230, 237, 243)",
+      card: "rgb(20, 24, 30)",
+    });
+
+    // Clicking an image opens T3's native ExpandedImageDialog viewer.
+    await page.frameLocator(screen.getByTitle("Artifact")).getByAltText("Chart").click();
+    const viewer = page.getByRole("dialog", { name: "Expanded image preview" });
+    await expect.element(viewer.getByAltText("Chart")).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await expect.element(viewer).not.toBeInTheDocument();
+
+    // Scroll down after closing the viewer, then swap to a new revision and verify restoration.
+    const firstFrame = screen.container.querySelector("iframe") as HTMLIFrameElement;
+    firstFrame.contentWindow?.postMessage({ type: "scroll-down" }, "*");
+    await vi.waitFor(() => expect(scrollReports.map((report) => report.y)).toContain(900));
+
+    await screen.rerender(frame("2", page2));
+    await vi.waitFor(() => {
+      const iframes = Array.from(screen.container.querySelectorAll("iframe"));
+      expect(iframes).toHaveLength(1);
+      const shown = iframes[0]!.contentWindow;
+      expect(
+        scrollReports.filter((report) => report.source === shown).map((report) => report.y),
+      ).toContain(900);
+    });
+  });
+
+  it("preserves explicit body backgrounds on prepared self-styled pages", async () => {
+    const light = htmlRenderTheme(T3_CODE_LIGHT_THEME_COLORS, "light");
+    const html = injectHtmlFilePreviewBootstrap(
+      `<!doctype html><html><head><style>
+        body { background: #0f1115; color: #e6e9ef; padding: 20px; }
+      </style></head><body><script>
+        addEventListener("load", () => {
+          parent.postMessage({
+            type: "self-styled",
+            htmlBg: getComputedStyle(document.documentElement).backgroundColor,
+            bodyBg: getComputedStyle(document.body).backgroundColor,
+            bodyColor: getComputedStyle(document.body).color,
+          }, "*");
+        });
+      </script></body></html>`,
+      light,
+    );
+    const reported = vi.fn();
+    const onMessage = (event: MessageEvent) => {
+      if (event.data?.type === "self-styled") reported(event.data);
+    };
+    window.addEventListener("message", onMessage);
+    using _listener = { [Symbol.dispose]: () => window.removeEventListener("message", onMessage) };
+
+    await using _screen = await render(
+      <div className="flex h-75 w-100 flex-col">
+        <BrowserDocumentFrame
+          src="https://example.invalid/self-styled.html"
+          srcDoc={html}
+          title="Self-styled"
+          pdf={false}
+          documentKey="self-styled:1"
+          documentId="self-styled"
+        />
+      </div>,
+    );
+
+    await vi.waitFor(() => expect(reported).toHaveBeenCalled());
+    expect(reported.mock.lastCall?.[0]).toEqual({
+      type: "self-styled",
+      htmlBg: "rgba(0, 0, 0, 0)",
+      bodyBg: "rgb(15, 17, 21)",
+      bodyColor: "rgb(230, 233, 239)",
+    });
   });
 });

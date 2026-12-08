@@ -27,6 +27,7 @@ import {
   matchesKeybindingShortcut,
   normalizeEventKey,
 } from "@t3tools/shared/keybindings";
+import { msg } from "gt-react";
 import {
   lazy,
   type ReactNode,
@@ -45,6 +46,8 @@ import { useOpenLink } from "~/browser/useOpenLink";
 import { ExpandedImageDialog } from "~/components/chat/ExpandedImageDialog";
 import type { ExpandedImagePreview } from "~/components/chat/ExpandedImagePreview";
 import { useHtmlRenderTheme } from "~/hooks/useHtmlRenderTheme";
+import { writeTextToClipboard } from "~/hooks/useCopyToClipboard";
+import { m } from "~/i18n/messages";
 import { shortcutConflictKey } from "~/keybindings";
 import { useOpenIssueLink } from "~/lib/openIssueLink";
 import { useOpenChangeRequestLink } from "~/lib/openPullRequestLink";
@@ -52,6 +55,7 @@ import { readLocalApi } from "~/localApi";
 import { cn } from "~/lib/utils";
 import { primaryServerKeybindingsAtom, serverEnvironment } from "~/state/server";
 import { OWN_KEYS } from "~/z3/embedFocus";
+import { readFilePreviewMediaContextMenu } from "~/z3/htmlFilePreview";
 import { embedShortcuts } from "~/z3/keymap";
 import { useZ3Store } from "~/z3/store";
 
@@ -156,6 +160,7 @@ function PdfDocumentRevision(props: {
  */
 export function BrowserDocumentFrame(props: {
   readonly src: string;
+  readonly srcDoc?: string | undefined;
   readonly title: string;
   readonly pdf: boolean;
   readonly htmlRender?: boolean;
@@ -184,6 +189,14 @@ export function BrowserDocumentFrame(props: {
       title={props.title}
       threadRef={props.threadRef}
       className="min-h-0 flex-1"
+    />
+  ) : props.srcDoc !== undefined ? (
+    <PreparedHtmlFileDocument
+      key={props.documentId ?? key}
+      documentKey={key}
+      srcDoc={props.srcDoc}
+      title={props.title}
+      threadRef={props.threadRef}
     />
   ) : (
     <FileDocument
@@ -302,31 +315,14 @@ function FileDocument(props: {
   );
 }
 
-/** Keep the initial URL while mounted; re-signing must not reload the page. */
-export function HtmlRenderDocument(props: {
-  readonly src: string;
-  readonly title: string;
-  readonly className?: string;
+function useHtmlRenderBridge(props: {
   readonly threadRef?: ScopedThreadRef | undefined;
-  readonly onContentHeight?: (height: number) => void;
-  /** Keeps the page's scrollIntoView calls from scrolling the host, for frames inline in the chat. */
-  readonly containScroll?: boolean | undefined;
-  /** Reports fullscreen changes so virtualized rows can stay mounted. */
+  readonly onContentHeight?: ((height: number) => void) | undefined;
   readonly onFullscreenChange?: ((fullscreen: boolean) => void) | undefined;
+  readonly frames: () => ReadonlyArray<HTMLIFrameElement | null>;
 }) {
   const theme = useHtmlRenderTheme();
-  const frameRef = useRef<HTMLIFrameElement>(null);
-  const [src] = useState(
-    () =>
-      `${props.src.split("#", 1)[0]}${htmlRenderThemeFragment(theme)}${props.containScroll ? HTML_RENDER_CONTAIN_SCROLL_FRAGMENT : ""}`,
-  );
-  const [loaded, setLoaded] = useState(false);
   const [expandedImage, setExpandedImage] = useState<ExpandedImagePreview | null>(null);
-  const postTheme = () => {
-    frameRef.current?.contentWindow?.postMessage(htmlRenderThemeMessage(theme), "*");
-  };
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- posts the current theme to the sandboxed iframe's window
-  useEffect(postTheme, [theme]);
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
   const environmentKeybindings = useAtomValue(
     serverEnvironment.configValueAtom(props.threadRef?.environmentId ?? null),
@@ -361,8 +357,10 @@ export function HtmlRenderDocument(props: {
     z3EmbedMode === "off"
       ? []
       : embedShortcuts(navigator.platform, z3EmbedMode === "locked").map(resolve);
-  const postShortcuts = () => {
-    const frame = frameRef.current;
+  const postThemeTo = (frame: HTMLIFrameElement | null) => {
+    frame?.contentWindow?.postMessage(htmlRenderThemeMessage(theme), "*");
+  };
+  const postShortcutsTo = (frame: HTMLIFrameElement | null) => {
     if (frame === null) return;
     if (z3Shortcuts.length === 0 || frame.closest(OWN_KEYS) !== null) {
       frame.contentWindow?.postMessage(htmlRenderShortcutsMessage(shortcuts, blocked), "*");
@@ -383,8 +381,38 @@ export function HtmlRenderDocument(props: {
       "*",
     );
   };
+  const readFrames = useEffectEvent(() => props.frames());
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- posts the current theme to the sandboxed iframe's window
+  useEffect(() => {
+    const message = htmlRenderThemeMessage(theme);
+    for (const frame of readFrames()) {
+      frame?.contentWindow?.postMessage(message, "*");
+    }
+  }, [theme]);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- posts allowed and blocked shortcuts to the sandboxed iframe's window
-  useEffect(postShortcuts, [blocked, shortcuts, z3Shortcuts]);
+  useEffect(() => {
+    for (const frame of readFrames()) {
+      if (frame === null) continue;
+      if (z3Shortcuts.length === 0 || frame.closest(OWN_KEYS) !== null) {
+        frame.contentWindow?.postMessage(htmlRenderShortcutsMessage(shortcuts, blocked), "*");
+        continue;
+      }
+      const z3Keys = new Set(
+        z3Shortcuts.map((shortcut) => shortcutConflictKey({ ...shortcut, modKey: false })),
+      );
+      const merged = new Map<string, HtmlRenderShortcut>();
+      for (const shortcut of [...shortcuts, ...z3Shortcuts]) {
+        merged.set(shortcutConflictKey({ ...shortcut, modKey: false }), shortcut);
+      }
+      const filteredBlocked = blocked.filter(
+        (shortcut) => !z3Keys.has(shortcutConflictKey({ ...shortcut, modKey: false })),
+      );
+      frame.contentWindow?.postMessage(
+        htmlRenderShortcutsMessage([...merged.values()], filteredBlocked),
+        "*",
+      );
+    }
+  }, [blocked, shortcuts, z3Shortcuts]);
   // Pages can forge key/code pairs; reject pairs matching other bindings and require named keys to match the
   // shortcut.
   const isShortcut = useEffectEvent(
@@ -463,6 +491,191 @@ export function HtmlRenderDocument(props: {
       setExpandedImage({ images: [...imageRequest.images], index: imageRequest.index });
     }
   });
+  return {
+    theme,
+    postTo: (frame: HTMLIFrameElement | null) => {
+      postThemeTo(frame);
+      postShortcutsTo(frame);
+    },
+    onFrameMessage,
+    dialog:
+      expandedImage !== null ? (
+        <ExpandedImageDialog preview={expandedImage} onClose={() => setExpandedImage(null)} />
+      ) : null,
+  };
+}
+
+interface PreparedHtmlRevision {
+  readonly key: string;
+  readonly srcDoc: string;
+}
+
+interface PreparedHtmlFrames {
+  readonly shown: PreparedHtmlRevision;
+  readonly next: PreparedHtmlRevision | null;
+}
+
+const showPreparedRevision =
+  (next: PreparedHtmlRevision) =>
+  (current: PreparedHtmlFrames): PreparedHtmlFrames =>
+    current.next === next ? { shown: next, next: null } : current;
+
+function PreparedHtmlFileDocument(props: {
+  readonly documentKey: string;
+  readonly srcDoc: string;
+  readonly title: string;
+  readonly threadRef?: ScopedThreadRef | undefined;
+}) {
+  const [frames, setFrames] = useState<PreparedHtmlFrames>(() => ({
+    shown: { key: props.documentKey, srcDoc: props.srcDoc },
+    next: null,
+  }));
+  if ((frames.next ?? frames.shown).key !== props.documentKey) {
+    setFrames({
+      shown: frames.shown,
+      next:
+        frames.shown.key === props.documentKey
+          ? null
+          : { key: props.documentKey, srcDoc: props.srcDoc },
+    });
+  }
+  const { next } = frames;
+  const shownFrame = useRef<HTMLIFrameElement>(null);
+  const nextFrame = useRef<HTMLIFrameElement>(null);
+  const scroll = useRef<FilePreviewScroll | null>(null);
+  const bridge = useHtmlRenderBridge({
+    threadRef: props.threadRef,
+    frames: () => [shownFrame.current, nextFrame.current],
+  });
+  const reveal = (revision: PreparedHtmlRevision) =>
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => setFrames(showPreparedRevision(revision))),
+    );
+  const onMessage = useEffectEvent((event: MessageEvent) => {
+    const shown = shownFrame.current;
+    if (shown !== null && event.source === shown.contentWindow) {
+      const position = readFilePreviewScroll(event.data);
+      if (position !== undefined) {
+        scroll.current = position;
+        return;
+      }
+      const mediaMenu = readFilePreviewMediaContextMenu(event.data);
+      if (mediaMenu !== undefined) {
+        if (navigator.userActivation?.isActive === false) return;
+        const api = readLocalApi();
+        if (!api) return;
+        const rect = shown.getBoundingClientRect();
+        void api.contextMenu
+          .show(
+            [{ id: "copy-path", label: m(msg("Copy full path")) }],
+            { x: rect.left + mediaMenu.clientX, y: rect.top + mediaMenu.clientY },
+            "mouse",
+          )
+          .then((action) => {
+            if (action === "copy-path") {
+              void writeTextToClipboard(mediaMenu.path, {
+                target: "file path",
+                unavailableMessage: msg("Clipboard API is unavailable while copying file path."),
+                failureMessage: msg("Failed to copy file path to the clipboard."),
+              }).catch((cause: unknown) => console.error(cause));
+            }
+          });
+        return;
+      }
+      bridge.onFrameMessage(shown, event);
+      return;
+    }
+    if (
+      next !== null &&
+      event.source === nextFrame.current?.contentWindow &&
+      isFilePreviewScrollRestored(event.data)
+    ) {
+      reveal(next);
+    }
+  });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- listens for scroll, link, shortcut, and image messages from the prepared frames
+  useLayoutEffect(() => {
+    const listener = (event: MessageEvent) => onMessage(event);
+    window.addEventListener("message", listener);
+    return () => window.removeEventListener("message", listener);
+  }, []);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- swaps in a revision whose load event never arrives
+  useEffect(() => {
+    if (next === null) return;
+    const timer = setTimeout(
+      () => setFrames(showPreparedRevision(next)),
+      FILE_DOCUMENT_SWAP_TIMEOUT_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [next]);
+  return (
+    <>
+      <div className="relative min-h-0 flex-1">
+        {[next, frames.shown].map((revision) =>
+          revision === null ? null : (
+            <iframe
+              key={revision.key}
+              ref={revision === next ? nextFrame : shownFrame}
+              srcDoc={revision.srcDoc}
+              title={props.title}
+              className="absolute inset-0 size-full border-0"
+              style={{
+                colorScheme: bridge.theme.appearance,
+                backgroundColor: bridge.theme.variables["--background"],
+              }}
+              // Never allow-same-origin: the opaque origin keeps the page out of the app's session.
+              sandbox="allow-scripts allow-forms"
+              allow="fullscreen"
+              inert={revision === next}
+              aria-hidden={revision === next ? true : undefined}
+              onLoad={(event) => {
+                bridge.postTo(event.currentTarget);
+                if (revision !== next) return;
+                if (scroll.current === null) {
+                  reveal(revision);
+                  return;
+                }
+                event.currentTarget.contentWindow?.postMessage(
+                  filePreviewRestoreScrollMessage(scroll.current),
+                  "*",
+                );
+              }}
+            />
+          ),
+        )}
+      </div>
+      {bridge.dialog}
+    </>
+  );
+}
+
+/** Keep the initial URL while mounted; re-signing must not reload the page. */
+export function HtmlRenderDocument(props: {
+  readonly src: string;
+  readonly title: string;
+  readonly className?: string;
+  readonly threadRef?: ScopedThreadRef | undefined;
+  readonly onContentHeight?: (height: number) => void;
+  /** Keeps the page's scrollIntoView calls from scrolling the host, for frames inline in the chat. */
+  readonly containScroll?: boolean | undefined;
+  /** Reports fullscreen changes so virtualized rows can stay mounted. */
+  readonly onFullscreenChange?: ((fullscreen: boolean) => void) | undefined;
+}) {
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const bridge = useHtmlRenderBridge({
+    threadRef: props.threadRef,
+    onContentHeight: props.onContentHeight,
+    onFullscreenChange: props.onFullscreenChange,
+    frames: () => [frameRef.current],
+  });
+  const [src] = useState(
+    () =>
+      `${props.src.split("#", 1)[0]}${htmlRenderThemeFragment(bridge.theme)}${props.containScroll ? HTML_RENDER_CONTAIN_SCROLL_FRAGMENT : ""}`,
+  );
+  const [loaded, setLoaded] = useState(false);
+  const onFrameMessage = useEffectEvent((frame: HTMLIFrameElement, event: MessageEvent) =>
+    bridge.onFrameMessage(frame, event),
+  );
   // Attach at commit because a fast page may post its initial height before passive effects run.
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- attaches a window message listener for the iframe at commit, before its first height post
   useLayoutEffect(() => {
@@ -485,19 +698,16 @@ export function HtmlRenderDocument(props: {
         // Lets a page's video or image viewer take the screen.
         allow="fullscreen"
         loading="lazy"
-        onLoad={() => {
+        onLoad={(event) => {
           setLoaded(true);
           // Covers a theme change that landed while the page was loading.
-          postTheme();
-          postShortcuts();
+          bridge.postTo(event.currentTarget);
         }}
         // Match the blank document's scheme to avoid dark-mode white flashes, then follow the app after load.
         className={cn("border-0 scheme-light", props.className)}
-        style={loaded ? { colorScheme: theme.appearance } : undefined}
+        style={loaded ? { colorScheme: bridge.theme.appearance } : undefined}
       />
-      {expandedImage !== null ? (
-        <ExpandedImageDialog preview={expandedImage} onClose={() => setExpandedImage(null)} />
-      ) : null}
+      {bridge.dialog}
     </>
   );
 }
