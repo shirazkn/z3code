@@ -133,4 +133,34 @@ describe("paneFrame geometry", () => {
     const boards = buildFramePaths(tiny, frameSpecFor("boards"));
     expect(boards.marks).toEqual([]);
   });
+
+  it("folds boards edges into a mitered pointy-top half-hexagon crest", () => {
+    const geom = computeFrameGeometry({
+      cellLeft: 0,
+      cellTop: 100,
+      cellWidth: 200,
+      cellHeight: 200,
+      gridWidth: 400,
+      gridHeight: 400,
+      nativeWindowControls: false,
+      sidebarCollapsed: false,
+      expandOuterLeft: false,
+      neighbors: [
+        { direction: "up", mid: 100, hue: 0 },
+        { direction: "right", mid: 200, hue: 1 },
+      ],
+    });
+    const spec = frameSpecFor("boards");
+    expect(spec.mark).toBe("hex");
+    const rendered = buildFramePaths(geom, spec);
+    expect(rendered.lineJoin).toBe("miter");
+    // Top edge at y = 1 (strokeWidth 2): shoulders at y = -1.4, apex at y = -3.8.
+    expect(rendered.perimeterPath).toContain(
+      "L 95.84 1 L 95.84 -1.4 L 100 -3.8 L 104.16 -1.4 L 104.16 1",
+    );
+    // Right edge at x = 200 (width = 201, s = 1): shoulders at x = 202.4, apex at x = 204.8.
+    expect(rendered.perimeterPath).toContain(
+      "L 200 95.84 L 202.4 95.84 L 204.8 100 L 202.4 104.16 L 200 104.16",
+    );
+  });
 });

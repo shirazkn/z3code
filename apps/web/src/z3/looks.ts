@@ -185,9 +185,9 @@ const burn = (scope: Scope) => {
     `${light} [data-slot="composer-shell"] { --chat-composer-glass-surface: var(--z3-paper); --chat-composer-outline: rgb(23 4 3 / 0.2); }`,
     // The focused prompt box glows like an ember.
     `${dark} { --z3-composer-shadow: 0 0 28px -6px rgb(203 32 21 / 0.6); }`,
-    `${root} { --z3-tab-radius: 0px; }`,
-    `${light}, ${dark} { --z3-tab-fill: var(--z3-pane); --z3-tab-ink: var(--foreground); --z3-tab-edge: inset 0 0 0 1.5px var(--z3-red); }`,
-    `${dark} { --z3-tab-fill: color-mix(in oklab, var(--z3-pane), #be1a0e 30%); }`,
+    `${root} { --z3-tab-radius: 5px; }`,
+    `${light} { --z3-tab-fill: color-mix(in oklab, var(--z3-red) 10%, transparent); --z3-tab-ink: var(--foreground); --z3-tab-edge: inset 0 0 0 1px color-mix(in oklab, var(--z3-red) 34%, transparent); }`,
+    `${dark} { --z3-tab-fill: color-mix(in oklab, var(--z3-red) 22%, transparent); --z3-tab-ink: var(--foreground); --z3-tab-edge: inset 0 0 0 1px color-mix(in oklab, var(--z3-red) 46%, transparent); }`,
     `${root} [data-z3-tab-badge] { border-radius: 2px; }`,
     `${root} [data-z3-tab-group][data-active-tab] [data-z3-tab-badge] { background-color: #2d0402; color: #f6e9d2; }`,
     `${root}.dark [data-z3-tab-group][data-active-tab] [data-z3-tab-badge] { background-color: #f6e9d2; color: #2d0402; }`,
@@ -213,8 +213,8 @@ const glitch = (scope: Scope) => {
   ].join(" ");
 };
 
-// A hard-edged mural in its three paints: red, black and chalk. The title bar and the active tab
-// take the wall's white (light) or black (dark) over a 3 px red stripe; text never sits on the red.
+// A hard-edged mural in its three paints: red, black and chalk. The title bar takes the wall's
+// white (light) or black (dark) over a 3 px red stripe; text never sits on the red.
 const STUCCO_LIGHT = matteTooth("mural-stucco-light", 180, [56, 36, 34], 0.032, 347);
 const STUCCO_DARK = matteTooth("mural-stucco-dark", 180, [242, 224, 218], 0.026, 349);
 
@@ -229,17 +229,18 @@ const mural = (scope: Scope) => {
     `${dark} { --z3-pane: color-mix(in oklab, var(--z3-raw) 4%, #0b0a0a); --code-background: color-mix(in oklab, var(--z3-pane), black 36%); --z3-mural-red: #a52423; --message-surface: #46363f; --contrast-message-foreground: #f0e9ec; --z3-band: #08080a; --z3-on-band: #f0e9ec; --z3-edge: rgb(242 224 220 / 0.24); --z3-frame: #e3d9cc; --z3-spark: var(--z3-mural-red); --z3-accent: #e0918a; --border: rgb(242 224 220 / 0.12); background-image: ${STUCCO_DARK}; }`,
     `${root} [data-z3-cell][data-focused] [data-chat-header] { background-image: linear-gradient(to top, var(--z3-mural-red) 3px, transparent 3px); }`,
     `${light} [data-slot="composer-shell"], ${dark} [data-slot="composer-shell"] { --chat-composer-outline: var(--z3-edge); }`,
-    `${root} { --z3-tab-radius: 0px; --z3-tab-rule: 3px; }`,
-    `${light}, ${dark} { --z3-tab-edge: inset 0 calc(-1 * var(--z3-tab-rule)) 0 var(--z3-mural-red), inset 0 0 0 1px var(--z3-frame); }`,
+    `${root} { --z3-tab-radius: 5px; }`,
+    `${light} { --z3-tab-fill: color-mix(in oklab, var(--z3-mural-red) 11%, transparent); --z3-tab-ink: var(--foreground); --z3-tab-edge: inset 0 0 0 1px color-mix(in oklab, var(--z3-mural-red) 28%, transparent); }`,
+    `${dark} { --z3-tab-fill: color-mix(in oklab, var(--z3-mural-red) 24%, transparent); --z3-tab-ink: var(--foreground); --z3-tab-edge: inset 0 0 0 1px color-mix(in oklab, var(--z3-mural-red) 48%, transparent); }`,
     `${root} [data-z3-tab-badge] { border-radius: 0; }`,
     `${root} [data-z3-tab-group][data-active-tab] [data-z3-tab-badge] { background-color: #08080a; color: #f0e9ec; }`,
     `${root}.dark [data-z3-tab-group][data-active-tab] [data-z3-tab-badge] { background-color: #f0e9ec; color: #08080a; }`,
   ].join(" ");
 };
 
-// A line chart printed on paper: the cover's navy title bar and active tab, each on a 2 px brass
-// horizon, over slate-navy card (dark) or toothy parchment (light) and a silver (dark) or navy
-// (light) frame. The prompt box is a sheet lifted off the page by a soft shadow.
+// A line chart printed on paper: the cover's navy title bar on a 2 px brass horizon, over
+// slate-navy card (dark) or toothy parchment (light) and a silver (dark) or navy (light) frame.
+// The prompt box is a sheet lifted off the page by a soft shadow.
 const CHART_PAPER = matteTooth("chart-paper-light", 180, [27, 36, 53], 0.04, 503);
 
 const chart = (scope: Scope) => {
@@ -252,9 +253,9 @@ const chart = (scope: Scope) => {
     `${dark} { --z3-pane: oklch(from var(--z3-raw) calc(0.15 + l * 0.02) 0.03 262); --z3-band: #1b2435; --z3-on-band: #e6ebf3; --z3-spark: var(--z3-gold); --z3-chart-line: #9699a1; --z3-vivid: var(--z3-chart-line); --message-surface: oklch(from var(--z3-raw) 0.32 0.032 262); --code-background: color-mix(in oklab, var(--z3-pane), black 42%); background-image: ${FILM}; }`,
     `${light} { --z3-pane: oklch(from var(--z3-raw) calc(0.948 + l * 0.016) 0.012 85); --foreground: #141b29; --z3-paper: #fdfcf8; --z3-well: color-mix(in oklab, var(--z3-pane), #fdfcf8 55%); --code-background: var(--z3-well); --message-surface: oklch(from var(--z3-raw) 0.9 0.024 262); --contrast-message-foreground: #141b29; --z3-band: #1b2435; --z3-on-band: #f1ece1; --z3-spark: #1b2435; --z3-chart-line: #1b2435; --z3-vivid: var(--z3-chart-line); --message-action-foreground: #e6cf9c; --border: rgb(27 36 53 / 0.16); background-image: ${CHART_PAPER}; }`,
     `${root} [data-z3-cell][data-focused] [data-chat-header] { background-image: linear-gradient(to top, var(--z3-gold) 2px, transparent 2px); }`,
-    `${root} { --z3-tab-radius: 0px; --z3-tab-rule: 2px; }`,
-    `${light} { --z3-tab-edge: inset 0 calc(-1 * var(--z3-tab-rule)) 0 var(--z3-gold); --z3-composer-shadow: 0 1px 0 0 rgb(27 36 53 / 0.06), 0 10px 22px -14px rgb(27 36 53 / 0.5); }`,
-    `${dark} { --z3-tab-edge: inset 0 calc(-1 * var(--z3-tab-rule)) 0 var(--z3-gold), inset 0 0 0 1px var(--z3-chart-line); --z3-composer-shadow: 0 12px 26px -16px rgb(0 0 0 / 0.95); }`,
+    `${root} { --z3-tab-radius: 5px; }`,
+    `${light} { --z3-tab-fill: color-mix(in oklab, #1b2435 11%, transparent); --z3-tab-ink: var(--foreground); --z3-tab-edge: inset 0 0 0 1px color-mix(in oklab, #1b2435 22%, transparent); --z3-composer-shadow: 0 1px 0 0 rgb(27 36 53 / 0.06), 0 10px 22px -14px rgb(27 36 53 / 0.5); }`,
+    `${dark} { --z3-tab-fill: color-mix(in oklab, var(--z3-chart-line) 18%, transparent); --z3-tab-ink: var(--foreground); --z3-tab-edge: inset 0 0 0 1px color-mix(in oklab, var(--z3-gold) 42%, transparent); --z3-composer-shadow: 0 12px 26px -16px rgb(0 0 0 / 0.95); }`,
     `${root} [data-z3-tab-badge] { border-radius: 2px; }`,
     `${root} [data-z3-tab-group][data-active-tab] [data-z3-tab-badge] { background-color: var(--z3-gold); color: #1b2435; }`,
     `${root}.dark [data-z3-tab-group][data-active-tab] [data-z3-tab-badge] { background-color: var(--z3-gold); color: #111827; }`,
@@ -262,7 +263,7 @@ const chart = (scope: Scope) => {
 };
 
 // Flat B&W print with one tangerine rule: pure grays, a black (light) or white (dark) frame and hard
-// unblurred shadows of the same ink, and an orange rule under the title and the active tab.
+// unblurred shadows of the same ink, and an orange rule under the title.
 const print = (scope: Scope) => {
   const { root, light, dark } = scope;
   return [
@@ -273,8 +274,9 @@ const print = (scope: Scope) => {
     `${light} { --z3-pane: oklch(from var(--z3-raw) calc(0.925 + (l - 0.7) * 0.12) 0 0); --foreground: #111111; --z3-ink: #111111; --z3-paper: #ffffff; --z3-spark: var(--z3-note); --z3-accent: oklch(0.45 0.15 44); --message-surface: #ffffff; --border: rgb(17 17 17 / 0.18); --z3-band: #ffffff; --z3-on-band: #111111; --z3-frame: #151515; --z3-shade: #111111; }`,
     `${dark} { --z3-pane: oklch(from var(--z3-raw) calc(0.145 + (l - 0.7) * 0.055) 0 0); --z3-well: #111111; --code-background: #0b0b0b; --z3-spark: var(--z3-note); --z3-accent: #df8856; --message-surface: #1e1e1e; --z3-band: #0d0d0d; --z3-on-band: #f2f2f2; --z3-frame: #d6d6d6; --z3-shade: #d6d6d6; }`,
     `${root} [data-z3-cell][data-focused] [data-chat-header] { background-image: linear-gradient(to top, var(--z3-note) 2.5px, transparent 2.5px); }`,
-    `${root} { --z3-composer-drop: 3px; --z3-composer-drop-x: 3px; --z3-tab-radius: 0px; --z3-tab-rule: 2.5px; }`,
-    `${light}, ${dark} { --z3-composer-shadow: 3px 3px 0 0 var(--z3-shade); --z3-tab-edge: inset 0 calc(-1 * var(--z3-tab-rule)) 0 var(--z3-note), inset 0 0 0 1.5px var(--z3-frame); }`,
+    `${root} { --z3-composer-drop: 3px; --z3-composer-drop-x: 3px; --z3-tab-radius: 5px; }`,
+    `${light} { --z3-composer-shadow: 3px 3px 0 0 var(--z3-shade); --z3-tab-fill: rgb(17 17 17 / 0.08); --z3-tab-ink: var(--foreground); --z3-tab-edge: inset 0 0 0 1px rgb(17 17 17 / 0.22); }`,
+    `${dark} { --z3-composer-shadow: 3px 3px 0 0 var(--z3-shade); --z3-tab-fill: rgb(242 242 242 / 0.12); --z3-tab-ink: var(--foreground); --z3-tab-edge: inset 0 0 0 1px rgb(214 214 214 / 0.28); }`,
     `${light} [data-slot="composer-shell"], ${dark} [data-slot="composer-shell"] { --chat-composer-outline: var(--z3-shade); }`,
     `${root} :is(.dropdown-glass, .dialog-glass) { --glass-opacity: 100%; border-color: #111111; box-shadow: 3px 3px 0 0 #111111; }`,
     `${root}.dark :is(.dropdown-glass, .dialog-glass) { border-color: #d6d6d6; box-shadow: 3px 3px 0 0 #d6d6d6; }`,
@@ -284,7 +286,7 @@ const print = (scope: Scope) => {
 };
 
 // Jewel-toned nocturnal press: each pane has a title bar and frame of its own color over a crimson
-// stamp rule; the active tab is its lead pane's title bar in small, rule included.
+// stamp rule; the active tab stays a quiet rounded jewel wash so the title bar leads.
 const SPECKS_DARK = analogDust("clip-specks-dark", [244, 240, 234], 0.13, 48, 401);
 const SPECKS_LIGHT = matteTooth("clip-paper-light", 180, [42, 34, 48], 0.032, 409);
 
@@ -298,7 +300,9 @@ const clipping = (scope: Scope) => {
     `${dark} { --z3-pane: oklch(from var(--z3-raw) 0.13 min(c * 0.6, 0.046) h); --z3-spark: #c64b74; --message-surface: oklch(from var(--z3-raw) 0.23 min(c * 0.78, 0.068) h); --z3-band: oklch(from var(--z3-raw) 0.215 min(c * 0.7, 0.07) h); --z3-frame-color: oklch(from var(--z3-raw) 0.6 min(c * 0.9, 0.1) h); --z3-on-band: #f0ebe2; --code-background: color-mix(in oklab, var(--z3-pane), black 46%); background-image: ${SPECKS_DARK}; }`,
     `${light} { --z3-pane: oklch(from var(--z3-raw) 0.935 min(c * 0.16, 0.02) h); --z3-spark: var(--z3-stamp); --message-surface: oklch(from var(--z3-raw) 0.84 min(c * 0.85, 0.05) h); --z3-band: oklch(from var(--z3-raw) 0.27 min(c * 0.75, 0.075) h); --z3-frame-color: var(--z3-band); --z3-on-band: #f6f4fa; background-image: ${SPECKS_LIGHT}; }`,
     `${root} [data-z3-cell][data-focused] [data-chat-header] { background-image: linear-gradient(to top, var(--z3-stamp) 2px, transparent 2px); }`,
-    `${root} { --z3-tab-radius: 0px; --z3-tab-rule: 2px; } ${light} { --z3-tab-edge: inset 0 calc(-1 * var(--z3-tab-rule)) 0 var(--z3-stamp); } ${dark} { --z3-tab-edge: inset 0 calc(-1 * var(--z3-tab-rule)) 0 var(--z3-stamp), inset 0 0 0 1.5px var(--z3-frame-color); }`,
+    `${root} { --z3-tab-radius: 5px; }`,
+    `${light} { --z3-tab-fill: color-mix(in oklab, var(--z3-raw) 13%, transparent); --z3-tab-ink: var(--foreground); --z3-tab-edge: inset 0 0 0 1px color-mix(in oklab, var(--z3-raw) 24%, transparent); }`,
+    `${dark} { --z3-tab-fill: color-mix(in oklab, var(--z3-raw) 24%, transparent); --z3-tab-ink: var(--z3-on-band); --z3-tab-edge: inset 0 0 0 1px color-mix(in oklab, var(--z3-frame-color) 38%, transparent); }`,
     `${root} [data-z3-tab-badge] { border-radius: 2px; }`,
     `${root} [data-z3-tab-group][data-active-tab] [data-z3-tab-badge] { background-color: var(--z3-plum); color: #f6f4fa; }`,
     `${root}.dark [data-z3-tab-group][data-active-tab] [data-z3-tab-badge] { background-color: #634889; color: #f6f2fa; }`,

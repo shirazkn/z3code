@@ -42,7 +42,7 @@ body {
   [data-sidebar-state="collapsed"]:not([data-native-window-controls])
   [data-sidebar-control] {
   height: 1.75rem;
-  padding-bottom: calc(1px + var(--z3-tab-rule, 0px));
+  padding-bottom: 1px;
   --workspace-titlebar-control-size: 1.25rem;
 }
 
@@ -50,11 +50,6 @@ body {
 [data-z3-tabs] {
   height: var(--z3-bar);
   padding-bottom: 1px;
-}
-
-/* A tab's underline belongs to its box: every label and icon in the row centers above it. */
-[data-z3-tabs] button {
-  padding-bottom: var(--z3-tab-rule, 0px);
 }
 
 /* Keep each tab's inner button and focus ring concentric with themed tab shapes. */

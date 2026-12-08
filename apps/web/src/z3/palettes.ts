@@ -385,8 +385,8 @@ export function paletteCss(theme: PaletteTheme): string {
     LOOKS[theme.look]({ root, light, dark }),
     // The prompt box (the host, or its main surface under a banner) casts the look's shadow, if any.
     `${root} [data-slot="composer-host"]:not(:has([data-composer-banner-surface="attached"])), ${root} [data-chat-composer-main-surface] { --tw-shadow: var(--z3-composer-shadow, 0 0 #0000); }`,
-    // The active tab is a small copy of the focused title bar: its fill, its text and its frame. It is a
-    // pill; a look whose tab carries a rule or a ring squares it, so the rule stays straight.
+    // Active tab defaults to a pill in its lead pane's band color; ruled looks override it to a
+    // subtle rounded tint (`--z3-tab-radius: 5px`) so the tab strip stays distinct from title bars.
     `${root}:not(.dark) [data-z3-tabs] [data-active-tab="true"][data-z3-hue], ${root}.dark [data-z3-tabs] [data-active-tab="true"][data-z3-hue] { background-color: var(--z3-tab-fill, var(--z3-band)); background-image: none; color: var(--z3-tab-ink, var(--z3-on-band)); --contrast-foreground: var(--z3-tab-ink, var(--z3-on-band)); --muted-foreground: color-mix(in oklab, var(--z3-tab-ink, var(--z3-on-band)) 78%, var(--z3-tab-fill, var(--z3-band))); --contrast-muted-foreground: var(--muted-foreground); box-shadow: var(--z3-tab-edge, none); }`,
     `${root} [data-z3-tabs] [data-active-tab] { border-radius: var(--z3-tab-radius, 9999px); }`,
     ...(flat

@@ -1,6 +1,6 @@
 import type { Direction } from "./layout";
 
-export type FrameMarkKind = "inward-pill" | "bevel" | "arch" | "step" | "diamond" | "glass";
+export type FrameMarkKind = "inward-pill" | "bevel" | "arch" | "step" | "diamond" | "glass" | "hex";
 
 export interface FrameSpec {
   readonly strokeWidth: number;
@@ -32,7 +32,7 @@ export const FRAME_SPECS: Readonly<Record<string, FrameSpec>> = {
   },
   mdvln: { strokeWidth: 1.5, mark: "diamond", stroke: "var(--z3-frame)" },
   moonlight: { strokeWidth: 1.5, mark: "diamond", stroke: "var(--z3-frame-color)" },
-  boards: { strokeWidth: 2, mark: "step", stroke: "var(--z3-print)" },
+  boards: { strokeWidth: 2, mark: "hex", stroke: "var(--z3-print)" },
   louie: { strokeWidth: 1.5, mark: "arch", stroke: "var(--z3-paint)" },
   vegas: { strokeWidth: 1.5, mark: "glass", stroke: "var(--z3-frame-color)" },
 };
@@ -315,6 +315,26 @@ function buildEdge(ax: EdgeAxis, spec: FrameSpec): EdgeSegmentResult {
           direction: ax.dir,
           hue: ax.hue,
           fillPath: `M ${pt(ax, a0, inner)} L ${pt(ax, a0, out)} L ${pt(ax, a1, out)} L ${pt(ax, a1, inner)} Z`,
+        },
+      };
+    }
+
+    case "hex": {
+      // Upper half of a regular pointy-top hexagon (R = 4.8, half = R * sqrt(3)/2, shoulder = R / 2).
+      const half = 4.16;
+      const shoulder = 2.4;
+      const out = 4.8;
+      const m = fitMid(ax, half);
+      if (m === null) return { strokeCmds: `L ${pt(ax, ax.t1, 0)}` };
+      const a0 = m - half;
+      const a1 = m + half;
+      const crest = `L ${pt(ax, a0, 0)} L ${pt(ax, a0, shoulder)} L ${pt(ax, m, out)} L ${pt(ax, a1, shoulder)} L ${pt(ax, a1, 0)}`;
+      return {
+        strokeCmds: `${crest} L ${pt(ax, ax.t1, 0)}`,
+        mark: {
+          direction: ax.dir,
+          hue: ax.hue,
+          fillPath: `M ${pt(ax, a0, inner)} ${crest} L ${pt(ax, a1, inner)} Z`,
         },
       };
     }
