@@ -149,4 +149,4 @@ The audit sees only elements. Check pseudo-element frames, such as a pane's focu
   - `components/chat/QueuedRunsControl.tsx`: the queue's wait line (`z3/QueueWait.tsx`).
   - `components/chat/useComposerSend.ts`: `/rename <title>` renames the thread (`z3/renameCommand.ts`).
   - `components/chat/MessagesTimeline.tsx`: `--z3-composer-inset`, so the scrollbar track ends above the composer.
-- Update: `git fetch upstream --tags && git merge <new tag>` (or `git rebase --onto <new tag> v0.1.13 main`), then run `vp run typecheck` in `apps/web` and `vp test run src/z3` (unit and browser). Keep the base tag equal to the server version you pair with.
+- Update: `git fetch upstream --tags && git merge <new tag>` (or `git rebase --onto <new tag> v0.1.13 main`), then run `vp run typecheck` in `apps/web` and `vp test run src/z3` (unit and browser). Keep the base tag equal to the server version you pair with. On a Linux server whose user service `t3code.service` runs T3, `scripts/z3/pin-server.sh <version>` moves it to that release once no agent turn runs, after it copies the database to `statev2.before-<version>`.
