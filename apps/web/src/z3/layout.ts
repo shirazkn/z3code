@@ -453,9 +453,18 @@ export function updateTab(layout: Layout, tabId: string, fn: (tab: Tab) => Tab):
   return { ...layout, tabs: layout.tabs.map((tab) => (tab.id === tabId ? fn(tab) : tab)) };
 }
 
+function exitFullscreen(tabs: ReadonlyArray<Tab>, tabId: string): ReadonlyArray<Tab> {
+  if (!tabs.some((tab) => tab.id === tabId && tab.fullscreen)) return tabs;
+  return tabs.map((tab) => (tab.id === tabId ? { ...tab, fullscreen: false } : tab));
+}
+
 export function activateTab(layout: Layout, tabId: string): Layout {
   if (layout.activeTabId === tabId || !layout.tabs.some((tab) => tab.id === tabId)) return layout;
-  return { ...layout, activeTabId: tabId, lastTabId: layout.activeTabId };
+  return {
+    tabs: exitFullscreen(layout.tabs, layout.activeTabId),
+    activeTabId: tabId,
+    lastTabId: layout.activeTabId,
+  };
 }
 
 export function addTab(layout: Layout, tab: Tab, index = layout.tabs.length): Layout {
@@ -664,6 +673,7 @@ export function placeTarget(
       return { ...withFocus({ ...tab, root }, blank.id), fullscreen: false };
     });
   }
+  if (layout.activeTabId !== destId) tabs = exitFullscreen(tabs, layout.activeTabId);
   const kept = (tabId: string | null) => tabId !== null && tabs.some((tab) => tab.id === tabId);
   const previous = layout.activeTabId === destId ? layout.lastTabId : layout.activeTabId;
   return { tabs, activeTabId: destId, lastTabId: kept(previous) ? previous : null };

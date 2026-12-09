@@ -94,6 +94,25 @@ describe("closePane", () => {
   });
 });
 
+describe("activateTab", () => {
+  it("clears fullscreen on the tab being left, and keeps it when staying on the same tab", () => {
+    const { tab } = threePanes();
+    const other = createTab(createLeaf(draft("other")));
+    const layout: Layout = {
+      tabs: [{ ...tab, fullscreen: true }, other],
+      activeTabId: tab.id,
+      lastTabId: null,
+    };
+    expect(activateTab(layout, tab.id).tabs[0]!.fullscreen).toBe(true);
+    const switched = activateTab(layout, other.id);
+    expect(switched.activeTabId).toBe(other.id);
+    expect(switched.tabs[0]!).toMatchObject({
+      focusedPaneId: tab.focusedPaneId,
+      fullscreen: false,
+    });
+  });
+});
+
 describe("closeTab", () => {
   it("forgets a closed background tab as the last tab", () => {
     const one = createLayout(draft("a"));
@@ -260,6 +279,10 @@ describe("placeTarget", () => {
     expect(out.tabs).toHaveLength(3);
     expect(targets(out.tabs[2]!)).toEqual([draft("l")]);
     expect(placeTarget(layout, draft("l"), "gone", GRID)).toBe(layout);
+    expect(
+      placeTarget({ ...layout, activeTabId: tab.id }, draft("unshown"), solo.id, GRID).tabs[0]!
+        .fullscreen,
+    ).toBe(false);
   });
 });
 
@@ -422,6 +445,7 @@ function expectSound(layout: Layout) {
     const ids = leaves(tab.root).map((leaf) => leaf.id);
     expect(tab.lastPaneId === null || ids.includes(tab.lastPaneId)).toBe(true);
     expect(tab.fullscreen && !isSplit(tab.root)).toBe(false);
+    expect(tab.fullscreen && tab.id !== layout.activeTabId).toBe(false);
     const area = [...rects(tab.root).values()].reduce((sum, r) => sum + r.width * r.height, 0);
     expect(area).toBeCloseTo(1);
   }

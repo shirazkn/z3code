@@ -32,6 +32,16 @@ interface Z3State {
   readonly focusRequest: string | null;
 }
 
+function clearInactiveFullscreen(layout: Layout): Layout {
+  if (!layout.tabs.some((tab) => tab.id !== layout.activeTabId && tab.fullscreen)) return layout;
+  return {
+    ...layout,
+    tabs: layout.tabs.map((tab) =>
+      tab.id !== layout.activeTabId && tab.fullscreen ? { ...tab, fullscreen: false } : tab,
+    ),
+  };
+}
+
 export const useZ3Store = create<Z3State>()(
   persist(
     (): Z3State => ({
@@ -47,7 +57,12 @@ export const useZ3Store = create<Z3State>()(
       partialize: (state) => ({ layout: state.layout }),
       merge: (persisted, current) => {
         const layout = (persisted as { layout?: unknown } | undefined)?.layout;
-        if (isLayout(layout)) return { ...current, layout: paintLeaves(dedupeTargets(layout)) };
+        if (isLayout(layout)) {
+          return {
+            ...current,
+            layout: paintLeaves(dedupeTargets(clearInactiveFullscreen(layout))),
+          };
+        }
         if (layout !== undefined) console.warn("[z3] stored layout is unsound; starting fresh");
         return current;
       },
