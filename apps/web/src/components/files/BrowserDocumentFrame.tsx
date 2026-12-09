@@ -83,8 +83,7 @@ const HTML_RENDER_SHORTCUT_COMMANDS: ReadonlySet<KeybindingCommand> = new Set([
   ...MODEL_PICKER_JUMP_KEYBINDING_COMMANDS,
 ]);
 
-export const isPdfPreviewFile = (path: string): boolean =>
-  /\.pdf$/i.test(path.split(/[?#]/, 1)[0] ?? "");
+export const isPdfPreviewFile = (path: string): boolean => /\.pdf$/i.test(path);
 
 const PdfViewer = lazy(() => import("./PdfViewer"));
 
@@ -93,6 +92,7 @@ function PdfDocument(props: {
   src: string;
   title: string;
   documentKey: string;
+  isLocalFile: boolean;
   threadRef: ScopedThreadRef | undefined;
   actions?: ReactNode;
 }) {
@@ -102,6 +102,7 @@ function PdfDocument(props: {
       key={props.documentKey}
       src={props.src}
       title={props.title}
+      isLocalFile={props.isLocalFile}
       positionKey={props.documentKey}
       initialView={view}
       onViewChange={setView}
@@ -115,6 +116,7 @@ function PdfDocument(props: {
 function PdfDocumentRevision(props: {
   src: string;
   title: string;
+  isLocalFile: boolean;
   positionKey: string;
   initialView: PdfViewState;
   onViewChange: (view: PdfViewState) => void;
@@ -126,6 +128,7 @@ function PdfDocumentRevision(props: {
   // The Electron shell does not enable PDF plugins. WebKit embeds on iOS
   // expose only the first page, even when pdfViewerEnabled reports support.
   const native =
+    props.isLocalFile &&
     !isElectron &&
     navigator.pdfViewerEnabled &&
     !/iPad|iPhone|iPod/.test(navigator.userAgent) &&
@@ -140,8 +143,9 @@ function PdfDocumentRevision(props: {
   ) : (
     <Suspense fallback={<FileSurfaceLoading />}>
       <PdfViewer
-        src={src}
+        src={props.src}
         title={props.title}
+        isLocalFile={props.isLocalFile}
         positionKey={props.positionKey}
         initialView={props.initialView}
         onViewChange={props.onViewChange}
@@ -163,6 +167,7 @@ export function BrowserDocumentFrame(props: {
   readonly srcDoc?: string | undefined;
   readonly title: string;
   readonly pdf: boolean;
+  readonly isLocalFile?: boolean;
   readonly htmlRender?: boolean;
   readonly threadRef?: ScopedThreadRef | undefined;
   /** Stable resource identity and revision; defaults to src for callers that reload on URL changes. */
@@ -177,6 +182,7 @@ export function BrowserDocumentFrame(props: {
     <PdfDocument
       key={props.documentId ?? key}
       documentKey={key}
+      isLocalFile={props.isLocalFile === true || props.src.startsWith("blob:")}
       src={props.src}
       title={props.title}
       threadRef={props.threadRef}
@@ -318,6 +324,7 @@ function FileDocument(props: {
 function useHtmlRenderBridge(props: {
   readonly threadRef?: ScopedThreadRef | undefined;
   readonly onContentHeight?: ((height: number) => void) | undefined;
+  readonly onUnhandledEscape?: (() => void) | undefined;
   readonly onFullscreenChange?: ((fullscreen: boolean) => void) | undefined;
   readonly frames: () => ReadonlyArray<HTMLIFrameElement | null>;
 }) {
@@ -470,14 +477,20 @@ function useHtmlRenderBridge(props: {
       props.onContentHeight?.(height);
       return;
     }
-    if (document.activeElement !== frame || navigator.userActivation?.isActive === false) return;
+    if (document.activeElement !== frame) return;
+    const key = readHtmlRenderKeyDown(event.data);
+    // Escape does not grant transient user activation.
+    if (key?.key === "Escape") {
+      if (expandedImage === null) props.onUnhandledEscape?.();
+      return;
+    }
+    if (navigator.userActivation?.isActive === false) return;
     const linkRequest = readHtmlRenderLinkRequest(event.data);
     if (linkRequest !== undefined) {
       open(linkRequest.url, linkRequest);
       frame.contentWindow?.postMessage(htmlRenderResult(linkRequest.id), "*");
       return;
     }
-    const key = readHtmlRenderKeyDown(event.data);
     if (key !== undefined) {
       if (isShortcut(frame, key)) {
         frame.dispatchEvent(
@@ -653,18 +666,22 @@ function PreparedHtmlFileDocument(props: {
 export function HtmlRenderDocument(props: {
   readonly src: string;
   readonly title: string;
+  readonly frameRef?: React.RefObject<HTMLIFrameElement | null>;
   readonly className?: string;
   readonly threadRef?: ScopedThreadRef | undefined;
   readonly onContentHeight?: (height: number) => void;
+  readonly onUnhandledEscape?: () => void;
   /** Keeps the page's scrollIntoView calls from scrolling the host, for frames inline in the chat. */
   readonly containScroll?: boolean | undefined;
   /** Reports fullscreen changes so virtualized rows can stay mounted. */
   readonly onFullscreenChange?: ((fullscreen: boolean) => void) | undefined;
 }) {
-  const frameRef = useRef<HTMLIFrameElement>(null);
+  const internalFrameRef = useRef<HTMLIFrameElement>(null);
+  const frameRef = props.frameRef ?? internalFrameRef;
   const bridge = useHtmlRenderBridge({
     threadRef: props.threadRef,
     onContentHeight: props.onContentHeight,
+    onUnhandledEscape: props.onUnhandledEscape,
     onFullscreenChange: props.onFullscreenChange,
     frames: () => [frameRef.current],
   });
@@ -686,7 +703,7 @@ export function HtmlRenderDocument(props: {
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, []);
+  }, [frameRef]);
   return (
     <>
       <iframe
@@ -697,9 +714,14 @@ export function HtmlRenderDocument(props: {
         sandbox="allow-scripts allow-forms"
         // Lets a page's video or image viewer take the screen.
         allow="fullscreen"
-        loading="lazy"
+        loading={props.onUnhandledEscape === undefined ? "lazy" : "eager"}
         onLoad={(event) => {
           setLoaded(true);
+          const frame = event.currentTarget;
+          // A navigation can leave the frame element focused while keys still go to the old document.
+          if (props.onUnhandledEscape !== undefined && document.activeElement === frame) {
+            frame.contentWindow?.focus();
+          }
           // Covers a theme change that landed while the page was loading.
           bridge.postTo(event.currentTarget);
         }}

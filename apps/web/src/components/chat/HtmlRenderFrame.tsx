@@ -1,6 +1,7 @@
 import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
 import {
   HTML_RENDER_COLUMN_WIDTH,
+  HTML_RENDER_FULLSCREEN_PARAM,
   htmlRenderFileName,
   htmlRenderFrameHeight,
   type HtmlRenderReference,
@@ -79,8 +80,8 @@ export function HtmlRenderFrame(props: {
     if (url === null) {
       toastManager.add({
         type: "error",
-        title: gt("Page unavailable"),
-        description: gt("Reconnect to the environment and try again."),
+        title: gt`Page unavailable`,
+        description: gt`Reconnect to the environment and try again.`,
       });
       return null;
     }
@@ -122,7 +123,7 @@ export function HtmlRenderFrame(props: {
                 <SharedTooltipTrigger
                   render={
                     <Button
-                      aria-label={gt("Reload")}
+                      aria-label={gt`Reload`}
                       size="icon-xs"
                       variant="glass"
                       onClick={async () => {
@@ -131,7 +132,7 @@ export function HtmlRenderFrame(props: {
                       }}
                     />
                   }
-                  label={gt("Reload")}
+                  label={gt`Reload`}
                   side="bottom"
                 >
                   <RotateCcwIcon className="size-3.5" />
@@ -139,12 +140,15 @@ export function HtmlRenderFrame(props: {
                 <SharedTooltipTrigger
                   render={
                     <Button
-                      aria-label={gt("Open full screen")}
+                      aria-label={gt`Open full screen`}
                       size="icon-xs"
                       variant="glass"
                       onClick={async () => {
                         const url = await resolveFreshSrc();
-                        if (url !== null) setExpandedSrc(url);
+                        if (url === null) return;
+                        const fullscreenUrl = new URL(url, window.location.href);
+                        fullscreenUrl.searchParams.set(HTML_RENDER_FULLSCREEN_PARAM, "");
+                        setExpandedSrc(fullscreenUrl.href);
                       }}
                     />
                   }

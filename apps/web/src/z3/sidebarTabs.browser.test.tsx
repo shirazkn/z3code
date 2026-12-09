@@ -194,7 +194,11 @@ it("the sidebar lists each thread under its tab, a drag moves it, and a tab left
     pressRow(row(second)!, ...card);
     document.dispatchEvent(pointer("pointermove", card[0] + 20, card[1]));
   });
-  const tab = center(groups()[0]!.firstElementChild!);
+  // A card's pickup opens the section labels and scrolls the list to keep the card under the
+  // pointer, so the tabs slide up under the search field: aim at the part still in view.
+  const box = groups()[0]!.getBoundingClientRect();
+  const view = groups()[0]!.closest('[data-slot="scroll-area-viewport"]')!.getBoundingClientRect();
+  const tab = [box.x + box.width / 2, (Math.max(box.top, view.top) + box.bottom) / 2] as const;
   await act(() => document.dispatchEvent(pointer("pointermove", ...tab)));
   await act(() => document.dispatchEvent(pointer("pointerup", ...tab)));
   await vi.waitFor(() => expect(groupOf(second)).toBe(groups()[0]));

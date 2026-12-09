@@ -3,7 +3,7 @@ import { useEffect } from "react";
 
 import { restoreFocusOnThreadEnter } from "../../lib/terminalFocus";
 
-/** Restores thread focus, landing the caret a frame after composer entry. */
+/** Restores thread focus as soon as the composer mounts. */
 export function useFocusComposerOnThreadOpen(
   threadRef: ScopedThreadRef | null,
   root: HTMLElement | null,
@@ -14,28 +14,25 @@ export function useFocusComposerOnThreadOpen(
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- restores DOM focus on thread entry and after the drawer opens or closes
   useEffect(() => {
     if (!threadRef || !enabled || !root) return;
-    let frame: number | undefined;
-    const leave = restoreFocusOnThreadEnter(threadRef, {
+    return restoreFocusOnThreadEnter(threadRef, {
       root,
       focusComposer: () => {
-        frame = window.requestAnimationFrame(() => {
-          // Double-clicking a sidebar row or a tab opens its thread and its rename field in one
-          // gesture; a press in the thread may be the start of a selection.
-          if (document.activeElement?.matches("[data-sidebar-row] input, [data-z3-tabs] input"))
-            return;
-          if (root.matches(":active")) return;
-          // Deferred pane deactivation may not have cancelled this frame yet; never yank focus
-          // back to an unfocused pane, or out of an embed/control already focused inside this one.
-          if (root.closest("[data-z3-cell]:not([data-focused])") !== null) return;
-          if (document.activeElement !== null && root.contains(document.activeElement)) return;
-          focusComposer();
-        });
+        // Keep focus on a sidebar row's or a tab's rename input or the draft project picker
+        // trigger; a press in the thread may be the start of a selection.
+        const active = root.ownerDocument.activeElement;
+        if (
+          active?.matches(
+            "[data-sidebar-row] input, [data-z3-tabs] input, [data-draft-project-trigger]",
+          )
+        )
+          return;
+        if (root.matches(":active")) return;
+        // Never pull focus into an unfocused pane, or out of an embed already focused in this one.
+        if (root.closest("[data-z3-cell]:not([data-focused])") !== null) return;
+        if (active !== null && root.contains(active)) return;
+        focusComposer();
       },
     });
-    return () => {
-      leave();
-      if (frame !== undefined) window.cancelAnimationFrame(frame);
-    };
   }, [
     threadRef,
     root,

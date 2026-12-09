@@ -1,6 +1,6 @@
 # z3code
 
-A fork of [T3 Code](https://github.com/pingdotgg/t3code) `v0.1.13` with Zellij-style panes, tabs and modes, and a theme in the app icon's colors (deep teal, cream, amber). It is a separate Mac app (`com.shirazkn.z3code`, data in `~/.z3code`) and runs beside stock T3 Code.
+A fork of [T3 Code](https://github.com/pingdotgg/t3code) `v0.1.15` with Zellij-style panes, tabs and modes, and a theme in the app icon's colors (deep teal, cream, amber). It is a separate Mac app (`com.shirazkn.z3code`, data in `~/.z3code`) and runs beside stock T3 Code.
 
 ## Install (Mac, Apple silicon)
 
@@ -108,13 +108,13 @@ The audit sees only elements. Check pseudo-element frames, such as a pane's focu
 
 ## Fork layout
 
-- `main` = `v0.1.13` + `z3: app identity` + the z3 commit(s). Remotes: `upstream` (pingdotgg/t3code, never push, never push tags) and `origin`.
+- `main` = `v0.1.15` + `z3: app identity` + the z3 commit(s). Remotes: `upstream` (pingdotgg/t3code, never push, never push tags) and `origin`.
 - New code lives in `apps/web/src/z3/`. Upstream files carry small edits only:
   - `routes/__root.tsx`: the server's bootstrap thread does not replace the pane that launch shows.
   - `routes/_chat.tsx`: `PaneHost` replaces the one `ThreadRouteView`; `Z3Home` wraps home.
   - `components/ThreadRouteView.tsx`: `passive` (a pane without focus is a background thread and leaves the route alone); `onUnavailable` (a pane drops a thread it cannot show instead of going home); `hidden` (a pane out of sight is a background thread without `inert`, since its tab keeps input out and an `inert` toggle restyles the whole thread).
   - `components/chat/{ChatComposer,ComposerControl,ComposerControlsBar,ComposerPrimaryActions,ComposerAttachmentStrip,ComposerSpeechButton,ProviderModelPicker}.tsx`: the compact composer footer (20px controls, 11px text).
-  - `components/ChatView.tsx`: four window-level composer-focus and paste listeners also stand down for a background thread.
+  - `components/ChatView.tsx`: four window-level composer-focus and paste listeners also stand down for a background thread; the window-focus refocus also skips a pane that lost focus before its deferred deactivation ran.
   - `packages/shared/src/keybindings.ts`, `components/ChatView.tsx`, `components/chat/QueuedRunsControl.tsx`: Esc on `thread.stop`. `packages/client-runtime/src/operations/commands.ts`: `holdQueue` on an interrupt; `state/entities.ts`: `readQuietThreadProjection`; `components/chat/ThreadTimeline.tsx`: `withoutResentSteers`; `components/chat/TimelineUserMessageRow.tsx`: `Z3SteerWait` and `useSteerWaiting` on an unread steer (including ACP steers with no later provider step yet); `components/chat/MessagesTimeline.logic.ts`: keeps assistant replies in steered turns visible instead of folding them inside `Worked for` / `Continued for`.
   - `state/server.ts`: `remapStockKeys` on the app's keybinding list.
   - `components/chat/MessagesTimeline.tsx`: `data-chat-empty` on the empty-thread hint, which panes hide; `TimelineReadyContext` once the list has laid out.
@@ -130,7 +130,7 @@ The audit sees only elements. Check pseudo-element frames, such as a pane's focu
   - `hooks/useDefaultTheme.ts`: a server default of the stock theme selects the z3 theme.
   - `apps/desktop/src/window/DesktopApplicationMenu.ts`: Hide without Cmd+H.
   - `vite.config.ts`: `apps/web/src/z3/**` is exempt from the translation lint.
-  - `components/ChatView.browser.test.tsx`: its stash and right-panel chords moved off the mode keys; one test opens thread details, one loads the stylesheet.
+  - `components/ChatView.browser.test.tsx`: its stash chord moved off the mode keys; a deleted thread's pane starts a new thread instead of going Home.
   - `components/settings/KeybindingsSettings.tsx`: the Zellij modes section.
   - `components/AppSidebarLayout.tsx`: `data-native-window-controls` on the sidebar wrapper.
   - `components/chat/ComposerAttachmentStrip.tsx`: also the fainter attach icon.
@@ -149,4 +149,4 @@ The audit sees only elements. Check pseudo-element frames, such as a pane's focu
   - `components/chat/QueuedRunsControl.tsx`: the queue's wait line (`z3/QueueWait.tsx`).
   - `components/chat/useComposerSend.ts`: `/rename <title>` renames the thread (`z3/renameCommand.ts`).
   - `components/chat/MessagesTimeline.tsx`: `--z3-composer-inset`, so the scrollbar track ends above the composer.
-- Update: `git fetch upstream --tags && git merge <new tag>` (or `git rebase --onto <new tag> v0.1.13 main`), then run `vp run typecheck` in `apps/web` and `vp test run src/z3` (unit and browser). Keep the base tag equal to the server version you pair with. On a Linux server whose user service `t3code.service` runs T3, `scripts/z3/pin-server.sh <version>` moves it to that release once no agent turn runs, after it copies the database to `statev2.before-<version>`.
+- Update: `git fetch upstream --tags && git merge <new tag>` (or `git rebase --onto <new tag> v0.1.15 main`), then run `vp run typecheck` in `apps/web` and `vp test run src/z3` (unit and browser). Keep the base tag equal to the server version you pair with. On a Linux server whose user service `t3code.service` runs T3, `scripts/z3/pin-server.sh <version>` moves it to that release once no agent turn runs, after it copies the database to `statev2.before-<version>`.
