@@ -16,7 +16,7 @@ import {
 import { ReactNodeViewRenderer, NodeViewWrapper, type NodeViewProps } from "@tiptap/react";
 import { Paragraph } from "@tiptap/extension-paragraph";
 import StarterKit from "@tiptap/starter-kit";
-import { useGT } from "gt-react";
+import { useGT, useMessages } from "gt-react";
 import { newlineInCode, splitBlockKeepMarks } from "@tiptap/pm/commands";
 import { closeHistory, isHistoryTransaction } from "@tiptap/pm/history";
 import {
@@ -124,6 +124,7 @@ import {
   markAsClipboardEdit,
   markAsCompositionReplace,
 } from "~/composer-undo-grouping";
+import { DEFAULT_COMPOSER_PLACEHOLDER } from "~/composerPlaceholder";
 import { collectInlineContextIds } from "~/lib/composerContextReferences";
 import { resolveDiffThemeName } from "~/lib/diffRendering";
 import { isRichTextFormattingShortcut } from "~/keybindings";
@@ -198,7 +199,7 @@ export interface ComposerPromptEditorProps {
   skills: ReadonlyArray<ServerProviderSkill>;
   disabled: boolean;
   workspaceUnavailable?: boolean;
-  placeholder: string;
+  placeholder?: string | null;
   /** Rendered after the placeholder text, such as a key hint. */
   placeholderSuffix?: ReactNode;
   ariaLabel?: string | undefined;
@@ -1133,7 +1134,6 @@ function ComposerPromptEditorTiptapInner(
     skills,
     disabled,
     workspaceUnavailable = false,
-    placeholder,
     ariaLabel,
     suggestionListId,
     activeSuggestionId,
@@ -1154,6 +1154,8 @@ function ComposerPromptEditorTiptapInner(
     editorRef,
     restoreFocusRef,
   } = props;
+  const m = useMessages();
+  const placeholder = props.placeholder ?? m(DEFAULT_COMPOSER_PLACEHOLDER);
   const richText = !literalText && (richTextEnabled ?? false);
   const expandEditorCursor = (text: string, position: number) =>
     literalText ? position : expandCollapsedComposerCursor(text, position);
@@ -2320,7 +2322,13 @@ function ComposerPromptEditorTiptapInner(
                   placeholderClassName,
                 )}
               >
-                {placeholder}
+                {props.placeholder == null ? (
+                  <span aria-hidden="true" className="opacity-30">
+                    {placeholder}
+                  </span>
+                ) : (
+                  placeholder
+                )}
                 {placeholderSuffix}
               </div>
             ) : null}
